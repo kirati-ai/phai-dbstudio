@@ -1061,3 +1061,17 @@ tests pass, and clippy is clean.
 **Tests**: 42 unit and 26 window tests pass, and clippy is clean. They were run against phai-sql
 as committed (49299a0, copied out with `git archive`), not its folder: another session had
 phai-sql's `src/sql` half changed (a `with` field in `ast::Stmt`), and it did not build then.
+
+## 2026-12-02: the title bar says "Phai Database Studio 1.0"
+
+The owner asked for the version in the title bar.
+
+**What was done**: main_window.rs `title()` gives "Phai Database Studio" and the version as
+people say it, major.minor from Cargo.toml (`CARGO_PKG_VERSION_MAJOR` / `_MINOR`), so 1.1 will
+say 1.1 by itself; the main window takes it when it is loaded. The form's own title (.phf) stays
+"Phai Database Studio", what Studio shows while designing. Help > About keeps the full 1.0.0.
+
+**Tests**: selftest `field` waits for the main window's title to be exactly "Phai Database
+Studio 1.0". 42 unit and 26 window tests pass and clippy is clean, this time against phai-sql's
+folder as it is (it builds again; another session's changes in src/sql are still uncommitted).
+The window tests took 617 s instead of about 113 s: other work was running on the machine.

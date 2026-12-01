@@ -296,6 +296,7 @@ fn keys(out: Option<&str>) -> Result<(), String> {
 
 fn field() -> Result<(), String> {
     let w = window("Phai Database Studio")?;
+    wait_until("the title Phai Database Studio 1.0", || (win::text_of(w) == "Phai Database Studio 1.0").then_some(()))?;
     wait_until("the field's form", || ctl(w, "fc_name").ok().map(win::text_of).filter(|s| s == "phone"))?;
     type_into(w, "fc_name", "mobile")?;
     let sql = ctl(w, "fc_sql")?;

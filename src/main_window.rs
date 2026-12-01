@@ -928,6 +928,7 @@ impl MainWindowEvents for MainWindow {
     /// A file named on the command line opens at once: `phai-dbstudio shop.phdb`. Only a file
     /// that is there: a name mistyped is said, not made into a new, empty file.
     fn loaded(&mut self, ui: &MainWindowUi) {
+        ui.set_title(&title());
         // The explorer as wide as it was left.
         if let Some(d) = crate::saved::setting("sidebar").and_then(|v| v.parse::<i32>().ok()) {
             ui.panes.set_splitter_distance(d.max(SIDEBAR_LEAST));
@@ -2107,6 +2108,12 @@ impl MainWindowEvents for MainWindow {
 /// A control greyed or not, whatever its kind.
 fn win_enable(h: windows::Win32::Foundation::HWND, on: bool) {
     phai_ui::win::enable(h, on);
+}
+
+/// The main window's title: the program's name and its version as people say it, "Phai Database
+/// Studio 1.0" (major.minor from Cargo.toml, so it follows the version).
+pub fn title() -> String {
+    format!("Phai Database Studio {}.{}", env!("CARGO_PKG_VERSION_MAJOR"), env!("CARGO_PKG_VERSION_MINOR"))
 }
 
 /// What Help > About says, in the language the program shows.
