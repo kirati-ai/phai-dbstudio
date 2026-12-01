@@ -77,7 +77,7 @@ page = 1
 kind = "combo"
 id = "server_kind"
 bounds = [110, 56, 286, 23]
-items = ["MySQL / MariaDB", "PostgreSQL"]
+items = ["MySQL", "MariaDB", "PhaiSQL Server", "Percona Server", "TiDB", "PostgreSQL", "CockroachDB", "YugabyteDB", "TimescaleDB", "SQL Server", "Firebird", "Redis / Valkey / Garnet", "MongoDB"]
 page = 1
 on_change = "server_kind_changed"
 

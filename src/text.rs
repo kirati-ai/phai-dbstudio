@@ -229,6 +229,7 @@ pub static THAI: &[(&str, &str)] = &[
     ("Open Table", "เปิดตาราง"),
     ("The whole database as a SQL script that makes it again: its tables, rows, indexes, views and triggers.", "ทั้งฐานข้อมูลเป็นสคริปต์ SQL ที่สร้างกลับได้: ตาราง แถว ดัชนี วิว และ trigger"),
     ("A SQL file run on the database - one Export as SQL wrote, or another.", "รันไฟล์ SQL กับฐานข้อมูลนี้ จะเป็นไฟล์ที่ส่งออกไว้หรือไฟล์อื่นก็ได้"),
+    ("{0} keeps its own users: manage them with its own commands in a Query.", "{0} มีผู้ใช้ของตัวเอง จัดการด้วยคำสั่งของมันในหน้าต่าง Query"),
     ("A file has no server accounts. Give each person a key: Encryption > Key Slots.", "ไฟล์ไม่มีบัญชีผู้ใช้แบบเซิร์ฟเวอร์ ให้แต่ละคนมีกุญแจของตัวเองได้ที่ Encryption > Key Slots"),
     ("A file has no server accounts: who can open it is who has a key slot.", "ไฟล์ไม่มีบัญชีผู้ใช้แบบเซิร์ฟเวอร์: คนที่เปิดได้คือคนที่มี key slot"),
     ("A key for each person, a recovery key", "กุญแจของแต่ละคน และกุญแจกู้คืน"),
@@ -495,7 +496,7 @@ pub static THAI: &[(&str, &str)] = &[
 ];
 
 /// Names, the same in Thai.
-pub static KEEP: &[&str] = &["Phai Database Studio", "MySQL / MariaDB", "PostgreSQL", "SQL", "Query", "SELECT *", "SELECT", "INSERT", "UPDATE", "DELETE", "<<"];
+pub static KEEP: &[&str] = &["Phai Database Studio", "MySQL / MariaDB", "PostgreSQL", "MySQL", "MariaDB", "PhaiSQL Server", "Percona Server", "TiDB", "CockroachDB", "YugabyteDB", "TimescaleDB", "SQL Server", "Firebird", "Redis / Valkey / Garnet", "MongoDB", "SQL", "Query", "SELECT *", "SELECT", "INSERT", "UPDATE", "DELETE", "<<"];
 
 /// Thai when started with `--thai`, else English.
 pub fn load() {

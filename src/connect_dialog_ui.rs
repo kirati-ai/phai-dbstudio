@@ -23,8 +23,19 @@ pub const TEXTS: &[&str] = &[
     "Encrypted",
     "Password",
     "Kind",
-    "MySQL / MariaDB",
+    "MySQL",
+    "MariaDB",
+    "PhaiSQL Server",
+    "Percona Server",
+    "TiDB",
     "PostgreSQL",
+    "CockroachDB",
+    "YugabyteDB",
+    "TimescaleDB",
+    "SQL Server",
+    "Firebird",
+    "Redis / Valkey / Garnet",
+    "MongoDB",
     "Host",
     "Port",
     "User",
@@ -289,7 +300,7 @@ impl ConnectDialogUi {
         win::set_css(server_kind_label, "", "server_kind_label");
         win::show_on_page(server_kind_label, false);
         layout.add(server_kind_label, Item { bounds: Rect::new(24, 58, 80, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
-        let server_kind = win::combo_with(hwnd, CONTROL_SERVER_KIND, font, &[t("MySQL / MariaDB"), t("PostgreSQL")], false);
+        let server_kind = win::combo_with(hwnd, CONTROL_SERVER_KIND, font, &[t("MySQL"), t("MariaDB"), t("PhaiSQL Server"), t("Percona Server"), t("TiDB"), t("PostgreSQL"), t("CockroachDB"), t("YugabyteDB"), t("TimescaleDB"), t("SQL Server"), t("Firebird"), t("Redis / Valkey / Garnet"), t("MongoDB")], false);
         win::set_css(server_kind, "", "server_kind");
         win::show_on_page(server_kind, false);
         layout.add(server_kind, Item { bounds: Rect::new(110, 56, 286, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });

@@ -448,6 +448,12 @@ impl MainWindow {
                     b.set_enabled(false);
                 }
             }
+            _ => {
+                ui.users_note.set_text(&phai_ui::text::tf("{0} keeps its own users: manage them with its own commands in a Query.", &[&c.kind.name()]));
+                for b in [ui.add_user, ui.edit_user, ui.drop_user] {
+                    b.set_enabled(false);
+                }
+            }
         }
     }
 

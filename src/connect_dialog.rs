@@ -4,15 +4,37 @@
 //! writes from connect_dialog.phf.
 
 use crate::connect_dialog_ui::{ConnectDialogEvents, ConnectDialogUi};
-use phai_data::Connection;
+use phai_data::{Connection, Kind};
 use phai_ui::form::{close_with, DialogResult};
 use phai_ui::prelude::*;
 
 /// The tabs, in the form's order.
 const FILE: usize = 0;
 
-/// The server kinds, in `server_kind`'s order.
-const KINDS: [phai_data::Kind; 2] = [phai_data::Kind::MySql, phai_data::Kind::Postgres];
+/// The servers to choose from, in `server_kind`'s order: the name people know, the protocol it
+/// speaks, and the port it listens on unless set otherwise. MariaDB, PhaiSQL Server, Percona and
+/// TiDB speak MySQL's protocol; CockroachDB, YugabyteDB and TimescaleDB PostgreSQL's; Valkey and
+/// Garnet Redis's.
+pub const PRODUCTS: [(&str, Kind, u16); 13] = [
+    ("MySQL", Kind::MySql, 3306),
+    ("MariaDB", Kind::MySql, 3306),
+    ("PhaiSQL Server", Kind::MySql, 3306),
+    ("Percona Server", Kind::MySql, 3306),
+    ("TiDB", Kind::MySql, 4000),
+    ("PostgreSQL", Kind::Postgres, 5432),
+    ("CockroachDB", Kind::Postgres, 26257),
+    ("YugabyteDB", Kind::Postgres, 5433),
+    ("TimescaleDB", Kind::Postgres, 5432),
+    ("SQL Server", Kind::SqlServer, 1433),
+    ("Firebird", Kind::Firebird, 3050),
+    ("Redis / Valkey / Garnet", Kind::Redis, 6379),
+    ("MongoDB", Kind::MongoDb, 27017),
+];
+
+/// The product chosen in `server_kind`.
+fn product(ui: &ConnectDialogUi) -> (&'static str, Kind, u16) {
+    PRODUCTS[ui.server_kind.selected_index().unwrap_or(0).min(PRODUCTS.len() - 1)]
+}
 
 #[derive(Default)]
 pub struct ConnectDialog {
@@ -38,7 +60,7 @@ impl ConnectDialog {
         if host.trim().is_empty() {
             return Err(t("Type the server's host").to_string());
         }
-        let kind = KINDS[ui.server_kind.selected_index().unwrap_or(0).min(KINDS.len() - 1)];
+        let (_, kind, _) = product(ui);
         Ok(Connection {
             kind,
             host: host.trim().into(),
@@ -85,10 +107,9 @@ impl ConnectDialogEvents for ConnectDialog {
 
     /// Another kind of server: its usual port, unless one was typed.
     fn server_kind_changed(&mut self, ui: &ConnectDialogUi) {
-        let usual: Vec<i32> = KINDS.iter().map(|k| k.default_port() as i32).collect();
+        let usual: Vec<i32> = PRODUCTS.iter().map(|p| p.2 as i32).collect();
         if usual.contains(&ui.port.value()) {
-            let kind = KINDS[ui.server_kind.selected_index().unwrap_or(0).min(KINDS.len() - 1)];
-            ui.port.set_value(kind.default_port() as i32);
+            ui.port.set_value(product(ui).2 as i32);
         }
     }
 
