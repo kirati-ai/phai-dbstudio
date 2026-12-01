@@ -82,6 +82,7 @@ pub static THAI: &[(&str, &str)] = &[
     ("No such file yet: OK makes a new, empty one", "ยังไม่มีไฟล์นี้: กด OK จะสร้างไฟล์ใหม่ที่ว่างเปล่า"),
     ("{0} is not there. Make a new, empty database file?", "ไม่มี {0} สร้างไฟล์ฐานข้อมูลใหม่ที่ว่างเปล่าไหม?"),
     ("New Query", "Query ใหม่"),
+    ("&Query", "&คิวรี"),
     ("Edit Rows", "แก้แถว"),
     ("Select Top 1000 Rows", "ดู 1000 แถวแรก"),
     ("Result", "ผลลัพธ์"),
@@ -494,7 +495,7 @@ pub static THAI: &[(&str, &str)] = &[
 ];
 
 /// Names, the same in Thai.
-pub static KEEP: &[&str] = &["Phai Database Studio", "MySQL / MariaDB", "PostgreSQL", "SQL", "Query", "&Query", "SELECT *", "SELECT", "INSERT", "UPDATE", "DELETE", "<<"];
+pub static KEEP: &[&str] = &["Phai Database Studio", "MySQL / MariaDB", "PostgreSQL", "SQL", "Query", "SELECT *", "SELECT", "INSERT", "UPDATE", "DELETE", "<<"];
 
 /// Thai when started with `--thai`, else English.
 pub fn load() {

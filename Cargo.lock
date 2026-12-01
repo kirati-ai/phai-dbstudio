@@ -793,7 +793,7 @@ dependencies = [
 
 [[package]]
 name = "phai-data"
-version = "0.2.16"
+version = "0.2.18"
 dependencies = [
  "base64",
  "hmac 0.12.1",
@@ -822,7 +822,7 @@ dependencies = [
 
 [[package]]
 name = "phai-editor"
-version = "0.2.16"
+version = "0.2.18"
 dependencies = [
  "phai-ui",
  "regex",
@@ -851,7 +851,7 @@ dependencies = [
 
 [[package]]
 name = "phai-ui"
-version = "0.2.16"
+version = "0.2.18"
 dependencies = [
  "png",
  "webview2-com",

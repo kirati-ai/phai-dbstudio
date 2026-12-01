@@ -1039,3 +1039,25 @@ or the paths changed to git dependencies.
 
 **Tests**, here, against phai-sql's and Phai Studio's folders as they are: 42 unit and 26 window
 tests pass, and clippy is clean.
+
+## 2026-12-02: Phai Studio's new path; the Query menu in Thai
+
+**What was done**:
+- Cargo.toml and CLAUDE.md name Phai Studio at its new place, `D:\Project.Rust\phai-studio`
+  (moved from D:\Project.NET on 2026-12-01; the old path is a junction, so the build worked
+  before too, but the new path is the one to write). Earlier sections of this HANDOFF keep the
+  old path, as written at the time.
+- AGENTS.md: the shared sections (The owner, Standing rules, Why Phai exists, The garden) copied
+  again from `D:\Project.Rust\CLAUDE.md`, which had moved on (a proposal rather than questions,
+  passwords.txt, the garden with Phai Studio and Phai Suite under D:\Project.Rust).
+- The Query window's menu "&Query" is "&คิวรี" in Thai, as the program says คิวรี elsewhere
+  ("หน้าคิวรีใหม่", "การรันคิวรี"); it is no longer in text.rs's KEEP. The window's title stays
+  "Query", the name the Thai text uses for it ("หน้าต่าง Query").
+- The section before this one said "no repository on GitHub yet": it is there now,
+  kirati-ai/phai-database-studio, and main was pushed (9973ba4).
+
+**Still open**: ENGINE-NEEDS item 2 (a restore into an open file) waits for the engine to be free.
+
+**Tests**: 42 unit and 26 window tests pass, and clippy is clean. They were run against phai-sql
+as committed (49299a0, copied out with `git archive`), not its folder: another session had
+phai-sql's `src/sql` half changed (a `with` field in `ast::Stmt`), and it did not build then.

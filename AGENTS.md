@@ -9,10 +9,11 @@ Phai Database Studio, part of the Phai family by Monrak Net. Read this first, th
 
 ## The owner
 
-- Kirati Kittikhun (รุ่ง), Monrak Net, writes in Thai. **Answer in Thai, and address them as
+- Kirati Kittikhun (รุ่ง), Monrak Net. Writes in Thai. **Answer in Thai, and address them as
   เจ้านาย, never คุณ.**
 - They lead; the assistant builds. Work through the next item without asking at each step, but
-  decisions about direction are theirs.
+  decisions about direction are theirs. **Write a proposal for them to correct; don't open with
+  multiple-choice questions.**
 
 ## Standing rules (every Phai repository)
 
@@ -20,7 +21,8 @@ Phai Database Studio, part of the Phai family by Monrak Net. Read this first, th
 - **Ask before downloading** anything from outside (crates, toolchains, packages, models, data).
 - **Claims need evidence.** "Works" means run where it will run, with the numbers written down.
 - **Phai's own engines are written from specifications**, phase by phase, each with a test that
-  checks it against the spec or a reference program. Not wrappers. Never copy GPL code into Phai's code.
+  checks it against the spec or a reference program. Not wrappers. Never copy GPL code into
+  Phai's code.
 - **Fix gaps in the shared layer.** When a product needs something its foundation lacks (Phai
   Studio's crates, phai-sql), fix it there with tests, so every project gains. Work across Phai
   repositories is normal.
@@ -29,27 +31,34 @@ Phai Database Studio, part of the Phai family by Monrak Net. Read this first, th
 - **Phai Studio's licence is PolyForm Perimeter 1.0.1** (its runtime libraries are MIT): never call
   Studio "open source". Website copy never names other products to compare.
 - **Back the owner's vision.** Don't answer each idea with "but". Raise a risk once, briefly, only
-  when it changes a decision in front of you. What looks "too big" is judged by the world before AI.
-- Write down what you did, as the repository's handoff does, so the next person or AI can carry on.
+  when it changes a decision in front of you.
+- Write down what you did, as the repository's HANDOFF does, so the next person or AI can carry on.
+- **Never copy `passwords.txt`** (test machines' passwords) into a commit, an image or a chat.
 
 ## Why Phai exists
 
-Phai (ไผ่, bamboo) is digital bamboo, given as วิทยาทาน: free to use, to learn from and to build
-on, Thai first. The owner looks ten years ahead and prepares now, so that when people look for a
-way out (of Windows, of paid lock-in, of cloud AI) Phai is ready: it works offline, keeps data on
-the owner's machine, runs on old hardware, and depends on no one's service that could vanish.
-That includes AI: Phai AI is to be a local AI, so the work never depends on any one AI provider.
+Phai (ไผ่, bamboo) is digital bamboo, given as วิทยาทาน: free to use, to learn from and to build on,
+Thai first. The owner looks ten years ahead and prepares now, so that when people look for a way
+out (of Windows, of paid lock-in, of cloud AI) Phai is ready: it works offline, keeps data on the
+owner's machine, runs on old hardware, and depends on no one's service that could vanish. That
+includes AI: Phai AI is to be a local AI, so the work never depends on any one AI provider.
 
 ## The garden
 
-| Repository | What it is |
+| Where | What it is |
 |---|---|
-| D:\Project.NET\phai-studio | Phai Studio: design Windows programs in Rust (phai-ui, phai-form, phai-data, phai-editor...) |
-| D:\Project.Rust\phai-sql | phai-sql: Phai's database engine (SQLite files, SQLCipher encryption, a MySQL server) |
-| D:\Project.Rust\phai-database-studio | Phai Database Studio: design and look into phai-sql files and MySQL / PostgreSQL servers, as SSMS does (made with Studio) |
-| D:\Project.Rust\phai-os | Phai OS (Alpine + Rust), two editions: server/ (later home of Phai AI and Phai Security) and desktop/ (one install, everything, in Thai: "anything") |
-| D:\Project.Rust\phai-desk | Phai Desk: remote support and IT assets (Rust agent, console made with Studio) |
-| D:\Project.NET\phai-suite | Phai Suite: a server plus all Phai programs, installed in one go |
+| D:\Project.Rust\phai-os | **Phai OS** (Alpine + Rust): `server/` Phai Server, `desktop/` Phai Desktop; releases named by generation: Phai OSX, OSY, OSZ, Alpha... · github kirati-ai/phai-os |
+| D:\Project.Rust\phai-sql | **phai-sql**: Phai's database engine (SQLite files, SQLCipher encryption, a MySQL server) · github kirati-ai/phai-sql |
+| D:\Project.Rust\phai-database-studio | **Phai Database Studio**: design and look into phai-sql, MySQL and PostgreSQL, as SSMS does (made with Studio) · github kirati-ai/phai-database-studio |
+| D:\Project.Rust\phai-desk | **Phai Desk**: remote support and IT assets (Rust agent; console made with Studio) · github kirati-ai/phai-desk (until 2026-12-01 phai-desk-1.0; the older repository is kirati-ai/phai-desk-archive, archived) |
+| D:\Project.Rust\phai-studio | **Phai Studio**: design Windows programs in Rust (phai-ui, phai-form, phai-data, phai-editor...) |
+| D:\Project.Rust\phai-suite | **Phai Suite**: a server plus all Phai programs, installed in one go (Alpine + shell + PHP today; to become Rust). Moved from D:\Project.NET on 2026-12-01; the old path is a junction to here |
 | Phai ERP (phai-erp.monrak.net) | Thai ERP on the web (PHP), MIT |
 
-This section and the ones above are the same in every Phai repository; keep them alike.
+How they fit: Phai Studio makes the programs (Phai Desk's console, Phai Database Studio, and Phai
+OS's own apps); phai-sql is the database under them; Phai OS is the system they run on, with Phai
+Server in the office corner and Phai Desktop on the desks; Phai Suite is today's bundle and moves
+onto Phai Server at its first release. Phai AI and Phai Security will have repositories of their own.
+
+This section and the ones above are the same in every Phai repository, copied from
+D:\Project.Rust\CLAUDE.md; keep them alike.

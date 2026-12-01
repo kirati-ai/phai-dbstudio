@@ -10,7 +10,7 @@ It was moved out of phai-sql (`phai-sql/phai-dbstudio/`) into this repository on
 | From | What it gives |
 |---|---|
 | D:\Project.Rust\phai-sql | the engine: every file opened, read, written and encrypted (src/engine.rs) |
-| D:\Project.NET\phai-studio | phai-ui (windows, themes, the browser), phai-editor (the SQL box), phai-data (servers, grids) |
+| D:\Project.Rust\phai-studio | phai-ui (windows, themes, the browser), phai-editor (the SQL box), phai-data (servers, grids) |
 
 ## Before any work
 
@@ -22,8 +22,8 @@ It was moved out of phai-sql (`phai-sql/phai-dbstudio/`) into this repository on
 - **Commit locally. Push only when the owner says so.**
 - **Ask before downloading** anything from outside (crates, toolchains, packages).
 - **Every window is a `.phf` form designed in Phai Studio**; after changing one,
-  `D:\Project.NET\phai-studio\target\debug\phai-studio.exe --gen src` writes its `_ui.rs`. What
-  Studio can't do is fixed in `D:\Project.NET\phai-studio` (with its tests), not worked around here.
+  `D:\Project.Rust\phai-studio\target\debug\phai-studio.exe --gen src` writes its `_ui.rs`. What
+  Studio can't do is fixed in `D:\Project.Rust\phai-studio` (with its tests), not worked around here.
 - **What the engine lacks goes in ENGINE-NEEDS.md** first; it is changed in phai-sql by its own
   rules (its CLAUDE.md: SQLite's behaviour, the soak after the pager or WAL), and only when no
   other session holds the engine.
