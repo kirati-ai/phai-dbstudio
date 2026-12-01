@@ -28,7 +28,7 @@ pub fn sql(c: &Connection, db: &str, table: &str, conditions: &[Condition], limi
     let mut params: Vec<Option<String>> = Vec::new();
     let mark = |v: &str, params: &mut Vec<Option<String>>| {
         params.push(Some(v.to_string()));
-        if c.kind == Kind::Postgres { format!("${}", params.len()) } else { "?".to_string() }
+        c.mark(params.len())
     };
     let mut wheres = Vec::new();
     for cond in conditions.iter().filter(|x| !x.operator.trim().is_empty()) {
@@ -64,7 +64,10 @@ pub fn sql(c: &Connection, db: &str, table: &str, conditions: &[Condition], limi
     if !wheres.is_empty() {
         out.push_str(&format!(" WHERE {}", wheres.join(" AND ")));
     }
-    out.push_str(&format!(" LIMIT {limit}"));
+    if c.kind == Kind::SqlServer {
+        out.push_str(" ORDER BY (SELECT NULL)");
+    }
+    out.push_str(&c.page_clause(limit, 0));
     Ok((out, params))
 }
 

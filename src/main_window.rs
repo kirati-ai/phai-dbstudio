@@ -170,6 +170,18 @@ impl MainWindow {
                         for (name, view) in tables {
                             let label = if view { format!("{name} ({})", t("view")) } else { name.clone() };
                             let n = ui.explorer.nodes_add_under_with_icon(under, &label, if view { 4 } else { 3 });
+                            // A collection's fields as a sample of its documents has them; a Redis
+                            // key's are its type's, read when it is opened (there may be thousands).
+                            if !s.kind.is_sql() {
+                                if s.kind == Kind::MongoDb {
+                                    for col in s.columns(&db, &name).unwrap_or_default() {
+                                        let f = ui.explorer.nodes_add_under_with_icon(n, &format!("{}  {}", col.name, col.ty.to_lowercase()), if col.key == "PRI" { 6 } else { 5 });
+                                        self.nodes.push((f.0, Item::Field(i, db.clone(), name.clone(), view)));
+                                    }
+                                }
+                                self.nodes.push((n.0, Item::Table(i, db.clone(), name, view)));
+                                continue;
+                            }
                             // Its fields under it, a key for the primary key's (folded until opened).
                             if let Ok(d) = s.table_def(&db, &name) {
                                 for col in &d.columns {
@@ -675,7 +687,11 @@ impl MainWindow {
         let c = &self.connections[s.i];
         let per = ui.fc_values.page_size().max(1);
         let q = c.q(&name);
-        let sql = format!("SELECT {q}, count(*) FROM {} GROUP BY {q} ORDER BY count(*) DESC, {q} LIMIT {per} OFFSET {}", c.table_ref(&s.db, &s.table), ui.fc_values.page() * per);
+        if !c.kind.is_sql() {
+            ui.fc_result.set_text(&tf("{0} has no GROUP BY to count values with", &[&c.kind.name()]));
+            return;
+        }
+        let sql = format!("SELECT {q}, count(*) FROM {} GROUP BY {q} ORDER BY count(*) DESC, {q}{}", c.table_ref(&s.db, &s.table), c.page_clause(per, ui.fc_values.page() * per));
         match c.query(Some(&s.db), &sql) {
             Ok(g) => ui.fc_values.fill(&g.rows),
             Err(e) => ui.fc_result.set_text(&e),
@@ -736,14 +752,17 @@ impl MainWindow {
         }
     }
 
-    /// Browse: the rows of the page now (LIMIT and OFFSET, which every kind of database here
-    /// takes), the filter applied to them.
+    /// Browse: the rows of the page now (Connection::page_sql: LIMIT and OFFSET, OFFSET ... FETCH,
+    /// or a find), the filter applied to them.
     fn show_page(&mut self, ui: &MainWindowUi) {
         let Some(s) = self.shown.clone() else { return };
         let c = &self.connections[s.i];
         let per = ui.browse.page_size().max(1);
-        let sql = format!("SELECT * FROM {} LIMIT {per} OFFSET {}", c.table_ref(&s.db, &s.table), ui.browse.page() * per);
-        match c.query(Some(&s.db), &sql) {
+        let rows = match c.page_sql(&s.db, &s.table, per, ui.browse.page() * per) {
+            Some(sql) => c.query(Some(&s.db), &sql),
+            None => c.table_rows_top(&s.db, &s.table, per),
+        };
+        match rows {
             Ok(g) => {
                 ui.browse.suspend_layout();
                 ui.browse.fill(&g.rows);
@@ -1139,7 +1158,9 @@ impl MainWindowEvents for MainWindow {
             return;
         };
         let c = &self.connections[i];
-        let sql = format!("SELECT * FROM {} LIMIT {}", c.table_ref(&db, &name), crate::options::get().select_top);
+        let n = crate::options::get().select_top;
+        // Redis's keys have no statement to read them with: GET, HGETALL... by the key's type.
+        let sql = c.page_sql(&db, &name, n, 0).unwrap_or_else(|| format!("TYPE {}", phai_data::quote_std(&name)));
         self.query(ui, i, &db, &sql);
     }
 
