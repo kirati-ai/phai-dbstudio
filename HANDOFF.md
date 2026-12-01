@@ -1,0 +1,1041 @@
+# Phai Database Studio: the handoff
+
+What was done, as SSMS and phpMyAdmin do it, what is not done yet, and the tests: a section each,
+the newest last. Until 2026-12-01 the program lived in phai-sql (`phai-sql/phai-dbstudio/`) and
+these sections were in phai-sql's HANDOFF.md, among the engine's; the ones about the program were
+copied here as they were written (paths in them are as they were then: `phai-dbstudio/...` is
+this repository's root).
+
+## 2026-11-29, night: Phai Database Studio (`phai-dbstudio/`), made with Phai Studio
+
+The owner's word: take the database designer out of Phai Studio (`D:\Project.NET\phai-studio`) into a
+project of its own inside phai-sql, named `phai-dbstudio` ("Phai Database Studio" on screen), and
+**design every window of it in Phai Studio**. What Studio can't do is fixed in Studio, not worked
+around here: one project, two projects made better.
+
+### What was done
+
+- `phai-dbstudio/` made by Studio's own New Project (`phai-studio --new-project`), a workspace of its
+  own (`[workspace]` in its Cargo.toml) so the engine builds and tests without Windows' UI crates.
+- Its libraries by path, not copied: `phai-ui` and `phai-data` from `D:\Project.NET\phai-studio\crates`
+  (both MIT, as phai-sql), so a fix there is a fix here; `phai-sql = { path = ".." }`.
+- Two windows, each a `.phf` form with its `_ui.rs` written by Studio (`phai-studio --gen src`):
+  - **MainWindow**: the Server Explorer down the left (each connection; a server's databases; the
+    tables and views), the chosen table's columns on the right (name, type, null, key, default);
+    File > Add Connection / Remove Connection, View > Refresh. A file named on the command line
+    opens at once.
+  - **ConnectDialog** (Add Connection): a tab for a phai-sql file (Browse, Encrypted + password) and a
+    tab for a server (MySQL / MariaDB or PostgreSQL, host, port, user, password, database); Test
+    connection; OK keeps it only when the fields are filled in.
+- `src/source.rs`: files are opened with **phai-sql itself** (encrypted ones with `Key::Password`);
+  servers go through phai-data, as Studio's Server Explorer talks to them. Each call opens and closes.
+- Thai for every word (`src/text.rs`; the template's test catches a missing one).
+
+### What Phai Studio got from it (phai-studio commits f441522, b38d967; not pushed)
+
+- `phai-studio --gen [--check] <form.phf | folder>`: a form's code without a window (and `--check`
+  for CI: ends with 1 when a `_ui.rs` is not what its form makes).
+- The theme a debug build watches was `src/../theme.css` after saving a form; `theme.css` now.
+- A folder named `phai-dbstudio` gave package `phai_dbstudio`; `-` is kept now.
+- The build.rs Studio writes into every project had two clippy warnings; gone.
+
+### Not done yet
+
+- Connections aren't remembered between runs (phai-data has `to_lines` / DPAPI `protect`).
+- phai-data still opens SQLite files with rusqlite (C SQLite). phai-dbstudio doesn't use that path
+  (its files go through phai-sql), but Studio's own Server Explorer does. A hook in phai-data for
+  the file engine would let both use phai-sql; not started.
+- The Table Designer (phai-data's `schema.rs`: CREATE / ALTER from a design), the query window, the
+  rows of a table, key slots and `COLLATE THAI` in the UI: the next forms, each designed in Studio.
+- Clicking a table was not checked by picture (PHAI_SHOT can't click); the column list is covered by
+  `source.rs`'s tests.
+
+### Tests
+
+- `cd phai-dbstudio; cargo test`: source.rs (tables, views, columns, defaults of a file; an encrypted
+  file refuses a wrong or missing password) and the Thai check. `cargo clippy --all-targets` clean.
+- `phai-studio --gen --check phai-dbstudio/src` says both forms are up to date.
+- Pictures (`PHAI_SHOT`): the main window with a file open; ConnectDialog open in Studio's designer.
+- phai-studio: `cargo test --workspace` passes; its drag-and-drop test
+  (`words_dragged_from_one_control_drop_on_another`) failed once with 1004 and passed on rerun.
+- The engine was not changed: no soak, no full suite needed.
+
+## 2026-11-29, night: the Table Designer in Phai Database Studio
+
+The owner: "the Table Designer, designed in full, and buffered - no form may flicker".
+
+### What was done
+
+- **TableDesigner** (`phai-dbstudio/src/table_designer.phf`, designed in Phai Studio): table name;
+  tabs Columns (name, data type from a drop-down in the database's own words, allow nulls, primary
+  key, auto number, default; Add, Remove, Move up, Move down), Indexes (name, columns, unique),
+  Foreign keys (name, columns, the table it references from a drop-down, its columns, on delete /
+  on update from a drop-down), SQL (the script the design makes, read only, Consolas); Save and
+  Close; the status bar says what is wrong or how many statements will run, and Save is greyed
+  until there is something to run. A rebuild (a change SQLite can't ALTER) asks first.
+- MainWindow: a Table menu (New Table Ctrl+T, Design Table Ctrl+D, Delete Table), toolbar buttons;
+  after a save the explorer is read again with the same node chosen.
+- **Files go through phai-sql everywhere now**: phai-data got a file-engine hook
+  (`sqlite::set_file_engine`), and `phai-dbstudio/src/engine.rs` puts phai-sql there. So
+  phai-data's `table_def` and `design_script` (the same code Studio's own designer uses) read and
+  write phai-sql files; `source.rs` is now only `file()` and `label()`.
+- **No flicker**: phai-ui already double-buffers list, tree and grid and lays out with
+  DeferWindowPos; what flickered was a tab's page, shown and hidden control by control. Studio's
+  generated `show_page` now runs inside `win::without_flicker` (drawing stopped, drawn once). The
+  explorer and the column list are filled with drawing stopped (suspend / resume layout).
+- Command line, for pictures and tests: `phai-dbstudio file.phdb [--select t] [--design t | --new-table] [--page n]`.
+  A file named there must exist (it used to be made, empty); Add Connection asks before making a
+  new file, and Test connection makes nothing.
+
+### What it found, fixed
+
+- **phai-sql** (6588b86): ADD COLUMN on a table with table constraints wrote the column after them:
+  SQLite then called the schema malformed and would not open the file. Now placed as SQLite
+  places it, text kept byte for byte; a Pair test. Also `phai_sql::split_statements`.
+- **Phai Studio** (455f641): the flicker above; a tab chosen in Loaded didn't show its page;
+  25 glyphs missing from `glyph::NAMES`; the grid had no way to remove, move or choose a row.
+
+### Not done yet
+
+- Clicking Save in the window was not driven by a test (PHAI_SHOT can't click); its path is the
+  tested one (`design_script`, then the statements in one session), checked in source.rs's tests
+  with SQLite's integrity_check after each change.
+- Remembered connections; the query window; the rows of a table; key slots in the UI.
+- A view's design (it is a query) and triggers are not shown in the designer.
+
+### Tests
+
+- phai-dbstudio `cargo test`: 6 (a design made, changed by a rebuild, then by RENAME / ADD COLUMN,
+  on a phai-sql file, SQLite's integrity_check after each; an encrypted file; Save's refusals; the
+  Thai check). Clippy clean.
+- phai-sql: the whole suite and sqllogictest 622/622, 0 wrong, after the engine change.
+- phai-studio: `cargo test --workspace` passes; clippy's 6 warnings are the ones phai-ui had before.
+- Pictures: each tab of the Table Designer on `orders` (columns, foreign key read from the file,
+  SQL), a new table, the explorer with a table chosen.
+
+## 2026-11-29, night: Phai Database Studio finished (the owner's list)
+
+The owner: "finish phai-dbstudio's list, don't ask, decide and write it in HANDOFF". Every window
+is a form designed in Phai Studio (`phai-studio --gen --check phai-dbstudio/src` says all 8 are up
+to date); what Studio couldn't do was fixed in Studio.
+
+### The list, done (a commit each)
+
+1. **Query window** (5644a5e): F5 runs; .sql open / save; results to CSV; a split container (SQL
+   above, result below, columns made per query); rows / changed / time in the status bar.
+2. **Edit Rows** (5644a5e): cells, new rows, deleted rows, Save in one transaction by the primary
+   key (phai-data's Binding: someone else's change to the same rows stops it); CSV in and out.
+3. **Remembered connections** (2ff9202): `%APPDATA%\Phai Database Studio\connections.txt`,
+   passwords and file keys kept by Windows' DPAPI.
+4. **Key slots** (6eb7b7f): set up (from plain or one password), add a person, add the Windows
+   user, remove, re-key; the recovery key shown once (RecoveryKeyDialog).
+5. **Export / import** (ab61af7): Export as SQL (sqlite3 .dump's form, values through quote()),
+   Run SQL File; with the CSV and .sql of items 1 and 2.
+6. **Real-window tests** (4562f38): `--selftest <scenario>` drives the windows by messages;
+   tests/windows.rs runs designer, rows, query and keys and checks the files.
+
+### Decisions made without asking (the owner said so)
+
+- **Edit Rows shows at most 1000 rows** (phai-data's MAX_ROWS), as SSMS's "Edit Top 200 Rows";
+  the status bar says when there were more. Paging is not done.
+- **A file's table without a primary key** is edited by its rowid (a hidden column); a server's
+  can only take new rows (no key to find a row by). A view is read only.
+- **Values are shown as SQLite shows them**: REAL as `25.0` (`phai_sql::real_to_text`), NULL as
+  `NULL`. Typing `NULL` in a cell stores NULL (phai-data's rule).
+- **Remembered: every connection added in the dialog, password included** (DPAPI, this Windows
+  user only). Files named on the command line are that run's only.
+- **A key slot file opens with a person's password, or with the Windows user when the password is
+  empty.** The file key an unlocked slot gives is kept in memory for the run (Argon2id costs about
+  half a second a try) and forgotten when the slots change.
+- **A password in a slot needs at least 8 characters** (PersonDialog). The recovery key's OK is
+  greyed until "I have kept it" is ticked, and the dialog has no close box.
+- **Removing a person doesn't re-key** by itself: the window says to re-key afterwards (KeySlots'
+  own rule: someone who kept the file key could still open it).
+- **Opening a file never makes it by surprise**: a file on the command line must exist; Add
+  Connection asks before making a new, empty one; Test connection makes nothing.
+- **Export as SQL writes the whole database in one transaction**; a server's dump uses its own
+  CREATE TABLE and quoting, and skips views (a view's text is the server's own).
+- **The real-window tests run with `cargo test`** in phai-dbstudio: windows appear briefly but take
+  neither the foreground nor the keyboard (phai-ui's PHAI_QUIET).
+
+### What Phai Studio got (phai-studio a075c1a, b535456, 455f641, b38d967, f441522; not pushed)
+
+`--gen`; tab pages without flicker; a tab chosen in Loaded shows its page; Grid set_columns,
+rows_remove_at, rows_swap, select_row; every glyph named; files through an engine a program
+chooses (phai-data); quiet mode, control_by_id, menu_command; the status bar's text readable.
+Studio's own HANDOFF.md (kept out of its git) has the same list in Thai.
+
+### What phai-sql got
+
+The ADD COLUMN fix (6588b86); `split_statements`; `real_to_text`.
+
+### Not done (beyond the list)
+
+- Studio's own Server Explorer still opens files with rusqlite (it could set phai-sql as phai-data
+  does here, but Studio would then depend on phai-sql's repository).
+- Paging past 1000 rows; a view's design; triggers in the designer; MySQL / PostgreSQL were not
+  tried against real servers from phai-dbstudio (phai-data's own tests cover its SQL).
+- Running Selection only (F5 runs the whole SQL), as SSMS does when text is selected.
+
+### Tests
+
+`cd phai-dbstudio; cargo test`: 14 unit tests (designs, rows and conflicts, key slots from plain
+and from a password, dump made again by phai-sql and by SQLite, CSV, remembered connections, Thai)
+and 4 real-window tests. phai-studio `cargo test --workspace` passes, clippy as before.
+
+## 2026-11-29, night: Phai Database Studio as phpMyAdmin lays it out; users and hosts; encryption; red
+
+The owner, while trying it: "all white", then: lines and colour, right-click menus, tabs on the
+right, Browse first then Fields, paging, copy phpMyAdmin's layout and make it beautiful, the
+sidebar must move, a database chosen changes the right side as phpMyAdmin does, users (from this
+computer or from outside) and GRANT as MySQL, a key to encrypt a phai-sql file, toolbar words,
+real database icons with tables and fields under them, a field chosen as phpMyAdmin opens one,
+views, logos for Phai Database Studio and phai-sql (approved), then red: hot, small, fast.
+Only phpMyAdmin's layout and features were followed; its code (GPL) was not read.
+
+### The main window now (phai-dbstudio/src/main_window.phf)
+
+- **Explorer** (left, a split container: drag the bar; never narrower than 150; its width
+  remembered in settings.txt): a database cylinder for a file or a database, a monitor for a
+  server, a grid for a table, a magnifier for a view, and each table's fields under it (a key for
+  the primary key's). Right-click: Browse, Edit Rows, New Query, Design / New / Delete Table, Run
+  SQL File, Export as SQL, Key Slots, Refresh, Remove Connection (the node under the pointer is
+  chosen first).
+- **A table chosen** - tabs as phpMyAdmin's: Browse (a filter on the page on top; under the table, red paging buttons first / previous /
+  rows a-b of n, page p of q / next / last, and rows per page 25-1000),
+  Structure (fields, indexes, foreign keys, Change Structure), SQL (starts
+  `SELECT * FROM t WHERE 1`), Search (an operator and a value a column, every value a parameter),
+  Insert (a value a column, Null ticks, "then insert another"), Export (SQL or CSV), Import (a CSV
+  in one transaction, or a SQL file), Operations (rename, copy with or without rows, check,
+  optimize, empty, delete).
+- **A field chosen** - the column's own tabs, as phpMyAdmin opens a column: **Change** (name,
+  type, default, nulls, primary key, auto number; the SQL it would run shown as it is typed;
+  Save - asked first when the table must be made anew; Drop Column, asked first) and **Values**
+  (its values, the most frequent first, up to 1000). A view's field is shown greyed.
+- Search: a value typed alone is enough - a text column finds rows containing it (LIKE %...%), a
+  number column rows equal to it (=), the operator filled in for it; a line above says so.
+
+### Every tab tested through the real window (phai-dbstudio/tests/windows.rs, 15 tests)
+
+The owner: test everything, without being told. Each test starts the program on a scratch file,
+drives it by messages (no mouse, no keyboard, nothing taking the foreground), answers its
+questions Yes or No as a person does, and then SQLite checks the file (integrity_check):
+the field's Change (rename; a default, which makes the table anew - No, then Yes), Drop Column
+(No, then Yes), Values; the explorer clicked - table, field, field, database, view, table - and
+the right side following each; Search (a value alone, a number, IS NULL, Clear); Insert; paging
+(next / last / previous / first greyed where they should be, 50 rows a page); Operations (copy
+with rows, rename, check, empty No then Yes, delete); Export CSV and SQL (the SQL makes the table
+again in a new file), Import a CSV and a SQL file; the database's SQL, Structure, Export, Import,
+Check, and Encryption (keys not the same refused; encrypted - the key opens it, nothing else
+does; Remove Encryption No, then Yes). What Phai Studio got for it (phai-studio 23c2f9f): in
+quiet mode a message box is never activated, and file dialogs take their answers from
+PHAI_FILE_ANSWERS. The tests run one program at a time; the crates under phai-dbstudio build
+optimised even in a debug build (PBKDF2's 256,000 rounds took minutes unoptimised).
+Then the owner: why Open Table, why Change Structure - edit the fields on the page itself; and
+the Values tab needs paging. So: the table's **Structure tab is the designer now** - its fields,
+indexes and foreign keys edited in place (data types and referenced tables offered, ticks for
+nulls / key / auto number / unique), Add / Remove / Move a column, Add / Remove an index or a
+foreign key, the SQL it would run under them, Save (asked first when the table is made anew).
+The toolbar's Design and the explorer's Design Table open that tab; the Table Designer window is
+for a new table only, and both share src/design.rs. The database's Structure tab: New Table
+first, Open Table gone - a double-click opens a table on Browse, its right-click menu opens
+Structure, Search or Insert, or empties or deletes it. The Values tab is paged as Browse is
+(red buttons, values a page). Window tests for each (18 now); Phai Studio got PHAI_MENU_ANSWERS
+for a test to choose from a context menu (phai-studio, after 23c2f9f).
+Then the owner: paging belongs in Phai Studio's grid, so both projects have it ("anything good
+goes into Studio too"), with page number buttons (how many: a property). Phai Studio 88e4cb2: a
+grid's `page_size` puts a paging bar under its rows - arrows, page numbers (`page_buttons`, 7:
+`1 ... 4 5 [6] 7 8 ... 40`), "Rows a-b of n", rows a page; the grid pages its own rows, or with
+`page_changed` heard the program fills each page (`page()`, `page_size()`, `fill`, `set_total`,
+`move_to_page`). Browse and Values now use it; their hand-made bars are gone. phai-ui tests cover
+both ways, the slots and the bar under a horizontal scroll bar.
+Not driven by a window test: a server connection's Users tab (accounts.rs tests it against
+phai-dbserver), the Table Designer's every field, the right-click menu.
+- The icon: 16-48 px drawn on their own (simplified, sharpened), the .ico holds 15 sizes, and
+  phai-ui picks the one for the window's DPI (phai-studio e45178c), so the taskbar's is sharp.
+- **A view chosen**: the same tabs; Insert, Import, rename, copy and empty greyed with why; its
+  SQL tab holds `DROP VIEW ...; CREATE VIEW ...` to change it (MySQL: CREATE OR REPLACE).
+- **A database chosen** - the database's own tabs, in the same place: Structure (its tables:
+  rows, fields, indexes; Open Table, New Table), SQL, Export, Import, **Users** (a server's
+  accounts: who, from this computer or anywhere, rights; Add / Edit / Remove through UserDialog -
+  or, for a file, its key-slot people), **Encryption** (a file: its state; a new key typed twice
+  encrypts it or changes its key; Remove Encryption; Key Slots), Operations.
+- Toolbar with words under the icons; the program's icon; a red theme (accent #d42a3c).
+
+### Decisions made without asking
+
+- Users and GRANT go through MySQL's own statements (src/accounts.rs), so the tab works on MySQL /
+  MariaDB and on phai-dbserver alike; the rights offered are phai-sql's model (everything, or
+  SELECT on the tables ticked). PostgreSQL: a note to use SQL (CREATE ROLE).
+- A file has no accounts: its Users tab lists who has a key slot.
+- Encryption keys need 8 characters; a file with key slots changes its key in Key Slots (Re-key);
+  removing the encryption of a key-slot file removes its `-keys` file too (asked first).
+- The leaf in the red logos stays green (it is the bamboo's). The logos' tagline says only what is
+  measured: small, light on memory, fast - not "faster than SQLite" (its writes take ~1.4x).
+
+### phai-dbserver: a user from this computer only, or from anywhere (an engine change)
+
+`CREATE USER 'u'@'localhost'` makes a user who may log in from this computer only (127.0.0.1,
+::1); `'u'@'%'` from anywhere - as MySQL's accounts. One host a user here: `'u'@'%'` beside
+`'u'@'localhost'` is refused (1235); naming the other host finds no such account (1396, 1141,
+1133), as MySQL answers. Kept in `_users.phdb`'s new `host` column (an older file reads `%`).
+mysql.user and tables_priv show the host; SHOW GRANTS FOR 'u'@'h' checks it. A local-only user
+logging in from another computer gets 1045 with the client's address, after the same wait as a
+wrong password. Tests: tests/server.rs (the mysql command), auth.rs `may_connect`, and
+phai-dbstudio's accounts.rs end to end through phai-data against an in-process phai-dbserver.
+
+### What Phai Studio got (phai-studio d01c3cd and the commits before it; not pushed)
+
+`page_of` (two tab sets on one form, `show_tabs_<id>`), `toolbar_text = "below"`, tree icons and
+`select_at` on a right-click, labels taking a CSS background, `win::visible_flag`, Grid
+`set_columns`, the quiet mode / `control_by_id` / `menu_command` / the status bar's text for tests,
+glyphs DATABASE TABLE KEY FIELD, the Thai scanner reading `\u{...}` in a literal.
+
+### Brand
+
+docs/brand/make_logos.py draws both logos (SVG, PNG) and phai-dbstudio.ico, in red; approved by
+the owner on 2026-11-29. The website (phai-sql.monrak.net) is not changed yet.
+
+### Not done
+
+- A server connection's Users and Encryption tabs were tested by code (accounts.rs against
+  phai-dbserver), not by picture with a saved server connection.
+- MySQL or PostgreSQL servers other than phai-dbserver were not tried from phai-dbstudio.
+- The website's colours and logo.
+
+## 2026-11-30: the paging bar's page numbers take a click again; paging on the web (Phai Studio)
+
+The owner: the page numbers under Browse could not be clicked, and Studio's HTML (the web
+version of a form) should page too. Both are in Phai Studio (`D:\Project.NET\phai-studio`),
+so every program made with it gets them.
+
+### Why a click did nothing
+
+Clicks sent to the program as messages changed the page every time, so the logic was right.
+The bar itself was not there: after the Structure tab (or any other) and back to Browse, the
+bar's window stayed hidden while its picture stayed on the screen, and a click went to the grid
+under it. A tab's page is changed with the form's drawing off (`win::without_flicker`); with
+drawing off, Windows sends WM_SHOWWINDOW *before* it changes the grid's WS_VISIBLE, and no
+WM_WINDOWPOSCHANGED after. The grid placed the bar (and the find box) by its WS_VISIBLE, so it
+got it backwards: shown when the grid was hidden, hidden when the grid came back. Now
+WM_SHOWWINDOW's own "shown or hidden" is used (`place_bar_as` / `place_find_as` in grid.rs).
+
+### Paging on the web
+
+phai-web (the same `phai_ui` API on a web page) has a grid's paging as Windows has it:
+`crates/phai-web/src/pager.rs`. Both kinds: the grid pages its own rows (edits on a page kept
+when another is shown), or the program fills each page (PageChanged is the grid's DOM event
+`phai-page`; hearing it turns that on, as on Windows). The bar is a `div.phai-pager` under the
+rows, held at the bottom while they scroll, wrapping on a phone; its buttons take the theme's
+`button.pager`, `pager-page`, `pager-current`, `pager-gap`. Which page numbers show
+(`page_slots`), how many (7) and the rows a page offered are one file both use:
+`crates/phai-ui/src/paging.rs` (phai-web takes it by `#[path]`). Studio's web code generator
+writes `set_page_size` / `set_page_buttons` from PageSize / PageButtons and hears `page_changed`.
+
+While trying it in a browser, two web bugs came out and were fixed: filling a page reset the
+bar to page 1 (the program's paging empties the grid before it fills it), and choosing the rows
+a page didn't ask the program for the page (Windows raises PageChanged then; the web now does).
+
+### Not done
+
+- dbstudio itself does not build for the web (it opens files and databases on this computer);
+  the web paging was tried in a page built from a small form of its own (two grids: 53 rows of
+  its own, 100,000 the program's), not in dbstudio.
+- A real mouse click from a script was refused here; the tests check that what is under a page
+  number is the button (ChildWindowFromPointEx from the form down) and then send the button its
+  mouse press and release.
+
+### Tests
+
+- phai-ui `the_paging_bar_follows_the_grid_when_a_tab_changes`: hides and shows the grid with
+  drawing off, as a tab does; the bar follows, and page 2's button is what is under its middle.
+  Fails without the fix ("the bar hidden with the grid").
+- phai-form `a_grid_s_paging_reaches_the_page`: the web code sets PageSize and PageButtons and
+  hears `phai-page`; the bar's CSS and the theme's pager classes reach the page.
+- dbstudio `browse_pages_through_a_table` (selftest `paging`): `bar_click` now refuses when
+  what is under the button is not the button, then sends a mouse press and release; after
+  paging, Structure and back to Browse, the bar hidden and shown again, page 2 clicked. Fails
+  without the fix (waited for the bar hidden on Structure).
+- In a browser (Claude's): page numbers, arrows, rows a page, both kinds of paging, an edit
+  kept across pages, a double-click on the bar adding no row, a phone-width screen.
+
+## 2026-11-30: the table's SQL tab as phpMyAdmin's: its fields, statements to start from, Format
+
+The owner: on a table's SQL tab, the fields to choose from as phpMyAdmin has them.
+
+### What it does
+
+- The title says where the SQL runs: "Run SQL query/queries on table orders:" (a server's
+  `db.table`; a SQLite file's table alone - its one database is "main").
+- The box starts with `SELECT * FROM "t" WHERE 1`, as before. Beside it, the table's fields
+  (several may be chosen); a double-click on one, or `<<` with the chosen ones, puts their names
+  in at the caret, quoted as the connection quotes (`"a"` for SQLite and PostgreSQL, `` `a` ``
+  for MySQL), commas between.
+- SELECT * / SELECT / INSERT / UPDATE / DELETE write the statement to start from, as phpMyAdmin's
+  buttons do: `SELECT "id", "name" FROM "t" WHERE 1`, `INSERT INTO "t" ("id", "name") VALUES
+  ('[value-1]', '[value-2]')`, `UPDATE "t" SET "id" = '[value-1]', ... WHERE 1`, `DELETE FROM "t"
+  WHERE 0` (nothing deleted until the rows are written). A view's INSERT, UPDATE and DELETE are
+  greyed. Clear empties the box.
+- Format lays the query out a clause a line, keywords in capitals (SELECT / FROM / WHERE ... on
+  lines of their own, what they take indented, a list's items a line each, AND / OR starting
+  their lines, joins on one line, a blank line between statements). Only spaces, line ends and
+  keywords' case change: strings, quoted names (with doubled quotes and MySQL's `\'`) and
+  comments stay as written; formatting twice gives the same text.
+
+The formatter and the statements are Phai Studio's (`phai_data::sqltext`), so Studio has them
+too: Data > Format Query lays out the query file in front (one undo step).
+
+### Not done
+
+- phpMyAdmin's options under the box (Bind parameters, Show this query here again, Retain query
+  box, Rollback when finished, foreign key checks) are not here. The box keeps the query after Go
+  already; Rollback would need the statements run on one connection in a transaction, and
+  `Connection::query` opens one each time.
+- Format knows the usual clauses; anything else (CREATE TABLE's columns, CASE) keeps its words on
+  one line.
+
+### Tests
+
+- phai-data `sqltext`: five tests - clauses a line (SELECT with a join, GROUP BY, ORDER BY, LIMIT;
+  UPDATE; INSERT; DELETE with BETWEEN ... AND), what is quoted untouched (every token kept in
+  order), statements and comments, formatted twice = once, the five statements to start from.
+- dbstudio `the_sql_tab_writes_with_the_tables_fields` (selftest `sql_tab`): the title, the
+  first query, the fields listed; each button's statement exactly; Clear; two fields chosen and
+  `<<` between SELECT and FROM; a double-click at the end; Format; Go runs the formatted query.
+
+## 2026-11-30: a bamboo icon; the Structure tab's Execute and Cancel
+
+### The icon
+
+The owner chose it from drawings shown here: the white drum with the table overlapping its lower
+right (as before), and in place of the sprout on top a bamboo sprig coming out of the drum's side
+(a stem with a node, three long narrow leaves), on the red tile. `phai-dbstudio.ico` holds 15
+sizes (16-256, PNG each, as before); 16-40 px are drawn simpler so they stay clear (no rings or
+leaf midribs, a thicker stem, two wider leaves, bigger table cells). `art/make_icon.py` draws it
+(Pillow, 8x then scaled down): `python art/make_icon.py phai-dbstudio.ico sheet.png` - the sheet
+shows every size on white and on a dark taskbar.
+
+### Execute and Cancel
+
+The owner, stuck with a foreign key typed half-way (Save greyed, "needs as many referenced
+columns as columns"): there should be Execute, or Cancel. Save is now **Execute** (it runs the
+SQL shown under the grids; greyed while there is a mistake or nothing to run), and **Cancel**
+throws the edits away - the design as the database has it, back in the grids - clickable whenever
+anything was changed, a mistake too. Both sit at the bottom, under the SQL they run, with
+what it will do beside them (the owner: at the top they did not say what they act on).
+
+Tests: the structure scenario adds a foreign key with no columns of its own, checks Execute
+greyed and Cancel clickable, renames a field, Cancel, and finds the foreign key gone, the field's
+name back and both buttons greyed.
+
+## 2026-11-30: as SSMS (1): the SQL boxes are a code editor - colours, line numbers, completion
+
+The owner, after the comparison with SQL Server Management Studio: make it all as SSMS. Item 1 of
+the list (the order in "Next, as SSMS" below).
+
+### What it does
+
+The table's and the database's SQL tabs and the Query window are Phai Studio's code editor now
+(phai-editor, the one Studio edits code in): SQL keywords, types and functions in their colours,
+'strings', "names" / `names` / [names], `--` and `/* */` comments; line numbers; Ctrl+/ comments
+lines with `--`. Completion as SSMS's IntelliSense: a word begun opens a list of SQL's keywords
+and functions, the database's tables and views and their columns; after `table.` that table's
+columns (its name in any case, quoted or not). Ctrl+Space opens it too.
+
+### How (Phai Studio d2711b3)
+
+- phai-form: a textarea's `language` (`text`, `sql`, `rust`, `css`, `toml`). A code language makes
+  the generated code create phai-editor's editor in its place - still a `TextBox`, because the
+  editor now answers what a Windows edit box answers (WM_GETTEXT / SETTEXT with CR LF,
+  EM_GETSEL / SETSEL / REPLACESEL in UTF-16 places, EM_UNDO / CANUNDO, EM_SCROLLCARET), so the
+  program's code, `win::text_of` and the tests' WM_SETTEXT / EM_SETSEL work as before. Framed as a
+  text box. Studio (saving the form, or `--gen`) names `phai-editor` in the project's Cargo.toml.
+- phai-editor: `Language::Sql`; `set_words`, `set_members` (completion with no language server);
+  `set_language`, `set_framed`.
+- dbstudio: `sql_words.rs` - a database's words (keywords, functions, tables, views, columns; at
+  most 300 tables' columns read), kept per connection and database until the explorer is read
+  again; given to the three boxes.
+
+### Not done
+
+- Aliases: after `c.` (FROM customer AS c) no columns - only a table's own name is known.
+- The read-only SQL boxes (Structure's "The SQL it runs", the field page's) stay plain: the editor
+  has no read-only mode yet.
+- The web version of a form keeps a plain textarea for `language`.
+
+### Tests
+
+phai-editor: SQL tokens (`sql_keywords_names_strings_and_comments`), the edit-box messages
+(`it_answers_as_an_edit_box`), its own words and a table's columns after `table.`
+(`its_own_words_and_a_tables_columns`). phai-form: `a_textarea_with_a_language_is_a_code_editor`.
+Studio: `a_library_is_named_once`. dbstudio: `sql_words::a_databases_tables_and_columns`; the SQL
+tab's window test now runs on the editor (templates, `<<` at the caret, a double-click, Format,
+Go) and passes unchanged.
+
+### Next, as SSMS (the owner's word: all of it)
+
+2. Results: several result sets, a Messages tab, results as text.
+3. The execution plan (EXPLAIN QUERY PLAN).
+4. Query history.
+5. The explorer: indexes and triggers; Script as CREATE / DROP / SELECT / INSERT.
+6. A database diagram (tables and their foreign keys).
+7. Backup and restore.
+What SSMS has that this engine has no part of (SQL Server Agent, replication, Always On, Profiler)
+is not on the list.
+
+## 2026-11-30: as SSMS (2): results statement by statement, Messages, results as text
+
+### What it does
+
+A script run on the table's SQL tab, the database's, or in the Query window shows what SSMS shows:
+- each statement its own result set: the first with rows in the grid; with several, a list
+  ("Result 2: 3 row(s) affected") chooses which;
+- **Messages** under it: a line for each statement - `(1 row(s))`, `(3 row(s) affected)` - the
+  error that stopped the script, and `Completed in 0.012 s`;
+- **As text**: every set lined up as SSMS's Results to Text (headings, dashes, the rows, each column
+  as wide as its widest value up to 60), in the grid's place;
+- a statement that fails stops the script; what ran before it is kept and shown (a file's - a
+  server's batch is all or nothing, as phai-data talks to it).
+
+### How
+
+- Phai Studio bdd6362: phai-data `Connection::query_sets` -> `Batch { sets, error }`; the file
+  engines (SQLite built in, and phai-sql in dbstudio's engine.rs) run statement by statement
+  (`FileSession::query_each`).
+- Phai Studio, same commit: a control the program hid (`set_visible(false)`, `hide`) stayed hidden
+  only until its tab page was shown again - the generated page code showed every control on it.
+  Now phai-ui keeps two flags as window properties, hidden by the program and its page away, and
+  shows a control only when neither holds (`set_held`, `show_on_page`; codegen uses them).
+- dbstudio `results.rs`: Messages, the text, the list's lines, which set first; `Area` drives the
+  controls. The forms got the list, "As text", the text box and Messages on both SQL tabs and in
+  the Query window (now in its split's lower pane).
+
+### Tests
+
+phai-data `a_scripts_results_statement_by_statement`; phai-ui
+`a_control_the_program_hid_stays_hidden_when_its_page_comes`; dbstudio `results` (Messages, text
+lined up with Thai); the SQL tab's window test runs a four-statement script with an error third:
+Messages exactly, two sets listed, the second chosen, As text with every set, another tab and back
+(the text stays, the grid stays hidden), the grid back.
+
+## 2026-11-30: as SSMS (3): Display Plan - servers' plans; the engine's waits as a patch
+
+### What it does
+
+A Plan button beside Go on both SQL tabs, Display Plan (Ctrl+L) in the Query window and in the
+Table menu: the plan the database chooses for the query, without running it, as a tree in the
+results grid (a step a row, indented, `└─`) and as text, Messages saying the query was not run.
+- MySQL / MariaDB: `EXPLAIN FORMAT=TREE`; PostgreSQL: `EXPLAIN` - each line's depth from its
+  indent (phai-data `Connection::plan`, Phai Studio f89e6a3).
+- A phai-sql file: **not yet** - the Plan says "not supported yet: the phai-sql engine does not
+  give a query's plan yet". The engine has no EXPLAIN QUERY PLAN (on its list since 11-28), and
+  SQLite's own plan of the same file would be another engine's answer, so none is guessed.
+
+### The engine's plan, as a patch (not applied)
+
+The owner has another session working on the engine, and asked that it not be touched here
+unless needed. A way for the engine to give its plan was written and tested, then taken back out
+of the engine and kept as `phai-dbstudio/engine-query-plan.patch` (`git apply --check` passes on
+2150811): `Database::query_plan(sql) -> Vec<PlanStep { depth, detail }>` - the engine's own
+account of a SELECT from its compiled plan (SCAN t; SEARCH t USING [COVERING] INDEX ix (a=? AND
+b>?); SEARCH t USING INTEGER PRIMARY KEY (rowid=?); LEFT-JOIN; subqueries, compounds, VALUES;
+USE TEMP B-TREE FOR ORDER BY / GROUP BY / DISTINCT), and tests/plan.rs (3 tests, all passed). It
+is an API, not the SQL statement: SQLite's EXPLAIN QUERY PLAN numbers its rows by its bytecode,
+which this engine does not have, so that statement stays an error. When it goes in, dbstudio's
+engine.rs `plan` becomes one line (`self.0.query_plan(sql)` mapped to (depth, detail)).
+
+### Tests
+
+phai-data `plans_become_steps_with_depths` (MySQL's tree, PostgreSQL's with details under a step,
+SQLite's rows by their parents, and the built-in SQLite's real plan through `Connection::plan`);
+dbstudio `results::a_plan_as_a_tree`; the SQL tab's window test asks for a file's plan and gets
+"not supported yet".
+
+## 2026-11-30: as SSMS (4): query history
+
+Every script run (the table's and the database's SQL tabs, the Query window) is remembered in
+`history.txt` beside the connections (when, where, how long, what came of it, the SQL; the latest
+1000). History... beside Plan (and Ctrl+H in the Query window) opens the Query History window
+(history_window.phf, made in Phai Studio's form format): the queries the latest first, found by
+every word typed (in the SQL, where it ran, or its result), the one chosen shown whole in a code
+editor below (it may be changed there before it is used); Use puts it back in the SQL box the
+window was opened from, Open in a Query Window opens it in a new one on that connection; Delete,
+Clear History... (asked first). Nothing in the engine.
+
+Tests: dbstudio `history` (a line written and read back with tabs, line ends and backslashes;
+found by words, the latest first; the first line); window test `queries_run_are_remembered`: two
+queries run, History lists both (the latest first), found by "id = 3", Use, the SQL box has it.
+
+## 2026-11-30, afternoon: as SSMS (5): indexes and triggers in the explorer, Script Table as
+
+### What it does
+
+- Under each table in the explorer, after its fields: **Indexes (n)** with each index (its columns,
+  "unique") and **Triggers (n)** with each trigger, as SSMS's folders; a folder is there only when
+  the table has some. An index chosen shows the table's Structure tab (where its indexes are).
+- The explorer's menu: **Script Table as** > CREATE / DROP / DROP And CREATE / SELECT / INSERT /
+  UPDATE / DELETE To New Query, each opening a Query window with the script. On an index or a
+  trigger: **Script as CREATE To New Query** and **Delete...** (asked first). Each item is offered
+  only where it fits (the menu's `opening` event).
+- What the scripts are, as SSMS writes them: CREATE is the table and then its indexes and
+  triggers - a file's statements as they were written (sqlite_master), MySQL's SHOW CREATE TABLE
+  (indexes and foreign keys in it) and its triggers, PostgreSQL's design (columns, defaults,
+  identity, primary and foreign keys) with pg_get_indexdef and pg_get_triggerdef; a view's CREATE
+  VIEW. INSERT and UPDATE are templates: `<name, TYPE>` where each value goes and
+  `WHERE <search condition>`, so they do not run until written (an identity column, and SQLite's
+  lone INTEGER PRIMARY KEY, left out of INSERT as SSMS leaves an identity out).
+
+### How
+
+- Phai Studio: phai-data `script.rs` (`triggers`, `index_script`, `drop_index_script`,
+  `drop_trigger_script`, `create_script`, `drop_script`, `drop_create_script`, `select_script`,
+  `insert_script`, `update_script`, `delete_script`); phai-ui's glyphs INDEX and TRIGGER;
+  `popup::answer` - a test's menu answer (PHAI_MENU_ANSWERS) chooses only what a person could:
+  an item the program hid or greyed is not there.
+- dbstudio: `Item::Part` (the folders, an index, a trigger) in main_window.rs; the menu items and
+  `explorer_menu_opening` in main_window.phf, its code written again by `phai-studio --gen`.
+
+### Not done
+
+- MySQL triggers with BEGIN ... END are scripted as one statement; the Query window sends a
+  script to a server as it is, so it runs, but `mysql` the client would need DELIMITER.
+- PostgreSQL's CREATE leaves out CHECK constraints and comments (the design holds neither).
+- Script as ALTER, and scripting to a file or the clipboard (SSMS's other targets), are not here.
+
+### Tests
+
+phai-data `templates_in_ssms_shape`, `a_sqlite_table_scripted_and_made_again` (a table with an
+index and a trigger scripted; DROP And CREATE run: the index and the trigger are back and the
+trigger works; a template does not run); phai-ui `an_answer_is_only_what_a_person_could_choose`;
+window test `a_table_scripted_and_its_indexes_and_triggers` (the folders in the explorer; the
+index's item not offered on a table; CREATE with the index and trigger; INSERT without the key;
+the index's own CREATE; the trigger deleted, integrity_check ok). dbstudio 28 unit and 21 window
+tests ok.
+
+## 2026-11-30, noon: the server is phai-sql-server (PhaiSQL Server); three databases side by side
+
+### The name (the owner's word)
+
+- The program is `phai-sql-server` (src/bin/phai-sql-server.rs, was phai-dbserver.rs); people see
+  it as **PhaiSQL Server**, the engine as **PhaiSQL** (one word, as MySQL / PostgreSQL; never "Phai
+  SQL Server", which reads as Microsoft's). File and command names stay lower case.
+- `phai-sql-server --version` (or -V): `PhaiSQL Server 0.1.0 (phai-sql-server; MySQL protocol,
+  reported as 8.0.27-PhaiSQL-0.1.0)`. The version is Cargo.toml's (`server::PRODUCT_VERSION`); the
+  string clients see is `server::VERSION` = "8.0.27-PhaiSQL-" + that (was "8.0.27-phai-sql-0.1"):
+  clients still read 8.0.27 first and pick their syntax by it. The start-up line names it too.
+- Every mention outside HANDOFF changed (CLAUDE.md, blueprint, facts, docs/bench-mysql, fuzz,
+  server comments, tests/server.rs, phai-dbstudio's accounts test). Older HANDOFF sections keep the
+  old name as history. An old target/release/phai-dbserver.exe may still be there from earlier
+  builds: anything that starts it by that name (the phpMyAdmin set-up on 3307) needs the new name.
+- Tests: tests/server.rs 6/6 with the real mysql, mysqldump, PHP mysqli/PDO, phpMyAdmin and TLS;
+  the library's unit tests 43/43; phai-dbstudio `accounts_on_phai_sql_server` ok.
+
+### SQLite, phai-sql, PhaiSQL Server and MySQL on the same work
+
+docs/compare-3-databases.md (Thai). examples/bench_same_work.rs runs docs/bench-mysql/bench.php's
+work (100,000 rows) in-process on SQLite 3.54.1 or phai-sql, rollback journal or `--wal` (the
+server opens every new database in WAL mode, src/server/session.rs). All four in one sitting on
+the idle machine. In short: phai-sql ahead of SQLite on writes and aggregates both modes; PhaiSQL
+Server ahead of MySQL everywhere but id lookups (even).
+
+### Found, not done
+
+- **(Fixed the same afternoon: see "speed after review step 1" below.)** **Point lookups in WAL mode, embedded: SQLite is 2.9x faster** (20,000 lookups by id: 0.119 s
+  against 0.340 s; about 6 against 17 microseconds each; by index 1.15x). In rollback mode phai-sql
+  is ahead (0.847 against 1.297 s), so the cost is in starting a WAL read per statement
+  (wal_begin_read / the wal-index), not in the B-tree. The next speed item.
+- Embedded RAM is higher than SQLite's (45 against 31 MB at 100,000 rows in WAL mode).
+
+## 2026-11-30, afternoon: as SSMS (6): the database diagram
+
+### What it does
+
+View > Database Diagram (Ctrl+G; Diagram on the toolbar; the explorer's menu) opens the chosen
+database's diagram in a window of its own (diagram_window.phf), as SSMS's Database Diagrams:
+each table a box - its name, its columns with their types, a key beside the primary key's, a link
+beside a foreign key's - and a line from each foreign key's column to the column it refers to, a
+crow's foot at the referring end (many) and a bar at the other (one). Laid out by how the tables
+refer to each other: a table that refers to no other at the left, each other one right of those
+it refers to and near them, a layer taller than 1400 px going on in another column, tables no
+foreign key touches at the right. Lines leaving a table across one gap are spread apart; boxes
+one above the other are joined round their right; a key to its own table loops on the right.
+A box is dragged with the mouse (it comes on top; the line follows); dragging the space around
+moves the view, so does the wheel (Shift: across). Arrange Tables lays them out again; Save as
+Picture... writes the whole diagram to a PNG. Views are not drawn (they have no keys); at most 300
+tables, the rest said to be left out.
+
+### How
+
+- Phai Studio, phai-ui: `PaintEventArgs::draw_rect`, `text_size` / `text_size_bold`,
+  `draw_text_bold`, `draw_glyph`; `paint::picture` draws into memory without a window (RGBA) and
+  `shot::save_png` writes it; `Control::set_capture` / `capture` (WinForms' Capture), not taken
+  while a test drives the program quietly. docs/phaiform.md has them.
+- dbstudio: `diagram.rs` (the model read from phai-data's table designs, measuring, layout,
+  hit-testing, routing, drawing) and `diagram_window.rs`.
+
+### Not done
+
+- Where boxes were moved is not remembered (SSMS keeps a diagram in the database); no scroll bars
+  (the view is dragged); no zoom; tables are not added to or taken from a diagram, nor keys made
+  by drawing a line.
+
+### Tests
+
+dbstudio `tables_left_of_those_that_refer_to_them` (layers, no two boxes overlapping, the tables
+no key touches at the right), `a_box_found_dragged_over_and_lines_routed` (hit-testing, raising,
+the routes across, round, and to itself), `drawn_where_the_boxes_are` (drawn in memory with the
+real font; `PHAI_SHOT=<file.png>` keeps the picture to look at); phai-ui `drawn_on_a_picture_in_memory`;
+window test `a_database_diagram_drawn_dragged_and_saved` (two tables and their key; a box chosen
+and dragged, the space around clicked, saved as a PNG, laid out again). dbstudio 31 unit and 22
+window tests ok, clippy clean; phai-ui 84 ok.
+
+Also fixed: the window test `queries_run_are_remembered` failed once in the whole suite - two
+queries can say the same words to the hundredth of a second, and it waited for the words to
+change; the words are cleared before each query now.
+
+## 2026-11-30, afternoon: as SSMS (7): back up and restore a file - the list done
+
+### What it does
+
+File > Back Up... and Restore... (and on the explorer's menu), as SSMS's Back Up and Restore
+Database, for a phai-sql file:
+
+- **Back Up**: the file as it is at one moment copied into a new file (`shop-20261130-1530.bak`
+  offered), with phai-sql's `Database::backup_to` (page by page, a WAL's changes in it, encrypted
+  with the same key); its key slots (`-keys`) beside the copy, so the same people open it; the
+  copy then opened and checked (integrity_check) and its tables counted.
+- **Restore**: asked first; the backup checked (it must open with the connection's password and
+  be whole); refused while the file, its -wal or its journal is open in any program (Windows
+  lets a file be opened with no sharing only when no one else has it); the file as it is now is
+  kept beside it (`shop.before-restore-20261130-1530.phdb`, with its -wal, -shm, -journal and
+  -keys, so an old WAL is never played over the restored file), then the backup copied in its
+  place (written beside first, then renamed: the file is not touched until the copy is whole).
+- A server is refused with a word: its backup is its own tool's (mysqldump, pg_dump); Export as
+  SQL writes its tables and rows but not its views, triggers or routines, and does not order its
+  foreign keys, so it is not called a backup here.
+
+### Not done
+
+- Restore through the engine's pager while others have the file open: ENGINE-NEEDS.md item 2.
+- Servers' backup and restore; SSMS's differential and log backups, backup sets in one file,
+  and a schedule (SQL Server Agent) have no part here.
+
+### Tests
+
+dbstudio `a_plain_file_backed_up_and_restored` and `an_encrypted_file_backed_up_and_restored`
+(WAL mode: backed up, changed, refused while a program holds the file, restored: the rows as
+backed up, the changed file kept with its WAL; plain files checked by SQLite itself, encrypted
+ones by phai-sql and opened only with the password), `a_server_is_refused_with_a_word`; window
+test `a_file_backed_up_and_restored` (backed up, rows deleted on the SQL tab, restored, the rows
+back, the file from before the restore kept, all three whole for SQLite). dbstudio 34 unit and 23
+window tests ok, clippy clean.
+
+### The SSMS list
+
+Items 1-7 of "Next, as SSMS" are done (1-4 this morning, 5-7 this afternoon). What waits on the
+engine is in phai-dbstudio/ENGINE-NEEDS.md: the query plan (a patch, still applying to d2ca29b),
+a restore into an open file.
+
+## 2026-11-30, night: a query's plan in the engine (Display Plan for a phai-sql file)
+
+The owner's word, once the engine was free again (1128652): dbstudio's ENGINE-NEEDS item 1 put in.
+
+**What was done**
+- `Database::query_plan(sql) -> Result<Vec<PlanStep { depth, detail }>>` (src/database.rs),
+  `pub use sql::exec::PlanStep` (src/lib.rs), and `describe` on `SelPlan` / `CorePlan` / `Level`
+  with `plan_of` (src/sql/exec.rs, beside `compile_select`): the compiled plan's choice for each
+  table in SQLite's EXPLAIN QUERY PLAN words - SCAN t; SEARCH t USING [COVERING] INDEX ix (a=? AND
+  b>?); SEARCH t USING INTEGER PRIMARY KEY (rowid=?); LEFT-JOIN; subqueries, recursive CTEs,
+  table-valued functions, compounds (COMPOUND QUERY, LEFT-MOST SUBQUERY, UNION USING TEMP
+  B-TREE...), VALUES (SCAN n CONSTANT ROWS), USE TEMP B-TREE FOR ORDER BY / GROUP BY / DISTINCT.
+- An AI's or a guest's connection: the SELECT goes through `guard::check_select` first, as
+  `query_each` does - what it may not run, it may not plan (the same error).
+- Phai Database Studio's Display Plan (SQL tab, Query window) shows it for a phai-sql file
+  (phai-dbstudio/src/engine.rs `plan`); before, it said "not supported yet".
+- The old engine-query-plan.patch is gone. It had stopped applying only because the engine's files
+  have CRLF line ends and the patch LF; the code it hooked into (Access, Level, CorePlan) had not
+  changed with the speed work.
+
+**As SQLite does it**: SQLite's EXPLAIN QUERY PLAN is a statement whose rows are numbered by its
+bytecode (`id`, `parent`). This engine has no bytecode, so the statement stays refused and the plan
+is an API - the words the same where they say the same thing.
+
+**Not done**: UPDATE / DELETE's plans (their WHERE uses the same access choice, by another path);
+subqueries inside expressions. The fast paths for count(*) and plain aggregates over one table
+read the rows the plan names (SCAN t), only faster, so the plan stays true for them.
+
+**Tests**: tests/plan.rs (4: each access, joins/sorts/compounds, only SELECT, a restricted
+connection). The whole suite ok (46 test binaries). Phai Database Studio: 34 unit and 23 window
+tests ok (the SQL tab's scenario checks `SEARCH customer USING INTEGER PRIMARY KEY (rowid=?)` and
+a DELETE refused with "SELECT only"); clippy clean. No soak: wal.rs, pager.rs and the B-tree writer
+are untouched. dbstudio never named the server `phai-dbserver`; only examples/bench_same_work.rs's
+comments and old HANDOFF sections still do.
+
+## 2026-11-30, night: Phai Database Studio - Tools > Options, as SSMS's; the SQL box framed
+
+The owner asked for a border round the SQL box, then for a Tools menu with Options "to adjust
+things like the font, just as SSMS".
+
+**The SQL box's border**: phai-editor drew a frame, but in the theme's --border (#d4d4d4), which
+can't be seen on white, and inside the client area (the scroll bar outside it). Now (Phai Studio
+2de79ac) the frame is outside the client area, round the scroll bars, in the grey Windows draws
+round an edit box (#7a7a7a, as the Fields and Messages boxes beside it), and the theme's edit:focus
+colour while it has the keyboard. Checked by a picture of the SQL tab (selftest sql_tab, PHAI_SHOT).
+
+**Tools > Options** (options.rs, options_window.phf/.rs; T&ools menu after View, as SSMS's): a
+tree on the left, a page on the right, OK / Cancel / Reset All. Settings are kept in settings.txt
+as `option.<name> = value`. Each is applied as soon as OK is pressed:
+- Environment > General: the language, English or Thai. The menus, tabs and explorer change at
+  once (relabel); `--thai` on the command line still shows Thai for that run.
+- Environment > Fonts and Colors: "Show settings for" Text Editor (the SQL boxes, through
+  phai-editor's prefs and font size), Grid Results (the results' grids, Browse, Search, Edit
+  Rows; WM_SETFONT) and Text Results (results as text and Messages). Each has a font, a size and a
+  sample.
+- Text Editor > SQL: line numbers, the matching bracket, tab size, insert spaces or keep tabs.
+- Query Execution: the rows a result keeps (SET ROWCOUNT, phai-data result_rows; 1000 as before).
+  The execution time-out stops a statement on a phai-sql file (the engine's set_time_limit). It
+  doesn't set a server's timeout; the page says so.
+- Query Results: results to the grid or to text first; a sound when a query is done; the grid's
+  copy with its headings; Results to Text's output format (aligned, comma, tab, space), headings
+  on or off, the most characters per column (60 as before).
+- Object Explorer > Commands: Select Top <n> Rows (its menu item says the number), Edit Top <n>
+  Rows (Binding::load_top), rows on a page of Browse.
+
+The defaults are how the program looked before, so nothing changes until someone changes it. What
+Phai Studio gained for it (a8a679f): tabs `tab_strip = false`, `ui.set_item_text`,
+`win::font_names` / `font_face`, phai-data's result_rows / table_rows_top / Binding::load_top.
+
+**Not done**: an open Query window takes new fonts and its language when it is next opened (the
+SQL box's font follows at once); colours (SSMS's Fonts and Colors also sets them) and a dark theme;
+SSMS's batch separator, script options and designer options (nothing here acts on them yet).
+
+**Found**: the window tests checked only the program's exit code, so a program that ended before
+its scenario finished still passed. Every scenario now prints "selftest <name>: done" at its end,
+and tests/windows.rs requires it; all 24 scenarios do. (I first blamed phai-ui's shot::save for
+the early exit. That was wrong, and it is corrected in the next section: the scenario's picture
+used PHAI_SHOT, a variable phai-ui already uses.)
+
+**Tests**: options::tests::kept_and_read_back; results::tests::results_as_text_as_options_say;
+window test options_are_chosen_taken_and_kept (a page found by the tree; Thai, results to comma
+text, 2 rows kept, Select Top 7, the grid in Consolas: the Thai menus, "เลือก 7 แถวแรก", the grid's
+font, the query's text with 2 rows of 3, settings.txt; Options again shows them, Reset All then
+Cancel changes nothing); phai-data a_tables_first_rows_as_many_as_asked. dbstudio: 36 unit and 24
+window tests, clippy clean; phai-ui 84, phai-form 57, phai-editor 54, phai-data 27.
+
+## 2026-11-30, night: Phai Database Studio 1.0.0 - a dark theme, colours, Help > About; open windows take Options at once
+
+The owner asked for colours and a dark theme, version 1.0.0, and a Help menu with an About like
+PhaiDesk's. Open Query windows should take new settings at once, not when they are next opened.
+
+**Dark theme** (theme-dark.css beside theme.css): Phai's dark sheet with the program's red lifted
+for a dark grey; the pane strips, paging buttons, tree and grids follow. Environment > General >
+Color theme: Use the Windows setting (AppsUseLightTheme), Light, Dark. The choice holds for every
+window, including one opened later, because Phai Studio gained `theme::set_program` (c3db6cd). A
+form's own sheet and the debug-build theme watcher no longer replace it.
+
+**Colours** (Fonts and Colors > Display items): Keyword, Type, String, Number, Comment (the SQL
+boxes, `--code-*`) and Accent (the program's red; its hover and pressed shades follow). Choose...
+opens Windows' colour box; Default returns to the theme's own colour. The swatch shows the colour
+the chosen theme would use. Colours are kept as `option.color.<name>`. The program's sheet is
+light or dark, plus `:root { ... }` with the chosen colours.
+
+**Colours in the forms follow the theme**: the forms' fixed colours are now theme variables
+(`var(--grid-header, #fbeeee)`, `--grid-alt`, `--pane-back`, `--pane-line`, `--diagram-back`).
+Phai Studio gained `var(--name)` for form colours, read again when the theme changes. The database
+diagram takes its colours from `--diagram-*` too, in both themes.
+
+**Open windows take Options at once**: `options::on_change` holds a callback for each open Query,
+Edit Rows and Diagram window. It sends each one its own work (begin_invoke): words in the new
+language (relabel), the theme, the results' fonts, its title. A callback is dropped once its
+window is gone. The main window relabels when the language, theme or colours change.
+
+**Version 1.0.0** (Cargo.toml). **Help > About Phai Database Studio**: a Windows message box, as
+PhaiDesk's. It gives the name and version (from CARGO_PKG_VERSION), what the program is, its files
+(SQLite 3, SQLCipher 4 when encrypted), Monrak Net, https://phai-sql.monrak.net, © 2026 Monrak Net,
+and "Made with Phai Studio.". Everything is in Thai too.
+
+**Also**: the As text boxes are wider (the Thai words were cut off). The scenarios' pictures now use
+PHAI_SELFTEST_SHOT: PHAI_SHOT is phai-ui's own variable, which photographs the first window after
+800 ms and ends the program. That was the "shot::save ends the program" I wrongly reported before.
+
+**Not done**: in the dark theme the grids' lines stay light, because Windows draws a ListView's
+grid lines in a colour that can't be changed. Two kinds of words don't change language until they
+are next written, both made when the window was: a grid's column headings set from the form, and
+the paging bar's "Rows per page".
+
+**Tests**: options::tests::the_theme_with_the_colours_chosen. Window test
+the_dark_theme_and_a_colour_are_taken_by_every_window covers:
+- Help > About shows "Phai Database Studio 1.0.0".
+- With a Query window open, Options sets Dark, the keyword colour #ff8800 (from the colour box,
+  PHAI_COLOR_ANSWERS) and Thai.
+- The program's theme is then dark with that colour, and the open Query window's menu is in Thai
+  ("รัน").
+- A second Query window opened afterwards keeps the dark theme.
+- settings.txt keeps all of it.
+
+Pictures of the dark main window and Query window were checked. dbstudio: 37 unit and 25 window
+tests pass, and clippy is clean. Phai Studio's library tests pass.
+
+## 2026-11-30, late night: Phai Database Studio - SQL Lessons, in Thai and English (Help > SQL Lessons, F1)
+
+The owner asked for SQL lessons in Thai and English, as a gift to whoever wants to learn: clear
+examples to follow on the practice data, the story told first (what SQL is, where to start), as
+Phai Studio's own guide does, with pictures of the program and a way to try SQL from the guide.
+
+**The practice data** (lessons.rs `PRACTICE_SQL`) is a small shop: category (4), product (12),
+customer (10, two with no phone, two who never ordered), orders (15: paid, shipped and cancelled)
+and order_item (28). It is a phai-sql file of its own, `lessons\practice.phdb` beside the
+settings. Reset Practice Data makes it again.
+
+**18 lessons**, each with a title, explanation, example, exercise and answer in both languages:
+1. SELECT
+2. WHERE
+3. AND / OR / IN / BETWEEN
+4. LIKE and NULL
+5. ORDER BY / LIMIT
+6. Calculations and AS
+7. Aggregates
+8. GROUP BY / HAVING
+9. JOIN
+10. LEFT JOIN
+11. Subqueries
+12. CASE
+13. INSERT
+14. UPDATE / DELETE
+15. CREATE TABLE and its rules
+16. Indexes and the plan (SCAN, then SEARCH ... USING INDEX)
+17. Transactions
+18. Views and WITH
+
+**Check My Answer** runs the learner's SQL and the lesson's answer, each on a fresh copy of the
+practice data, then compares them:
+- the rows (order-free, or in order where the lesson asks for it);
+- or, for a change, a query run afterwards (Check::After).
+
+When they differ it says why: a different column count, a different row count, the first row that
+differs, rows right but in the wrong order, or the error. Another way to the same rows passes.
+
+**The guide** (guide.rs): web pages made each time the window opens, in the language the program
+shows, into `lessons\guide\`. The story comes first:
+- What SQL is: database, table, row, column, primary key; what SQL does, by lesson.
+- Where to start: the Lessons window with its picture, step by step, the buttons, how to learn.
+- The practice shop: its diagram, drawn by Database Diagram's own code; every table with its rows;
+  the CREATE statements.
+
+Then each lesson: its explanation, its example with a **Try it** button, and the rows that example
+really gives, run on the practice data by phai-sql as the page is made. Lesson 15's example says
+how it stops (UNIQUE). Then the exercise. The look follows Phai Studio's guide (a sidebar, light
+and dark), in the program's red. In an ordinary browser, Try it copies the SQL.
+
+**The window** (lessons_window.phf, designed in Phai Studio):
+- The pages on the left, the page itself in WebView2 on the right, and under it the SQL box, Run,
+  Plan, Example, Check My Answer, Show Answer and Open in a Query.
+- What came out shows in a grid with a line of words: green when right, red when not yet.
+- A page's Try it button sends its SQL to the window (WebView2 postMessage); it goes into the box
+  and runs.
+- The page reached is remembered. Language and theme changes are taken at once (the pages are made
+  again).
+
+Phai Studio gained the page-to-program messages (0e3ba0a). dbstudio turns on phai-ui's `browser`
+feature: webview2-com was already on this computer, nothing was downloaded. Its build.rs copies
+WebView2Loader.dll, Microsoft's redistributable that webview2-com-sys brings, beside the program.
+On a first clean build the DLL may not be built yet when build.rs runs; a warning says so, and the
+next build copies it.
+
+The pictures of the Lessons window in the guide (guide/lessons-window-en.png and -th.png) were
+taken by the `lessons_picture` scenario (`--thai` for the Thai one, PHAI_SELFTEST_SHOT) and
+shrunk to 1100 pixels wide.
+
+**Not done**: the lessons teach the SQL that SQLite and phai-sql share. MySQL's and PostgreSQL's
+differences (AUTO_INCREMENT, SERIAL, LIMIT and OFFSET forms) are mentioned only as "the details
+differ". There are no pictures of the other windows in the guide yet.
+
+**Tests**:
+- lessons::tests: every example runs on phai-sql and gives rows (lesson 15's stops at UNIQUE, on
+  purpose), and every answer passes its own check. Wrong answers are told why, other right ones
+  pass, and the order is named when it is the fault.
+- guide::tests::the_guide_is_made_in_both_languages.
+- lessons_window::tests::a_file_as_an_address.
+- Window test the_sql_lessons_are_run_checked_and_reset, which goes through:
+  1. the guide opens on "What SQL is", then lesson 1's page;
+  2. the page's Try it runs the example;
+  3. a wrong answer gets "Your rows have 1 column(s); the answer has 2", then Show Answer passes;
+  4. Next;
+  5. lesson 16's plan is a SCAN, then a SEARCH after Run makes the index;
+  6. after Reset, a SCAN again.
+  It also checks that the practice file passes SQLite's integrity_check and has its 28 items, the
+  page reached is remembered, and the guide's pages are there.
+
+dbstudio: 42 unit and 26 window tests pass, and clippy is clean. Phai Studio's libraries pass.
+
+## 2026-11-30, late night: the SQL guide shows the program's other windows
+
+The owner asked for pictures of the other windows in the guide.
+
+**What was done**: seven windows, each photographed on the practice data in English and in Thai
+(guide/*-en.png, *-th.png, shrunk to 1100 pixels wide, about 1.6 MB in all):
+- the main window (Explorer and Browse)
+- the Structure tab
+- the SQL tab with a JOIN run
+- a plan (SCAN order_item)
+- the Database Diagram
+- Edit Rows
+- a Query window with lesson 10's LEFT JOIN
+
+"Where to start" gained a section on opening the practice data in the main window (File > Add
+Connection, `%APPDATA%\Phai Database Studio\lessons\practice.phdb`), with the main window, the
+SQL tab and the Query window shown. Each lesson where a window does the same thing shows it under
+the example, as "In Phai Database Studio":
+
+| Lesson | Picture |
+|---|---|
+| 1 | Browse |
+| 9 | the SQL tab's JOIN, and the diagram |
+| 10 | the Query window |
+| 13, 14 | Edit Rows |
+| 15 | Structure |
+| 16 | the plan |
+
+**How they are made again**: guide/take_pictures.py (Pillow). It makes the practice file with
+sqlite3 from lessons.rs's PRACTICE_SQL. It starts the built program on it twice: as it is, then
+with `--thai`. Each run uses selftest `guide_pictures`, which finds every menu item and window
+title by the program's own words in that language (t()). Then it shrinks the pictures into guide/.
+
+The Lessons window's own pictures (lessons-window-en/th.png) come from selftest `lessons_picture`:
+
+```
+PHAI_SELFTEST_SHOT=<png> phai-dbstudio.exe <a .phdb> [--thai] --selftest lessons_picture
+```
+
+`PHAI_SELFTEST_PAGE=2` photographs the practice-data page instead.
+
+**Tests**: guide::tests checks the pictures are written and placed (Where to start, lessons 15 and
+16). dbstudio: 42 unit and 26 window tests pass, and clippy is clean.
+
+**Seen, not changed**: the Query window's menu "Query" has no Thai.
+
+## 2026-12-01: Phai Database Studio is its own repository
+
+The owner asked for Phai Database Studio to be a project of its own, apart from phai-sql.
+
+**What was done**:
+- This repository, `D:\Project.Rust\phai-database-studio`, made from phai-sql's `phai-dbstudio/`
+  with its history: the 33 phai-sql commits that changed that folder, oldest first, each as a
+  commit of the folder alone, with the same author, dates and message (a small script with
+  `git commit-tree`; `git subtree split` would have taken most of an hour on Windows). The last
+  commit's tree is the folder's tree at phai-sql's HEAD, byte for byte.
+- Cargo.toml finds the engine at `D:/Project.Rust/phai-sql` instead of `..`; Phai Studio's crates
+  as before (`D:/Project.NET/phai-studio/crates/...`). The crate and the program keep their name,
+  `phai-dbstudio` / `phai-dbstudio.exe`, and the settings folder stays `%APPDATA%\Phai Database
+  Studio`: nothing a user has changes.
+- CLAUDE.md and AGENTS.md of its own; this HANDOFF made of phai-sql's sections about the program.
+- phai-sql: `phai-dbstudio/` taken out; its CLAUDE.md points here; docs/brand/make_logos.py writes
+  the icon into `../phai-database-studio`. The garden in AGENTS.md (phai-sql, Phai Studio, Phai OS,
+  here) has a row for this repository.
+
+**Not done**: no repository on GitHub yet, and nothing pushed: the owner decides. Building here
+still needs phai-sql and Phai Studio in those two folders; another machine needs them there too,
+or the paths changed to git dependencies.
+
+**Tests**, here, against phai-sql's and Phai Studio's folders as they are: 42 unit and 26 window
+tests pass, and clippy is clean.

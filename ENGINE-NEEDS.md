@@ -1,7 +1,7 @@
 # What Phai Database Studio needs from the phai-sql engine
 
-What a Phai Database Studio feature needs from the phai-sql engine (`src/`, `tests/` at the repo
-root) is written here: what dbstudio wants, why, and how far it got. On 2026-11-30 the engine was
+What a Phai Database Studio feature needs from the phai-sql engine (D:\Project.Rust\phai-sql, its `src/`
+and `tests/`) is written here: what dbstudio wants, why, and how far it got. On 2026-11-30 the engine was
 held by another session (speed and reviews), so dbstudio left it alone; that work was merged and
 pushed at 1128652, and the engine is free again.
 
