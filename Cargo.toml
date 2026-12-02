@@ -21,6 +21,7 @@ phai-editor = { path = "D:/Project.Rust/phai-studio/crates/phai-editor" }
 phai-ui = { path = "D:/Project.Rust/phai-studio/crates/phai-ui", features = ["browser"] }
 # Servers (MySQL / MariaDB, PostgreSQL) as Phai Studio's Server Explorer talks to them.
 phai-data = { path = "D:/Project.Rust/phai-studio/crates/phai-data" }
+phai-update = { path = "D:/Project.Rust/phai-studio/crates/phai-update" }
 # Files: phai-sql itself, Phai's database engine.
 phai-sql = { path = "D:/Project.Rust/phai-sql" }
 windows = { version = "0.62", features = [

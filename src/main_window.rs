@@ -44,6 +44,37 @@ const SQL_TAB: usize = 2;
 /// The explorer's least width, design pixels: the bar can't be dragged further left.
 const SIDEBAR_LEAST: i32 = 150;
 
+/// The program as Help > Check for Updates asks GitHub about it.
+const APP: phai_update::App = phai_update::App { name: "Phai Database Studio", repo: "kirati-ai/phai-database-studio", version: env!("CARGO_PKG_VERSION") };
+
+/// Once a day as the program starts (not while a test drives it): GitHub asked in the background
+/// for a newer Phai Database Studio, and it offered when there is one. Nothing said when there is
+/// none or GitHub cannot be reached.
+fn look_for_update_quietly(ui: &MainWindowUi) {
+    if phai_ui::win::quiet() && std::env::var_os("PHAI_UPDATE_CHECK").is_none() {
+        return;
+    }
+    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
+    let last = crate::saved::setting("update_checked").and_then(|v| v.parse::<u64>().ok()).unwrap_or(0);
+    if now < last + 20 * 3600 && std::env::var_os("PHAI_UPDATE_CHECK").is_none() {
+        return;
+    }
+    let inv = ui.invoker();
+    std::thread::spawn(move || {
+        // A moment for the window to come up first.
+        std::thread::sleep(std::time::Duration::from_secs(3));
+        let newer = phai_update::newer_quietly(&APP);
+        MainWindowUi::begin_invoke(inv, move |_me: &mut MainWindow, ui| {
+            crate::saved::set_setting("update_checked", &now.to_string());
+            if let Some(r) = newer {
+                if phai_update::offer(ui.hwnd, &APP, r) {
+                    ui.close();
+                }
+            }
+        });
+    });
+}
+
 /// What a node of the explorer stands for.
 #[derive(Clone, Debug, PartialEq, Eq)]
 enum Item {
@@ -954,6 +985,7 @@ impl MainWindowEvents for MainWindow {
     /// that is there: a name mistyped is said, not made into a new, empty file.
     fn loaded(&mut self, ui: &MainWindowUi) {
         ui.set_title(&title());
+        look_for_update_quietly(ui);
         // The explorer as wide as it was left.
         if let Some(d) = crate::saved::setting("sidebar").and_then(|v| v.parse::<i32>().ok()) {
             ui.panes.set_splitter_distance(d.max(SIDEBAR_LEAST));
@@ -1312,6 +1344,14 @@ impl MainWindowEvents for MainWindow {
 
     /// Help > About, as PhaiDesk's: a Windows message box with the program, its version, what
     /// it is, who makes it.
+    /// Help > Check for Updates: the newest Phai Database Studio on GitHub Releases, its setup
+    /// downloaded, checked and run on Yes (phai-update); the program closes for it.
+    fn check_updates(&mut self, ui: &MainWindowUi) {
+        if phai_update::check(ui.hwnd, &APP) {
+            ui.close();
+        }
+    }
+
     fn about(&mut self, ui: &MainWindowUi) {
         phai_ui::form::message_box(ui.hwnd, &about_text(), t("About Phai Database Studio"), phai_ui::form::MessageBoxButtons::Ok, phai_ui::form::MessageBoxIcon::Information);
     }

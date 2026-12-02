@@ -9,6 +9,7 @@ pub static THAI: &[(&str, &str)] = &[
     ("Exit", "ออก"),
     ("&View", "&มุมมอง"),
     ("&Edit", "แ&ก้ไข"),
+    ("Check for Updates...", "ตรวจหารุ่นใหม่..."),
     ("Comment Selection", "ใส่คอมเมนต์ที่เลือก"),
     ("Uncomment Selection", "เอาคอมเมนต์ที่เลือกออก"),
     ("Make Uppercase", "เป็นตัวพิมพ์ใหญ่"),

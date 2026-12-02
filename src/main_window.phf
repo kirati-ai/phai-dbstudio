@@ -70,6 +70,7 @@ label = "&Help"
 items = [
   { id = "sql_lessons", label = "SQL Lessons", key = "F1" },
   { separator = true },
+  { id = "check_updates", label = "Check for Updates..." },
   { id = "about", label = "About Phai Database Studio" },
 ]
 

@@ -73,6 +73,7 @@ pub fn start() {
             "keys" => keys(out.as_deref()),
             "shortcuts" => shortcuts(),
             "main_shortcuts" => main_shortcuts(),
+            "split_drag" => split_drag(),
             "field" => field(),
             "field_drop" => field_drop(),
             "field_default" => field_default(),
@@ -411,6 +412,68 @@ fn main_shortcuts() -> Result<(), String> {
     let q = window("Query")?;
     press_menu(ctl(q, "sql")?, "Ctrl+F4")?;
     gone("Query")
+}
+
+/// The bar between the explorer and the tabs dragged right as a person drags it (mouse messages
+/// to the split, a step at a time); PHAI_SELFTEST_SHOT=<png> keeps what the window shows after it,
+/// to see that nothing of where the controls were is left on screen.
+fn split_drag() -> Result<(), String> {
+    // As the owner saw it: no connection, an empty explorer.
+    let w = window("Phai Database Studio")?;
+    std::thread::sleep(Duration::from_millis(800));
+    // PHAI_GROW=1: first the window made as large as the screen at once, as a maximized start
+    // does (without taking the foreground).
+    if std::env::var_os("PHAI_GROW").is_some() {
+        unsafe {
+            let (sw, sh) = (wm::GetSystemMetrics(wm::SM_CXSCREEN), wm::GetSystemMetrics(wm::SM_CYSCREEN));
+            let _ = wm::SetWindowPos(w, None, 0, 0, sw, sh - 80, wm::SWP_NOACTIVATE | wm::SWP_NOZORDER);
+        }
+        std::thread::sleep(Duration::from_millis(600));
+        if std::env::var_os("PHAI_GROW_ONLY").is_some() {
+            if let Ok(p) = std::env::var("PHAI_SELFTEST_SHOT") {
+                phai_ui::shot::save(w, std::path::Path::new(&p)).map_err(|e| e.to_string())?;
+            }
+            return Ok(());
+        }
+    }
+    let split = ctl(w, "panes")?;
+    let dpi = win::dpi(split);
+    let d = phai_ui::split::distance(split);
+    let at = |v: i32| v * dpi as i32 / 96;
+    let (x0, y) = (at(d + phai_ui::split::BAR / 2), at(200));
+    let msg = |m: u32, x: i32, key: usize| unsafe {
+        wm::SendMessageW(split, m, Some(WPARAM(key)), Some(LPARAM(((y as isize) << 16) | (x as isize & 0xFFFF))));
+    };
+    msg(wm::WM_LBUTTONDOWN, x0, 1);
+    let steps = std::env::var("PHAI_DRAG_STEPS").ok().and_then(|v| v.parse().ok()).unwrap_or(15);
+    let by = std::env::var("PHAI_DRAG_BY").ok().and_then(|v| v.parse().ok()).unwrap_or(300);
+    for k in 1..=steps {
+        msg(wm::WM_MOUSEMOVE, x0 + at(by * k / steps), 1);
+        std::thread::sleep(Duration::from_millis(30));
+    }
+    msg(wm::WM_LBUTTONUP, x0 + at(by), 0);
+    let moved = phai_ui::split::distance(split);
+    if moved != d + by {
+        return Err(format!("the bar at {moved}, not {}", d + by));
+    }
+    std::thread::sleep(Duration::from_millis(600));
+    if let Ok(p) = std::env::var("PHAI_SELFTEST_SHOT") {
+        phai_ui::shot::save(w, std::path::Path::new(&p)).map_err(|e| e.to_string())?;
+    }
+    // PHAI_SCREEN_SHOT=<png>: what the screen shows of it (not drawn anew for the picture), the
+    // window put in front for a moment without taking the keyboard.
+    if let Ok(p) = std::env::var("PHAI_SCREEN_SHOT") {
+        unsafe {
+            let _ = wm::SetWindowPos(w, Some(wm::HWND_TOPMOST), 0, 0, 0, 0, wm::SWP_NOMOVE | wm::SWP_NOSIZE | wm::SWP_NOACTIVATE);
+        }
+        std::thread::sleep(Duration::from_millis(500));
+        let r = phai_ui::shot::save_screen(w, std::path::Path::new(&p)).map_err(|e| e.to_string());
+        unsafe {
+            let _ = wm::SetWindowPos(w, Some(wm::HWND_NOTOPMOST), 0, 0, 0, 0, wm::SWP_NOMOVE | wm::SWP_NOSIZE | wm::SWP_NOACTIVATE);
+        }
+        r?;
+    }
+    Ok(())
 }
 
 fn keys(out: Option<&str>) -> Result<(), String> {

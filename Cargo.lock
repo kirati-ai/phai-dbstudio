@@ -820,6 +820,7 @@ dependencies = [
  "phai-editor",
  "phai-sql",
  "phai-ui",
+ "phai-update",
  "rusqlite",
  "windows",
 ]
@@ -860,6 +861,16 @@ dependencies = [
  "phai-chart",
  "png",
  "webview2-com",
+ "windows",
+]
+
+[[package]]
+name = "phai-update"
+version = "0.2.21"
+dependencies = [
+ "phai-ui",
+ "serde_json",
+ "sha2 0.10.9",
  "windows",
 ]
 

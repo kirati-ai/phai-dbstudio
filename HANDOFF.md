@@ -1256,3 +1256,25 @@ pictures taken again.
 **Tests**: 42 unit and 28 window tests pass (twice in a row), clippy clean. Once, in a full run
 before these changes, `main_shortcuts` failed and then passed three times alone and in two full
 runs: not found why (its message was not kept).
+
+## 2026-12-02, night: the explorer's tree, and Check for Updates
+
+- Lines still stood in the explorer on the owner's screen. Phai Studio 95b1626 makes trees paint
+  through Phai's own buffer: the whole client takes the background colour first. The fix was seen
+  right on the real screen (items, icons, the chosen row). A quiet drag of the bar did not bring
+  the lines back even without it, so it is not proven to be the cause: the owner's screen is the
+  test. Selftest `split_drag` (not in tests/windows.rs) drags the bar with mouse messages.
+  - PHAI_GROW grows the window first.
+  - PHAI_SCREEN_SHOT keeps what the screen shows of the window.
+  - PHAI_DRAG_BY and PHAI_DRAG_STEPS set how far and in how many steps.
+- "อยากมี check update ด้วย": Help > Check for Updates... through Phai Studio's new phai-update
+  (a4665d7): GitHub's newest release of kirati-ai/phai-database-studio, its setup downloaded,
+  checked against GitHub's SHA-256, run on Yes, and the program closed. There is also a quiet look
+  once a day as the program starts, in the background, saying nothing unless there is a newer
+  one; `update_checked` in settings.txt; not while tests run, unless PHAI_UPDATE_CHECK is set.
+- **Not done yet**: the repository has no GitHub Release, so the check says "no release on
+  GitHub yet". It works for people only once a release with a `-setup.exe` asset is published
+  (Phai Studio does it with a GitHub Actions workflow on a tag). There is no Options switch to
+  stop the daily look yet.
+
+**Tests**: 42 unit and 28 window tests pass, clippy clean. phai-update's test against GitHub ran.
