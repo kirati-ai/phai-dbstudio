@@ -79,6 +79,25 @@ fn the_query_window_runs_what_is_typed() {
     let _ = std::fs::remove_dir_all(dir);
 }
 
+/// SQL Server Management Studio's keys in the Query window, pressed as a person's come through
+/// the message loop: F5, Ctrl+E and Alt+X run, Ctrl+T / Ctrl+D, Ctrl+R, F6, Ctrl+K chords,
+/// Ctrl+Shift+U, Ctrl+L, Ctrl+F4.
+#[test]
+fn the_query_windows_keys_are_ssmss() {
+    let (dir, db) = scratch("shortcuts");
+    run(&dir, &db, &["--query", "SELECT count(*) FROM customer", "--selftest", "shortcuts"]);
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+/// The main window's: F5 and Ctrl+E in its SQL tab run it, Ctrl+T / Ctrl+D there, F8, F5 in the
+/// explorer, Ctrl+N a Query window.
+#[test]
+fn the_main_windows_keys_are_ssmss() {
+    let (dir, db) = scratch("main-shortcuts");
+    run(&dir, &db, &["--select", "customer", "--selftest", "main_shortcuts"]);
+    let _ = std::fs::remove_dir_all(dir);
+}
+
 /// A field chosen in the explorer: its Change tab renames it, and Save keeps the rows.
 #[test]
 fn a_fields_change_tab_renames_it() {

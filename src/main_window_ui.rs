@@ -26,6 +26,11 @@ pub const TEXTS: &[&str] = &[
     "Back Up...",
     "Restore...",
     "Exit",
+    "&Edit",
+    "Comment Selection",
+    "Uncomment Selection",
+    "Make Uppercase",
+    "Make Lowercase",
     "&Table",
     "New Table...",
     "Structure",
@@ -34,6 +39,7 @@ pub const TEXTS: &[&str] = &[
     "Display Plan",
     "Delete Table...",
     "&View",
+    "Object Explorer",
     "Database Diagram",
     "Refresh",
     "T&ools",
@@ -176,88 +182,93 @@ const ID_EXPORT_SQL: i32 = 1005;
 const ID_BACK_UP: i32 = 1006;
 const ID_RESTORE_DATABASE: i32 = 1007;
 const ID_EXIT: i32 = 1008;
-const ID_NEW_TABLE: i32 = 1009;
-const ID_DESIGN_TABLE: i32 = 1010;
-const ID_EDIT_ROWS: i32 = 1011;
-const ID_SELECT_ROWS: i32 = 1012;
-const ID_DISPLAY_PLAN: i32 = 1013;
-const ID_DROP_TABLE: i32 = 1014;
-const ID_DATABASE_DIAGRAM: i32 = 1015;
-const ID_REFRESH: i32 = 1016;
-const ID_OPTIONS: i32 = 1017;
-const ID_SQL_LESSONS: i32 = 1018;
-const ID_ABOUT: i32 = 1019;
-const ID_BROWSE_TABLE: i32 = 1020;
-const ID_SCRIPT_CREATE: i32 = 1021;
-const ID_SCRIPT_DROP: i32 = 1022;
-const ID_SCRIPT_DROP_CREATE: i32 = 1023;
-const ID_SCRIPT_SELECT: i32 = 1024;
-const ID_SCRIPT_INSERT: i32 = 1025;
-const ID_SCRIPT_UPDATE: i32 = 1026;
-const ID_SCRIPT_DELETE: i32 = 1027;
-const ID_SCRIPT_PART: i32 = 1028;
-const ID_DROP_PART: i32 = 1029;
-const ID_DB_TABLE_BROWSE: i32 = 1030;
-const ID_DB_TABLE_STRUCTURE: i32 = 1031;
-const ID_DB_TABLE_SEARCH: i32 = 1032;
-const ID_DB_TABLE_INSERT: i32 = 1033;
-const ID_DB_TABLE_EMPTY: i32 = 1034;
-const ID_DB_TABLE_DROP: i32 = 1035;
-const ID_EXPORT_PAGE_CSV: i32 = 1036;
-const ID_PANES_MOVED: i32 = 1037;
-const ID_EXPLORER_SELECTED: i32 = 1038;
-const ID_DETAIL_PAGE_CHANGED: i32 = 1039;
-const ID_FILTER_CHANGED: i32 = 1040;
-const ID_STRUCTURE_ADD_COLUMN: i32 = 1041;
-const ID_STRUCTURE_REMOVE_COLUMN: i32 = 1042;
-const ID_STRUCTURE_UP: i32 = 1043;
-const ID_STRUCTURE_DOWN: i32 = 1044;
-const ID_STRUCTURE_EXECUTE_CLICKED: i32 = 1045;
-const ID_STRUCTURE_CANCEL_CLICKED: i32 = 1046;
-const ID_STRUCTURE_CHANGED: i32 = 1047;
-const ID_STRUCTURE_ADD_INDEX: i32 = 1048;
-const ID_STRUCTURE_REMOVE_INDEX: i32 = 1049;
-const ID_STRUCTURE_ADD_FKEY: i32 = 1050;
-const ID_STRUCTURE_REMOVE_FKEY: i32 = 1051;
-const ID_SQL_PUT_FIELDS_CLICKED: i32 = 1052;
-const ID_SQL_SELECT_ALL_CLICKED: i32 = 1053;
-const ID_SQL_SELECT_CLICKED: i32 = 1054;
-const ID_SQL_INSERT_CLICKED: i32 = 1055;
-const ID_SQL_UPDATE_CLICKED: i32 = 1056;
-const ID_SQL_DELETE_CLICKED: i32 = 1057;
-const ID_SQL_CLEAR_CLICKED: i32 = 1058;
-const ID_SQL_FORMAT_CLICKED: i32 = 1059;
-const ID_RUN_SQL_CLICKED: i32 = 1060;
-const ID_SQL_PLAN_CLICKED: i32 = 1061;
-const ID_SQL_HISTORY_CLICKED: i32 = 1062;
-const ID_SQL_SET_CHOSEN: i32 = 1063;
-const ID_SQL_AS_TEXT_CLICKED: i32 = 1064;
-const ID_SEARCH_FORM_CHANGED: i32 = 1065;
-const ID_RUN_SEARCH_CLICKED: i32 = 1066;
-const ID_CLEAR_SEARCH_CLICKED: i32 = 1067;
-const ID_INSERT_ROW_CLICKED: i32 = 1068;
-const ID_EXPORT_CLICKED: i32 = 1069;
-const ID_IMPORT_CSV_CLICKED: i32 = 1070;
-const ID_RENAME_CLICKED: i32 = 1071;
-const ID_COPY_CLICKED: i32 = 1072;
-const ID_CHECK_CLICKED: i32 = 1073;
-const ID_VACUUM_CLICKED: i32 = 1074;
-const ID_EMPTY_CLICKED: i32 = 1075;
-const ID_DB_PAGE_CHANGED: i32 = 1076;
-const ID_DB_RUN_SQL_CLICKED: i32 = 1077;
-const ID_DB_SQL_PLAN_CLICKED: i32 = 1078;
-const ID_DB_SQL_HISTORY_CLICKED: i32 = 1079;
-const ID_DB_SQL_SET_CHOSEN: i32 = 1080;
-const ID_DB_SQL_AS_TEXT_CLICKED: i32 = 1081;
-const ID_ADD_USER_CLICKED: i32 = 1082;
-const ID_EDIT_USER_CLICKED: i32 = 1083;
-const ID_DROP_USER_CLICKED: i32 = 1084;
-const ID_ENCRYPT_CLICKED: i32 = 1085;
-const ID_DECRYPT_CLICKED: i32 = 1086;
-const ID_FIELD_PAGE_CHANGED: i32 = 1087;
-const ID_FIELD_FORM_CHANGED: i32 = 1088;
-const ID_FIELD_SAVE_CLICKED: i32 = 1089;
-const ID_FIELD_DROP_CLICKED: i32 = 1090;
+const ID_COMMENT: i32 = 1009;
+const ID_UNCOMMENT: i32 = 1010;
+const ID_UPPER: i32 = 1011;
+const ID_LOWER: i32 = 1012;
+const ID_NEW_TABLE: i32 = 1013;
+const ID_DESIGN_TABLE: i32 = 1014;
+const ID_EDIT_ROWS: i32 = 1015;
+const ID_SELECT_ROWS: i32 = 1016;
+const ID_DISPLAY_PLAN: i32 = 1017;
+const ID_DROP_TABLE: i32 = 1018;
+const ID_OBJECT_EXPLORER: i32 = 1019;
+const ID_DATABASE_DIAGRAM: i32 = 1020;
+const ID_REFRESH: i32 = 1021;
+const ID_OPTIONS: i32 = 1022;
+const ID_SQL_LESSONS: i32 = 1023;
+const ID_ABOUT: i32 = 1024;
+const ID_BROWSE_TABLE: i32 = 1025;
+const ID_SCRIPT_CREATE: i32 = 1026;
+const ID_SCRIPT_DROP: i32 = 1027;
+const ID_SCRIPT_DROP_CREATE: i32 = 1028;
+const ID_SCRIPT_SELECT: i32 = 1029;
+const ID_SCRIPT_INSERT: i32 = 1030;
+const ID_SCRIPT_UPDATE: i32 = 1031;
+const ID_SCRIPT_DELETE: i32 = 1032;
+const ID_SCRIPT_PART: i32 = 1033;
+const ID_DROP_PART: i32 = 1034;
+const ID_DB_TABLE_BROWSE: i32 = 1035;
+const ID_DB_TABLE_STRUCTURE: i32 = 1036;
+const ID_DB_TABLE_SEARCH: i32 = 1037;
+const ID_DB_TABLE_INSERT: i32 = 1038;
+const ID_DB_TABLE_EMPTY: i32 = 1039;
+const ID_DB_TABLE_DROP: i32 = 1040;
+const ID_EXPORT_PAGE_CSV: i32 = 1041;
+const ID_PANES_MOVED: i32 = 1042;
+const ID_EXPLORER_SELECTED: i32 = 1043;
+const ID_DETAIL_PAGE_CHANGED: i32 = 1044;
+const ID_FILTER_CHANGED: i32 = 1045;
+const ID_STRUCTURE_ADD_COLUMN: i32 = 1046;
+const ID_STRUCTURE_REMOVE_COLUMN: i32 = 1047;
+const ID_STRUCTURE_UP: i32 = 1048;
+const ID_STRUCTURE_DOWN: i32 = 1049;
+const ID_STRUCTURE_EXECUTE_CLICKED: i32 = 1050;
+const ID_STRUCTURE_CANCEL_CLICKED: i32 = 1051;
+const ID_STRUCTURE_CHANGED: i32 = 1052;
+const ID_STRUCTURE_ADD_INDEX: i32 = 1053;
+const ID_STRUCTURE_REMOVE_INDEX: i32 = 1054;
+const ID_STRUCTURE_ADD_FKEY: i32 = 1055;
+const ID_STRUCTURE_REMOVE_FKEY: i32 = 1056;
+const ID_SQL_PUT_FIELDS_CLICKED: i32 = 1057;
+const ID_SQL_SELECT_ALL_CLICKED: i32 = 1058;
+const ID_SQL_SELECT_CLICKED: i32 = 1059;
+const ID_SQL_INSERT_CLICKED: i32 = 1060;
+const ID_SQL_UPDATE_CLICKED: i32 = 1061;
+const ID_SQL_DELETE_CLICKED: i32 = 1062;
+const ID_SQL_CLEAR_CLICKED: i32 = 1063;
+const ID_SQL_FORMAT_CLICKED: i32 = 1064;
+const ID_RUN_SQL_CLICKED: i32 = 1065;
+const ID_SQL_PLAN_CLICKED: i32 = 1066;
+const ID_SQL_HISTORY_CLICKED: i32 = 1067;
+const ID_SQL_SET_CHOSEN: i32 = 1068;
+const ID_SQL_AS_TEXT_CLICKED: i32 = 1069;
+const ID_SEARCH_FORM_CHANGED: i32 = 1070;
+const ID_RUN_SEARCH_CLICKED: i32 = 1071;
+const ID_CLEAR_SEARCH_CLICKED: i32 = 1072;
+const ID_INSERT_ROW_CLICKED: i32 = 1073;
+const ID_EXPORT_CLICKED: i32 = 1074;
+const ID_IMPORT_CSV_CLICKED: i32 = 1075;
+const ID_RENAME_CLICKED: i32 = 1076;
+const ID_COPY_CLICKED: i32 = 1077;
+const ID_CHECK_CLICKED: i32 = 1078;
+const ID_VACUUM_CLICKED: i32 = 1079;
+const ID_EMPTY_CLICKED: i32 = 1080;
+const ID_DB_PAGE_CHANGED: i32 = 1081;
+const ID_DB_RUN_SQL_CLICKED: i32 = 1082;
+const ID_DB_SQL_PLAN_CLICKED: i32 = 1083;
+const ID_DB_SQL_HISTORY_CLICKED: i32 = 1084;
+const ID_DB_SQL_SET_CHOSEN: i32 = 1085;
+const ID_DB_SQL_AS_TEXT_CLICKED: i32 = 1086;
+const ID_ADD_USER_CLICKED: i32 = 1087;
+const ID_EDIT_USER_CLICKED: i32 = 1088;
+const ID_DROP_USER_CLICKED: i32 = 1089;
+const ID_ENCRYPT_CLICKED: i32 = 1090;
+const ID_DECRYPT_CLICKED: i32 = 1091;
+const ID_FIELD_PAGE_CHANGED: i32 = 1092;
+const ID_FIELD_FORM_CHANGED: i32 = 1093;
+const ID_FIELD_SAVE_CLICKED: i32 = 1094;
+const ID_FIELD_DROP_CLICKED: i32 = 1095;
 const ID_TOOLBAR: i32 = 1999;
 const CONTROL_STATUS: i32 = 2000;
 const CONTROL_EXPLORER_MENU: i32 = 2001;
@@ -857,12 +868,17 @@ pub trait MainWindowEvents {
     fn back_up(&mut self, ui: &MainWindowUi) {}
     fn restore_database(&mut self, ui: &MainWindowUi) {}
     fn exit(&mut self, ui: &MainWindowUi) {}
+    fn comment(&mut self, ui: &MainWindowUi) {}
+    fn uncomment(&mut self, ui: &MainWindowUi) {}
+    fn upper(&mut self, ui: &MainWindowUi) {}
+    fn lower(&mut self, ui: &MainWindowUi) {}
     fn new_table(&mut self, ui: &MainWindowUi) {}
     fn design_table(&mut self, ui: &MainWindowUi) {}
     fn edit_rows(&mut self, ui: &MainWindowUi) {}
     fn select_rows(&mut self, ui: &MainWindowUi) {}
     fn display_plan(&mut self, ui: &MainWindowUi) {}
     fn drop_table(&mut self, ui: &MainWindowUi) {}
+    fn object_explorer(&mut self, ui: &MainWindowUi) {}
     fn database_diagram(&mut self, ui: &MainWindowUi) {}
     fn refresh(&mut self, ui: &MainWindowUi) {}
     fn options(&mut self, ui: &MainWindowUi) {}
@@ -1057,14 +1073,14 @@ impl MainWindowUi {
         unsafe {
             let bar = wm::CreateMenu().unwrap_or_default();
             let m1 = wm::CreatePopupMenu().unwrap_or_default();
-            let s = wide(&format!("{}{}", t("Add Connection..."), "\tCtrl+N"));
+            let s = wide(t("Add Connection..."));
             let _ = wm::AppendMenuW(m1, wm::MF_STRING, ID_ADD_CONNECTION as usize, PCWSTR(s.as_ptr()));
             let s = wide(t("Remove Connection"));
             let _ = wm::AppendMenuW(m1, wm::MF_STRING, ID_REMOVE_CONNECTION as usize, PCWSTR(s.as_ptr()));
             let s = wide(t("Key Slots..."));
             let _ = wm::AppendMenuW(m1, wm::MF_STRING, ID_KEY_SLOTS as usize, PCWSTR(s.as_ptr()));
             let _ = wm::AppendMenuW(m1, wm::MF_SEPARATOR, 0, None);
-            let s = wide(&format!("{}{}", t("New Query"), "\tCtrl+Q"));
+            let s = wide(&format!("{}{}", t("New Query"), "\tCtrl+N"));
             let _ = wm::AppendMenuW(m1, wm::MF_STRING, ID_NEW_QUERY as usize, PCWSTR(s.as_ptr()));
             let s = wide(t("Run SQL File..."));
             let _ = wm::AppendMenuW(m1, wm::MF_STRING, ID_RUN_SQL_FILE as usize, PCWSTR(s.as_ptr()));
@@ -1081,42 +1097,56 @@ impl MainWindowUi {
             let s = wide(t("&File"));
             let _ = wm::AppendMenuW(bar, wm::MF_POPUP, m1.0 as usize, PCWSTR(s.as_ptr()));
             let m2 = wm::CreatePopupMenu().unwrap_or_default();
-            let s = wide(&format!("{}{}", t("New Table..."), "\tCtrl+T"));
-            let _ = wm::AppendMenuW(m2, wm::MF_STRING, ID_NEW_TABLE as usize, PCWSTR(s.as_ptr()));
-            let s = wide(&format!("{}{}", t("Structure"), "\tCtrl+D"));
-            let _ = wm::AppendMenuW(m2, wm::MF_STRING, ID_DESIGN_TABLE as usize, PCWSTR(s.as_ptr()));
-            let s = wide(&format!("{}{}", t("Edit Rows"), "\tCtrl+E"));
-            let _ = wm::AppendMenuW(m2, wm::MF_STRING, ID_EDIT_ROWS as usize, PCWSTR(s.as_ptr()));
-            let s = wide(t("Select Top 1000 Rows"));
-            let _ = wm::AppendMenuW(m2, wm::MF_STRING, ID_SELECT_ROWS as usize, PCWSTR(s.as_ptr()));
-            let s = wide(&format!("{}{}", t("Display Plan"), "\tCtrl+L"));
-            let _ = wm::AppendMenuW(m2, wm::MF_STRING, ID_DISPLAY_PLAN as usize, PCWSTR(s.as_ptr()));
+            let s = wide(&format!("{}{}", t("Comment Selection"), "\tCtrl+K, Ctrl+C"));
+            let _ = wm::AppendMenuW(m2, wm::MF_STRING, ID_COMMENT as usize, PCWSTR(s.as_ptr()));
+            let s = wide(&format!("{}{}", t("Uncomment Selection"), "\tCtrl+K, Ctrl+U"));
+            let _ = wm::AppendMenuW(m2, wm::MF_STRING, ID_UNCOMMENT as usize, PCWSTR(s.as_ptr()));
             let _ = wm::AppendMenuW(m2, wm::MF_SEPARATOR, 0, None);
-            let s = wide(t("Delete Table..."));
-            let _ = wm::AppendMenuW(m2, wm::MF_STRING, ID_DROP_TABLE as usize, PCWSTR(s.as_ptr()));
-            let s = wide(t("&Table"));
+            let s = wide(&format!("{}{}", t("Make Uppercase"), "\tCtrl+Shift+U"));
+            let _ = wm::AppendMenuW(m2, wm::MF_STRING, ID_UPPER as usize, PCWSTR(s.as_ptr()));
+            let s = wide(&format!("{}{}", t("Make Lowercase"), "\tCtrl+Shift+L"));
+            let _ = wm::AppendMenuW(m2, wm::MF_STRING, ID_LOWER as usize, PCWSTR(s.as_ptr()));
+            let s = wide(t("&Edit"));
             let _ = wm::AppendMenuW(bar, wm::MF_POPUP, m2.0 as usize, PCWSTR(s.as_ptr()));
             let m3 = wm::CreatePopupMenu().unwrap_or_default();
-            let s = wide(&format!("{}{}", t("Database Diagram"), "\tCtrl+G"));
-            let _ = wm::AppendMenuW(m3, wm::MF_STRING, ID_DATABASE_DIAGRAM as usize, PCWSTR(s.as_ptr()));
+            let s = wide(&format!("{}{}", t("New Table..."), "\tCtrl+T"));
+            let _ = wm::AppendMenuW(m3, wm::MF_STRING, ID_NEW_TABLE as usize, PCWSTR(s.as_ptr()));
+            let s = wide(&format!("{}{}", t("Structure"), "\tCtrl+D"));
+            let _ = wm::AppendMenuW(m3, wm::MF_STRING, ID_DESIGN_TABLE as usize, PCWSTR(s.as_ptr()));
+            let s = wide(&format!("{}{}", t("Edit Rows"), "\tCtrl+E"));
+            let _ = wm::AppendMenuW(m3, wm::MF_STRING, ID_EDIT_ROWS as usize, PCWSTR(s.as_ptr()));
+            let s = wide(t("Select Top 1000 Rows"));
+            let _ = wm::AppendMenuW(m3, wm::MF_STRING, ID_SELECT_ROWS as usize, PCWSTR(s.as_ptr()));
+            let s = wide(&format!("{}{}", t("Display Plan"), "\tCtrl+L"));
+            let _ = wm::AppendMenuW(m3, wm::MF_STRING, ID_DISPLAY_PLAN as usize, PCWSTR(s.as_ptr()));
             let _ = wm::AppendMenuW(m3, wm::MF_SEPARATOR, 0, None);
-            let s = wide(&format!("{}{}", t("Refresh"), "\tF5"));
-            let _ = wm::AppendMenuW(m3, wm::MF_STRING, ID_REFRESH as usize, PCWSTR(s.as_ptr()));
-            let s = wide(t("&View"));
+            let s = wide(t("Delete Table..."));
+            let _ = wm::AppendMenuW(m3, wm::MF_STRING, ID_DROP_TABLE as usize, PCWSTR(s.as_ptr()));
+            let s = wide(t("&Table"));
             let _ = wm::AppendMenuW(bar, wm::MF_POPUP, m3.0 as usize, PCWSTR(s.as_ptr()));
             let m4 = wm::CreatePopupMenu().unwrap_or_default();
-            let s = wide(t("Options..."));
-            let _ = wm::AppendMenuW(m4, wm::MF_STRING, ID_OPTIONS as usize, PCWSTR(s.as_ptr()));
-            let s = wide(t("T&ools"));
+            let s = wide(&format!("{}{}", t("Object Explorer"), "\tF8"));
+            let _ = wm::AppendMenuW(m4, wm::MF_STRING, ID_OBJECT_EXPLORER as usize, PCWSTR(s.as_ptr()));
+            let s = wide(&format!("{}{}", t("Database Diagram"), "\tCtrl+G"));
+            let _ = wm::AppendMenuW(m4, wm::MF_STRING, ID_DATABASE_DIAGRAM as usize, PCWSTR(s.as_ptr()));
+            let _ = wm::AppendMenuW(m4, wm::MF_SEPARATOR, 0, None);
+            let s = wide(&format!("{}{}", t("Refresh"), "\tF5"));
+            let _ = wm::AppendMenuW(m4, wm::MF_STRING, ID_REFRESH as usize, PCWSTR(s.as_ptr()));
+            let s = wide(t("&View"));
             let _ = wm::AppendMenuW(bar, wm::MF_POPUP, m4.0 as usize, PCWSTR(s.as_ptr()));
             let m5 = wm::CreatePopupMenu().unwrap_or_default();
-            let s = wide(&format!("{}{}", t("SQL Lessons"), "\tF1"));
-            let _ = wm::AppendMenuW(m5, wm::MF_STRING, ID_SQL_LESSONS as usize, PCWSTR(s.as_ptr()));
-            let _ = wm::AppendMenuW(m5, wm::MF_SEPARATOR, 0, None);
-            let s = wide(t("About Phai Database Studio"));
-            let _ = wm::AppendMenuW(m5, wm::MF_STRING, ID_ABOUT as usize, PCWSTR(s.as_ptr()));
-            let s = wide(t("&Help"));
+            let s = wide(t("Options..."));
+            let _ = wm::AppendMenuW(m5, wm::MF_STRING, ID_OPTIONS as usize, PCWSTR(s.as_ptr()));
+            let s = wide(t("T&ools"));
             let _ = wm::AppendMenuW(bar, wm::MF_POPUP, m5.0 as usize, PCWSTR(s.as_ptr()));
+            let m6 = wm::CreatePopupMenu().unwrap_or_default();
+            let s = wide(&format!("{}{}", t("SQL Lessons"), "\tF1"));
+            let _ = wm::AppendMenuW(m6, wm::MF_STRING, ID_SQL_LESSONS as usize, PCWSTR(s.as_ptr()));
+            let _ = wm::AppendMenuW(m6, wm::MF_SEPARATOR, 0, None);
+            let s = wide(t("About Phai Database Studio"));
+            let _ = wm::AppendMenuW(m6, wm::MF_STRING, ID_ABOUT as usize, PCWSTR(s.as_ptr()));
+            let s = wide(t("&Help"));
+            let _ = wm::AppendMenuW(bar, wm::MF_POPUP, m6.0 as usize, PCWSTR(s.as_ptr()));
             bar
         }
     }
@@ -1975,7 +2005,7 @@ impl MainWindowUi {
     }
 
     fn item_id(item: &str) -> i32 {
-        match item { "add_connection" => ID_ADD_CONNECTION, "remove_connection" => ID_REMOVE_CONNECTION, "key_slots" => ID_KEY_SLOTS, "new_query" => ID_NEW_QUERY, "run_sql_file" => ID_RUN_SQL_FILE, "export_sql" => ID_EXPORT_SQL, "back_up" => ID_BACK_UP, "restore_database" => ID_RESTORE_DATABASE, "exit" => ID_EXIT, "new_table" => ID_NEW_TABLE, "design_table" => ID_DESIGN_TABLE, "edit_rows" => ID_EDIT_ROWS, "select_rows" => ID_SELECT_ROWS, "display_plan" => ID_DISPLAY_PLAN, "drop_table" => ID_DROP_TABLE, "database_diagram" => ID_DATABASE_DIAGRAM, "refresh" => ID_REFRESH, "options" => ID_OPTIONS, "sql_lessons" => ID_SQL_LESSONS, "about" => ID_ABOUT, _ => 0 }
+        match item { "add_connection" => ID_ADD_CONNECTION, "remove_connection" => ID_REMOVE_CONNECTION, "key_slots" => ID_KEY_SLOTS, "new_query" => ID_NEW_QUERY, "run_sql_file" => ID_RUN_SQL_FILE, "export_sql" => ID_EXPORT_SQL, "back_up" => ID_BACK_UP, "restore_database" => ID_RESTORE_DATABASE, "exit" => ID_EXIT, "comment" => ID_COMMENT, "uncomment" => ID_UNCOMMENT, "upper" => ID_UPPER, "lower" => ID_LOWER, "new_table" => ID_NEW_TABLE, "design_table" => ID_DESIGN_TABLE, "edit_rows" => ID_EDIT_ROWS, "select_rows" => ID_SELECT_ROWS, "display_plan" => ID_DISPLAY_PLAN, "drop_table" => ID_DROP_TABLE, "object_explorer" => ID_OBJECT_EXPLORER, "database_diagram" => ID_DATABASE_DIAGRAM, "refresh" => ID_REFRESH, "options" => ID_OPTIONS, "sql_lessons" => ID_SQL_LESSONS, "about" => ID_ABOUT, _ => 0 }
     }
 
     /// Whether menu item (or toolbar button) `item` is ticked - its id in the form.
@@ -2628,12 +2658,17 @@ extern "system" fn proc_<E: MainWindowEvents + 'static>(hwnd: HWND, msg: u32, w:
                 ID_BACK_UP => events.back_up(ui),
                 ID_RESTORE_DATABASE => events.restore_database(ui),
                 ID_EXIT => events.exit(ui),
+                ID_COMMENT => events.comment(ui),
+                ID_UNCOMMENT => events.uncomment(ui),
+                ID_UPPER => events.upper(ui),
+                ID_LOWER => events.lower(ui),
                 ID_NEW_TABLE => events.new_table(ui),
                 ID_DESIGN_TABLE => events.design_table(ui),
                 ID_EDIT_ROWS => events.edit_rows(ui),
                 ID_SELECT_ROWS => events.select_rows(ui),
                 ID_DISPLAY_PLAN => events.display_plan(ui),
                 ID_DROP_TABLE => events.drop_table(ui),
+                ID_OBJECT_EXPLORER => events.object_explorer(ui),
                 ID_DATABASE_DIAGRAM => events.database_diagram(ui),
                 ID_REFRESH => events.refresh(ui),
                 ID_OPTIONS => events.options(ui),

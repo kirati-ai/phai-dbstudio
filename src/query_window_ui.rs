@@ -20,10 +20,19 @@ pub const TEXTS: &[&str] = &[
     "Run",
     "Display Plan",
     "History...",
+    "Results to Text",
+    "Results to Grid",
+    "Show Results Pane",
+    "Switch Pane",
     "Open SQL File...",
     "Save SQL File...",
     "Export Results to CSV...",
     "Close",
+    "&Edit",
+    "Comment Selection",
+    "Uncomment Selection",
+    "Make Uppercase",
+    "Make Lowercase",
     "Run (F5)",
     "Ready",
     "As text",
@@ -33,12 +42,20 @@ pub const TEXTS: &[&str] = &[
 const ID_RUN: i32 = 1000;
 const ID_PLAN: i32 = 1001;
 const ID_HISTORY: i32 = 1002;
-const ID_OPEN_SQL: i32 = 1003;
-const ID_SAVE_SQL: i32 = 1004;
-const ID_EXPORT_CSV: i32 = 1005;
-const ID_CLOSE_WINDOW: i32 = 1006;
-const ID_SET_CHOSEN: i32 = 1007;
-const ID_AS_TEXT_CLICKED: i32 = 1008;
+const ID_RESULTS_TO_TEXT: i32 = 1003;
+const ID_RESULTS_TO_GRID: i32 = 1004;
+const ID_RESULTS_PANE: i32 = 1005;
+const ID_SWITCH_PANE: i32 = 1006;
+const ID_OPEN_SQL: i32 = 1007;
+const ID_SAVE_SQL: i32 = 1008;
+const ID_EXPORT_CSV: i32 = 1009;
+const ID_CLOSE_WINDOW: i32 = 1010;
+const ID_COMMENT: i32 = 1011;
+const ID_UNCOMMENT: i32 = 1012;
+const ID_UPPER: i32 = 1013;
+const ID_LOWER: i32 = 1014;
+const ID_SET_CHOSEN: i32 = 1015;
+const ID_AS_TEXT_CLICKED: i32 = 1016;
 const ID_TOOLBAR: i32 = 1999;
 const CONTROL_STATUS: i32 = 2000;
 const CONTROL_HALVES: i32 = 2001;
@@ -88,10 +105,18 @@ pub trait QueryWindowEvents {
     fn run(&mut self, ui: &QueryWindowUi) {}
     fn plan(&mut self, ui: &QueryWindowUi) {}
     fn history(&mut self, ui: &QueryWindowUi) {}
+    fn results_to_text(&mut self, ui: &QueryWindowUi) {}
+    fn results_to_grid(&mut self, ui: &QueryWindowUi) {}
+    fn results_pane(&mut self, ui: &QueryWindowUi) {}
+    fn switch_pane(&mut self, ui: &QueryWindowUi) {}
     fn open_sql(&mut self, ui: &QueryWindowUi) {}
     fn save_sql(&mut self, ui: &QueryWindowUi) {}
     fn export_csv(&mut self, ui: &QueryWindowUi) {}
     fn close_window(&mut self, ui: &QueryWindowUi) {}
+    fn comment(&mut self, ui: &QueryWindowUi) {}
+    fn uncomment(&mut self, ui: &QueryWindowUi) {}
+    fn upper(&mut self, ui: &QueryWindowUi) {}
+    fn lower(&mut self, ui: &QueryWindowUi) {}
     fn set_chosen(&mut self, ui: &QueryWindowUi) {}
     fn as_text_clicked(&mut self, ui: &QueryWindowUi) {}
 }
@@ -205,8 +230,17 @@ impl QueryWindowUi {
             let _ = wm::AppendMenuW(m1, wm::MF_STRING, ID_RUN as usize, PCWSTR(s.as_ptr()));
             let s = wide(&format!("{}{}", t("Display Plan"), "\tCtrl+L"));
             let _ = wm::AppendMenuW(m1, wm::MF_STRING, ID_PLAN as usize, PCWSTR(s.as_ptr()));
-            let s = wide(&format!("{}{}", t("History..."), "\tCtrl+H"));
+            let s = wide(t("History..."));
             let _ = wm::AppendMenuW(m1, wm::MF_STRING, ID_HISTORY as usize, PCWSTR(s.as_ptr()));
+            let _ = wm::AppendMenuW(m1, wm::MF_SEPARATOR, 0, None);
+            let s = wide(&format!("{}{}", t("Results to Text"), "\tCtrl+T"));
+            let _ = wm::AppendMenuW(m1, wm::MF_STRING, ID_RESULTS_TO_TEXT as usize, PCWSTR(s.as_ptr()));
+            let s = wide(&format!("{}{}", t("Results to Grid"), "\tCtrl+D"));
+            let _ = wm::AppendMenuW(m1, wm::MF_STRING, ID_RESULTS_TO_GRID as usize, PCWSTR(s.as_ptr()));
+            let s = wide(&format!("{}{}", t("Show Results Pane"), "\tCtrl+R"));
+            let _ = wm::AppendMenuW(m1, wm::MF_STRING, ID_RESULTS_PANE as usize, PCWSTR(s.as_ptr()));
+            let s = wide(&format!("{}{}", t("Switch Pane"), "\tF6"));
+            let _ = wm::AppendMenuW(m1, wm::MF_STRING, ID_SWITCH_PANE as usize, PCWSTR(s.as_ptr()));
             let _ = wm::AppendMenuW(m1, wm::MF_SEPARATOR, 0, None);
             let s = wide(&format!("{}{}", t("Open SQL File..."), "\tCtrl+O"));
             let _ = wm::AppendMenuW(m1, wm::MF_STRING, ID_OPEN_SQL as usize, PCWSTR(s.as_ptr()));
@@ -216,10 +250,22 @@ impl QueryWindowUi {
             let s = wide(t("Export Results to CSV..."));
             let _ = wm::AppendMenuW(m1, wm::MF_STRING, ID_EXPORT_CSV as usize, PCWSTR(s.as_ptr()));
             let _ = wm::AppendMenuW(m1, wm::MF_SEPARATOR, 0, None);
-            let s = wide(&format!("{}{}", t("Close"), "\tCtrl+W"));
+            let s = wide(&format!("{}{}", t("Close"), "\tCtrl+F4"));
             let _ = wm::AppendMenuW(m1, wm::MF_STRING, ID_CLOSE_WINDOW as usize, PCWSTR(s.as_ptr()));
             let s = wide(t("&Query"));
             let _ = wm::AppendMenuW(bar, wm::MF_POPUP, m1.0 as usize, PCWSTR(s.as_ptr()));
+            let m2 = wm::CreatePopupMenu().unwrap_or_default();
+            let s = wide(&format!("{}{}", t("Comment Selection"), "\tCtrl+K, Ctrl+C"));
+            let _ = wm::AppendMenuW(m2, wm::MF_STRING, ID_COMMENT as usize, PCWSTR(s.as_ptr()));
+            let s = wide(&format!("{}{}", t("Uncomment Selection"), "\tCtrl+K, Ctrl+U"));
+            let _ = wm::AppendMenuW(m2, wm::MF_STRING, ID_UNCOMMENT as usize, PCWSTR(s.as_ptr()));
+            let _ = wm::AppendMenuW(m2, wm::MF_SEPARATOR, 0, None);
+            let s = wide(&format!("{}{}", t("Make Uppercase"), "\tCtrl+Shift+U"));
+            let _ = wm::AppendMenuW(m2, wm::MF_STRING, ID_UPPER as usize, PCWSTR(s.as_ptr()));
+            let s = wide(&format!("{}{}", t("Make Lowercase"), "\tCtrl+Shift+L"));
+            let _ = wm::AppendMenuW(m2, wm::MF_STRING, ID_LOWER as usize, PCWSTR(s.as_ptr()));
+            let s = wide(t("&Edit"));
+            let _ = wm::AppendMenuW(bar, wm::MF_POPUP, m2.0 as usize, PCWSTR(s.as_ptr()));
             bar
         }
     }
@@ -304,7 +350,7 @@ impl QueryWindowUi {
     }
 
     fn item_id(item: &str) -> i32 {
-        match item { "run" => ID_RUN, "plan" => ID_PLAN, "history" => ID_HISTORY, "open_sql" => ID_OPEN_SQL, "save_sql" => ID_SAVE_SQL, "export_csv" => ID_EXPORT_CSV, "close_window" => ID_CLOSE_WINDOW, _ => 0 }
+        match item { "run" => ID_RUN, "plan" => ID_PLAN, "history" => ID_HISTORY, "results_to_text" => ID_RESULTS_TO_TEXT, "results_to_grid" => ID_RESULTS_TO_GRID, "results_pane" => ID_RESULTS_PANE, "switch_pane" => ID_SWITCH_PANE, "open_sql" => ID_OPEN_SQL, "save_sql" => ID_SAVE_SQL, "export_csv" => ID_EXPORT_CSV, "close_window" => ID_CLOSE_WINDOW, "comment" => ID_COMMENT, "uncomment" => ID_UNCOMMENT, "upper" => ID_UPPER, "lower" => ID_LOWER, _ => 0 }
     }
 
     /// Whether menu item (or toolbar button) `item` is ticked - its id in the form.
@@ -501,10 +547,18 @@ extern "system" fn proc_<E: QueryWindowEvents + 'static>(hwnd: HWND, msg: u32, w
                 ID_RUN => events.run(ui),
                 ID_PLAN => events.plan(ui),
                 ID_HISTORY => events.history(ui),
+                ID_RESULTS_TO_TEXT => events.results_to_text(ui),
+                ID_RESULTS_TO_GRID => events.results_to_grid(ui),
+                ID_RESULTS_PANE => events.results_pane(ui),
+                ID_SWITCH_PANE => events.switch_pane(ui),
                 ID_OPEN_SQL => events.open_sql(ui),
                 ID_SAVE_SQL => events.save_sql(ui),
                 ID_EXPORT_CSV => events.export_csv(ui),
                 ID_CLOSE_WINDOW => events.close_window(ui),
+                ID_COMMENT => events.comment(ui),
+                ID_UNCOMMENT => events.uncomment(ui),
+                ID_UPPER => events.upper(ui),
+                ID_LOWER => events.lower(ui),
                 CONTROL_SETS if code == 1 => events.set_chosen(ui), // CBN_SELCHANGE
                 CONTROL_AS_TEXT if code == 0 => events.as_text_clicked(ui),
                 _ => {}

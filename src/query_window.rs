@@ -4,6 +4,11 @@
 //! turn in one session, so BEGIN ... COMMIT across them holds. At most phai-data's MAX_ROWS rows are
 //! kept of a result; the status bar says when more came. The window itself is in
 //! query_window_ui.rs, which Phai Studio writes from query_window.phf.
+//!
+//! Its keys are SQL Server Management Studio's: F5, Ctrl+E or Alt+X runs, Ctrl+L the plan, Ctrl+T
+//! and Ctrl+D results as text or in the grid, Ctrl+R the results hidden or shown, F6 from the SQL
+//! to the results and back, Ctrl+K, Ctrl+C and Ctrl+K, Ctrl+U comment and uncomment,
+//! Ctrl+Shift+U and Ctrl+Shift+L upper and lower case, Alt+Break stops a query, Ctrl+F4 closes.
 
 use std::time::Instant;
 
@@ -21,6 +26,8 @@ pub struct QueryWindow {
     file: Option<std::path::PathBuf>,
     /// The last script's results, a set at a time in the grid.
     batch: phai_data::Batch,
+    /// Ctrl+R hid the results: where the bar was.
+    results_hidden: Option<i32>,
 }
 
 /// A column's width for its heading and values: room for the longest, within reason.
@@ -57,7 +64,7 @@ pub fn fill_result(grid: phai_ui::ctl::Grid, g: &Grid) {
 
 impl QueryWindow {
     pub fn new(conn: Connection, database: &str, sql: &str) -> QueryWindow {
-        QueryWindow { conn, database: database.to_string(), initial: sql.to_string(), file: None, batch: Default::default() }
+        QueryWindow { conn, database: database.to_string(), initial: sql.to_string(), file: None, batch: Default::default(), results_hidden: None }
     }
 
     fn place(&self) -> String {
@@ -103,6 +110,9 @@ impl QueryWindowEvents for QueryWindow {
         // Options changed while it is open: taken at once.
         let inv = ui.invoker();
         crate::options::on_change(move || QueryWindowUi::begin_invoke::<QueryWindow>(inv, |w, ui| w.options_changed(ui)));
+        // SSMS runs a query on Ctrl+E and Alt+X as on F5.
+        phai_ui::keys::alias(ui.hwnd, "Ctrl+E", "F5");
+        phai_ui::keys::alias(ui.hwnd, "Alt+X", "F5");
     }
 
     /// The SQL run, waiting with a Cancel; its result shown.
@@ -128,7 +138,7 @@ impl QueryWindowEvents for QueryWindow {
         }
     }
 
-    /// History (Ctrl+H): the queries run before; the one chosen back in the box, or in another
+    /// History: the queries run before; the one chosen back in the box, or in another
     /// Query window on this connection.
     fn history(&mut self, ui: &QueryWindowUi) {
         let (_, w) = crate::history_window_ui::HistoryWindowUi::show_dialog_for(ui.hwnd, crate::history_window::HistoryWindow::default());
@@ -208,5 +218,66 @@ impl QueryWindowEvents for QueryWindow {
 
     fn close_window(&mut self, ui: &QueryWindowUi) {
         ui.close();
+    }
+
+    /// Ctrl+T: the next results as text, as SSMS's Results to Text.
+    fn results_to_text(&mut self, ui: &QueryWindowUi) {
+        ui.as_text.set_checked(true);
+        self.area(ui).mode();
+    }
+
+    /// Ctrl+D: the results in the grid.
+    fn results_to_grid(&mut self, ui: &QueryWindowUi) {
+        ui.as_text.set_checked(false);
+        self.area(ui).mode();
+    }
+
+    /// Ctrl+R: the results hidden, the SQL the whole window - or shown again where they were.
+    fn results_pane(&mut self, ui: &QueryWindowUi) {
+        match self.results_hidden.take() {
+            Some(d) => ui.halves.set_splitter_distance(d),
+            None => {
+                self.results_hidden = Some(ui.halves.splitter_distance());
+                // Past the bottom: the bar goes down to the window's edge.
+                ui.halves.set_splitter_distance(100_000);
+                ui.sql.focus();
+            }
+        }
+    }
+
+    /// F6: from the SQL to the results, and back.
+    fn switch_pane(&mut self, ui: &QueryWindowUi) {
+        let in_sql = match phai_ui::keys::from_key() {
+            Some(h) => phai_ui::keys::is_in(h, ui.sql.hwnd()),
+            None => ui.sql.focused(),
+        };
+        if !in_sql {
+            ui.sql.focus();
+            return;
+        }
+        if self.results_hidden.is_some() {
+            self.results_pane(ui);
+        }
+        if ui.as_text.checked() {
+            ui.text.focus();
+        } else {
+            ui.results.focus();
+        }
+    }
+
+    fn comment(&mut self, ui: &QueryWindowUi) {
+        phai_editor::view::set_comment(ui.sql.hwnd(), true);
+    }
+
+    fn uncomment(&mut self, ui: &QueryWindowUi) {
+        phai_editor::view::set_comment(ui.sql.hwnd(), false);
+    }
+
+    fn upper(&mut self, ui: &QueryWindowUi) {
+        phai_editor::view::change_case(ui.sql.hwnd(), true);
+    }
+
+    fn lower(&mut self, ui: &QueryWindowUi) {
+        phai_editor::view::change_case(ui.sql.hwnd(), false);
     }
 }

@@ -14,11 +14,11 @@ toolbar_text = "below"
 [[menu]]
 label = "&File"
 items = [
-  { id = "add_connection", label = "Add Connection...", key = "Ctrl+N" },
+  { id = "add_connection", label = "Add Connection..." },
   { id = "remove_connection", label = "Remove Connection" },
   { id = "key_slots", label = "Key Slots..." },
   { separator = true },
-  { id = "new_query", label = "New Query", key = "Ctrl+Q" },
+  { id = "new_query", label = "New Query", key = "Ctrl+N" },
   { id = "run_sql_file", label = "Run SQL File..." },
   { id = "export_sql", label = "Export as SQL..." },
   { separator = true },
@@ -26,6 +26,16 @@ items = [
   { id = "restore_database", label = "Restore..." },
   { separator = true },
   { id = "exit", label = "Exit" },
+]
+
+[[menu]]
+label = "&Edit"
+items = [
+  { id = "comment", label = "Comment Selection", key = "Ctrl+K, Ctrl+C" },
+  { id = "uncomment", label = "Uncomment Selection", key = "Ctrl+K, Ctrl+U" },
+  { separator = true },
+  { id = "upper", label = "Make Uppercase", key = "Ctrl+Shift+U" },
+  { id = "lower", label = "Make Lowercase", key = "Ctrl+Shift+L" },
 ]
 
 [[menu]]
@@ -43,6 +53,7 @@ items = [
 [[menu]]
 label = "&View"
 items = [
+  { id = "object_explorer", label = "Object Explorer", key = "F8" },
   { id = "database_diagram", label = "Database Diagram", key = "Ctrl+G" },
   { separator = true },
   { id = "refresh", label = "Refresh", key = "F5" },

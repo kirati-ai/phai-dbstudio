@@ -1205,3 +1205,36 @@ signed; not tried on a computer without Visual C++'s runtime (VCRUNTIME140.dll -
 program needs it too).
 
 **Tests**: selftest `lessons` from the installed program: done.
+
+## 2026-12-02, evening: keys as SQL Server Management Studio's
+
+The owner: "มี short cut เหมือนๆ กับ ssms ไหม" - and the keys the menus showed (F5, Ctrl+L, Ctrl+H...)
+did nothing: Phai Studio wrote them on the menus as words only, and phai-ui had no accelerators.
+
+**What was done**
+- In Phai Studio (5249b5c), for every program made with it: phai-ui's `keys.rs` reads the key beside
+  each menu item and sends its command from the message loop before the box with the focus gets
+  it - two-step keys ("Ctrl+K, Ctrl+C"), a greyed item's key left to the box, a text box keeping
+  its own keys (letters, Enter, Ctrl+C/V/X/Z/A/Y, Ctrl and the arrows). `keys::alias` gives an
+  item another key; `keys::from_key` says where the key was pressed. Alt+Break (and Ctrl+Break)
+  cancel a `wait_for`, so a running query stops as SSMS's does.
+- Query window, as SSMS: F5, Ctrl+E, Alt+X run; Ctrl+L Display Plan; Alt+Break stops; Ctrl+T /
+  Ctrl+D results as text / in the grid; Ctrl+R hides and shows the results; F6 between the SQL and
+  the results; an Edit menu - Ctrl+K, Ctrl+C / Ctrl+K, Ctrl+U comment and uncomment,
+  Ctrl+Shift+U / Ctrl+Shift+L upper and lower case; Ctrl+F4 closes (was Ctrl+W). History lost
+  Ctrl+H (SSMS's Find and Replace).
+- Main window: Ctrl+N New Query (was Add Connection, which has no key now, as in SSMS; Ctrl+Q is
+  gone), View > Object Explorer F8, the same Edit menu. Pressed in a SQL tab's box, F5 and Ctrl+E
+  run it, Ctrl+T / Ctrl+D choose text or grid, Ctrl+G opens no diagram; elsewhere they keep their
+  meaning (Refresh, Edit Rows, New Table, Structure, Diagram).
+- The other windows' menu keys work now too, as written: Edit Rows (Ctrl+S, F5, Ctrl+N, Ctrl+W),
+  Diagram (Ctrl+R, Ctrl+S, Ctrl+W), Lessons (F5, Ctrl+L, F6, Alt+Left/Right).
+- The guide's "Where to start" has a table of the keys; Ctrl+Q there became Ctrl+N.
+
+**Not done yet**: SSMS's Ctrl+F5 (Parse), Ctrl+M (actual plan), Ctrl+U (the database box) and
+Ctrl+Shift+F (results to a file); the guide's pictures still show the Query window's menu bar
+without Edit (`python guide/take_pictures.py` takes them again). Not tried by hand with a real
+keyboard: the tests press keys through the same translate the message loop calls.
+
+**Tests**: phai-ui 4 new (93 pass); here 42 unit and 28 window tests pass (two new:
+`shortcuts`, `main_shortcuts`), clippy clean.

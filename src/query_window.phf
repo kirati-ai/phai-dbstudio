@@ -15,14 +15,29 @@ label = "&Query"
 items = [
   { id = "run", label = "Run", key = "F5" },
   { id = "plan", label = "Display Plan", key = "Ctrl+L" },
-  { id = "history", label = "History...", key = "Ctrl+H" },
+  { id = "history", label = "History..." },
+  { separator = true },
+  { id = "results_to_text", label = "Results to Text", key = "Ctrl+T" },
+  { id = "results_to_grid", label = "Results to Grid", key = "Ctrl+D" },
+  { id = "results_pane", label = "Show Results Pane", key = "Ctrl+R" },
+  { id = "switch_pane", label = "Switch Pane", key = "F6" },
   { separator = true },
   { id = "open_sql", label = "Open SQL File...", key = "Ctrl+O" },
   { id = "save_sql", label = "Save SQL File...", key = "Ctrl+S" },
   { separator = true },
   { id = "export_csv", label = "Export Results to CSV..." },
   { separator = true },
-  { id = "close_window", label = "Close", key = "Ctrl+W" },
+  { id = "close_window", label = "Close", key = "Ctrl+F4" },
+]
+
+[[menu]]
+label = "&Edit"
+items = [
+  { id = "comment", label = "Comment Selection", key = "Ctrl+K, Ctrl+C" },
+  { id = "uncomment", label = "Uncomment Selection", key = "Ctrl+K, Ctrl+U" },
+  { separator = true },
+  { id = "upper", label = "Make Uppercase", key = "Ctrl+Shift+U" },
+  { id = "lower", label = "Make Lowercase", key = "Ctrl+Shift+L" },
 ]
 
 [[toolbar]]

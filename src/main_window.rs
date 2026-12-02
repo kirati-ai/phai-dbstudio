@@ -1116,18 +1116,62 @@ impl MainWindowEvents for MainWindow {
         ui.close();
     }
 
+    /// F5: everything read again - but pressed in a SQL box, its SQL run, as SSMS's F5 runs a query
+    /// and refreshes Object Explorer.
     fn refresh(&mut self, ui: &MainWindowUi) {
-        self.reload(ui);
+        match Self::key_in_sql(ui) {
+            Some(db) => self.run_sql_box(ui, db),
+            None => self.reload(ui),
+        }
     }
 
+    /// View > Object Explorer (F8): the keyboard on the explorer.
+    fn object_explorer(&mut self, ui: &MainWindowUi) {
+        ui.explorer.focus();
+    }
+
+    fn comment(&mut self, ui: &MainWindowUi) {
+        if let Some(b) = Self::sql_box(ui) {
+            phai_editor::view::set_comment(b.hwnd(), true);
+        }
+    }
+
+    fn uncomment(&mut self, ui: &MainWindowUi) {
+        if let Some(b) = Self::sql_box(ui) {
+            phai_editor::view::set_comment(b.hwnd(), false);
+        }
+    }
+
+    fn upper(&mut self, ui: &MainWindowUi) {
+        if let Some(b) = Self::sql_box(ui) {
+            phai_editor::view::change_case(b.hwnd(), true);
+        }
+    }
+
+    fn lower(&mut self, ui: &MainWindowUi) {
+        if let Some(b) = Self::sql_box(ui) {
+            phai_editor::view::change_case(b.hwnd(), false);
+        }
+    }
+
+    /// Ctrl+T: a new table - but in a SQL box, its results as text, as SSMS's Ctrl+T.
     fn new_table(&mut self, ui: &MainWindowUi) {
+        if let Some(db) = Self::key_in_sql(ui) {
+            self.sql_results_as_text(ui, db, true);
+            return;
+        }
         match self.place(ui) {
             Some((i, db)) => self.design(ui, i, &db, None),
             None => ui.alert(t("Choose a connection or a database first")),
         }
     }
 
+    /// Ctrl+D: the table's structure - but in a SQL box, its results in the grid (SSMS's Ctrl+D).
     fn design_table(&mut self, ui: &MainWindowUi) {
+        if let Some(db) = Self::key_in_sql(ui) {
+            self.sql_results_as_text(ui, db, false);
+            return;
+        }
         match self.chosen_table(ui) {
             Some((i, db, name, false)) => {
                 self.open_table_tab(ui, i, &db, &name, STRUCTURE);
@@ -1144,7 +1188,12 @@ impl MainWindowEvents for MainWindow {
         }
     }
 
+    /// Ctrl+E: the table's rows to edit - but in a SQL box, its SQL run (SSMS's Ctrl+E).
     fn edit_rows(&mut self, ui: &MainWindowUi) {
+        if let Some(db) = Self::key_in_sql(ui) {
+            self.run_sql_box(ui, db);
+            return;
+        }
         let Some((i, db, name, view)) = self.chosen_table(ui) else {
             ui.alert(t("Choose a table first"));
             return;
@@ -1268,6 +1317,10 @@ impl MainWindowEvents for MainWindow {
     }
 
     fn database_diagram(&mut self, ui: &MainWindowUi) {
+        // Ctrl+G typed in a SQL box is not for the diagram (SSMS's is Go To Line).
+        if Self::key_in_sql(ui).is_some() {
+            return;
+        }
         let Some((i, db)) = self.place(ui) else {
             ui.alert(t("Choose a connection or a database first"));
             return;
@@ -2152,4 +2205,43 @@ pub fn about_text() -> String {
         t("Its files are SQLite 3 files, read and written by phai-sql - encrypted as SQLCipher 4 does when they have a password."),
         t("Made with Phai Studio."),
     )
+}
+
+/// The SQL boxes and the keys pressed in them.
+impl MainWindow {
+    /// The key that chose the command being handled was pressed in a SQL box: the database's
+    /// (true) or the table's (false).
+    fn key_in_sql(ui: &MainWindowUi) -> Option<bool> {
+        let h = phai_ui::keys::from_key()?;
+        if phai_ui::keys::is_in(h, ui.sql.hwnd()) {
+            Some(false)
+        } else if phai_ui::keys::is_in(h, ui.db_sql.hwnd()) {
+            Some(true)
+        } else {
+            None
+        }
+    }
+
+    /// The SQL box a key was pressed in, or that has the keyboard (Edit's commands from the menu).
+    fn sql_box(ui: &MainWindowUi) -> Option<phai_ui::ctl::TextBox> {
+        match Self::key_in_sql(ui) {
+            Some(db) => Some(if db { ui.db_sql } else { ui.sql }),
+            None => [ui.sql, ui.db_sql].into_iter().find(|b| b.focused()),
+        }
+    }
+
+    /// The database's SQL tab (`db`) or the table's run, as its Go button runs it.
+    fn run_sql_box(&mut self, ui: &MainWindowUi, db: bool) {
+        if db {
+            self.db_run_sql_clicked(ui);
+        } else {
+            self.run_sql_clicked(ui);
+        }
+    }
+
+    /// A SQL tab's results as text (`on`) or in the grid.
+    fn sql_results_as_text(&mut self, ui: &MainWindowUi, db: bool, on: bool) {
+        (if db { ui.db_sql_as_text } else { ui.sql_as_text }).set_checked(on);
+        Self::sql_area(ui, db).mode();
+    }
 }

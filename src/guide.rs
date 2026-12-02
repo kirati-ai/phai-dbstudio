@@ -312,10 +312,23 @@ fn story(thai: bool, practice: &Path) -> Vec<Page> {
 {main}
 {sql}
 {query}
+<h2>ปุ่มลัด แบบ SQL Server Management Studio</h2>
+<table><tr><th>ปุ่ม</th><th>ทำอะไร</th></tr>
+<tr><td><kbd>F5</kbd> <kbd>Ctrl+E</kbd> <kbd>Alt+X</kbd></td><td>รัน SQL (ในหน้าต่างหลัก F5 นอกกล่อง SQL คือโหลดใหม่)</td></tr>
+<tr><td><kbd>Ctrl+L</kbd></td><td>แผนการรัน</td></tr>
+<tr><td><kbd>Alt+Break</kbd></td><td>หยุดคำสั่งที่กำลังรัน</td></tr>
+<tr><td><kbd>Ctrl+T</kbd> / <kbd>Ctrl+D</kbd></td><td>ผลลัพธ์แบบข้อความ / แบบตาราง</td></tr>
+<tr><td><kbd>Ctrl+R</kbd></td><td>ซ่อนหรือแสดงผลลัพธ์ (หน้าต่าง Query)</td></tr>
+<tr><td><kbd>F6</kbd></td><td>สลับระหว่างกล่อง SQL กับผลลัพธ์ (หน้าต่าง Query)</td></tr>
+<tr><td><kbd>Ctrl+K</kbd>, <kbd>Ctrl+C</kbd> / <kbd>Ctrl+K</kbd>, <kbd>Ctrl+U</kbd></td><td>ใส่ / เอาคอมเมนต์ออก</td></tr>
+<tr><td><kbd>Ctrl+Shift+U</kbd> / <kbd>Ctrl+Shift+L</kbd></td><td>ตัวพิมพ์ใหญ่ / เล็ก</td></tr>
+<tr><td><kbd>Ctrl+N</kbd></td><td>Query ใหม่</td></tr>
+<tr><td><kbd>F8</kbd></td><td>ไปที่ Explorer</td></tr>
+<tr><td><kbd>Ctrl+F4</kbd></td><td>ปิดหน้าต่าง Query</td></tr></table>
 <div class="try-box"><b>เริ่มเลย:</b> ไปหน้าถัดไปเพื่อรู้จักข้อมูลร้านค้าฝึกหัดก่อน แล้วค่อยเข้าบทที่ 1</div>"#,
                 main = picture(true, "main", Words { en: "", th: "หน้าต่างหลัก: Explorer ทางซ้ายแสดงฐานข้อมูลและตาราง แท็บต่าง ๆ ทางขวา (เรียกดู โครงสร้าง SQL ค้นหา ...) ทำงานกับตารางที่เลือก" }),
                 sql = picture(true, "sql-tab", Words { en: "", th: "แท็บ SQL: เขียนคำสั่งเอง กด 'รัน' ผลลัพธ์อยู่ข้างล่าง ข้อความบอกว่าแต่ละคำสั่งทำอะไร" }),
-                query = picture(true, "query", Words { en: "", th: "หน้าต่าง Query (ไฟล์ > Query ใหม่, Ctrl+Q): เขียนคำสั่งยาว ๆ หลายคำสั่ง บันทึกเป็นไฟล์ .sql ได้" }),
+                query = picture(true, "query", Words { en: "", th: "หน้าต่าง Query (ไฟล์ > Query ใหม่, Ctrl+N): เขียนคำสั่งยาว ๆ หลายคำสั่ง บันทึกเป็นไฟล์ .sql ได้" }),
             )
         } else {
             format!(
@@ -344,10 +357,23 @@ fn story(thai: bool, practice: &Path) -> Vec<Page> {
 {main}
 {sql}
 {query}
+<h2>Keys, as SQL Server Management Studio's</h2>
+<table><tr><th>Key</th><th>What it does</th></tr>
+<tr><td><kbd>F5</kbd> <kbd>Ctrl+E</kbd> <kbd>Alt+X</kbd></td><td>Run the SQL (in the main window, F5 outside a SQL box refreshes)</td></tr>
+<tr><td><kbd>Ctrl+L</kbd></td><td>Display Plan</td></tr>
+<tr><td><kbd>Alt+Break</kbd></td><td>Stop a query that is running</td></tr>
+<tr><td><kbd>Ctrl+T</kbd> / <kbd>Ctrl+D</kbd></td><td>Results to Text / to Grid</td></tr>
+<tr><td><kbd>Ctrl+R</kbd></td><td>Hide or show the results (Query window)</td></tr>
+<tr><td><kbd>F6</kbd></td><td>Between the SQL and the results (Query window)</td></tr>
+<tr><td><kbd>Ctrl+K</kbd>, <kbd>Ctrl+C</kbd> / <kbd>Ctrl+K</kbd>, <kbd>Ctrl+U</kbd></td><td>Comment / uncomment</td></tr>
+<tr><td><kbd>Ctrl+Shift+U</kbd> / <kbd>Ctrl+Shift+L</kbd></td><td>Upper / lower case</td></tr>
+<tr><td><kbd>Ctrl+N</kbd></td><td>New Query</td></tr>
+<tr><td><kbd>F8</kbd></td><td>To the Explorer</td></tr>
+<tr><td><kbd>Ctrl+F4</kbd></td><td>Close the Query window</td></tr></table>
 <div class="try-box"><b>Start:</b> the next page shows the practice shop's data; then lesson 1.</div>"#,
                 main = picture(false, "main", Words { en: "The main window: the Explorer on the left with the databases and their tables; the tabs on the right (Browse, Structure, SQL, Search ...) work on the table chosen.", th: "" }),
                 sql = picture(false, "sql-tab", Words { en: "The SQL tab: write a statement, press Go, the rows come under it and Messages say what each statement did.", th: "" }),
-                query = picture(false, "query", Words { en: "A Query window (File > New Query, Ctrl+Q): longer scripts of many statements, saved as .sql files.", th: "" }),
+                query = picture(false, "query", Words { en: "A Query window (File > New Query, Ctrl+N): longer scripts of many statements, saved as .sql files.", th: "" }),
             )
         }
     };

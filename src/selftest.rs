@@ -38,6 +38,15 @@
 //!
 //! A question box is answered as a person answers it (Yes or No, posted to it); a file dialog by
 //! PHAI_FILE_ANSWERS (phai-ui's quiet mode).
+//! - `shortcuts` (`--query ...`): SSMS's keys in the Query window - F5, Ctrl+E and Alt+X run,
+//!   Ctrl+T / Ctrl+D, Ctrl+R, F6, Ctrl+K, Ctrl+C / Ctrl+U, Ctrl+Shift+U, Ctrl+L, Ctrl+F4; the SQL
+//!   box keeps Ctrl+C.
+//! - `main_shortcuts` (`--select customer`): the main window's - F5 and Ctrl+E in the SQL tab run
+//!   it, Ctrl+T / Ctrl+D there, Ctrl+G there opens no diagram, F8 to the explorer, F5 there
+//!   refreshes, Ctrl+N a Query window.
+//!
+//! Keys are pressed as a person's come through the program's message loop: phai-ui's
+//! keys::translate, the Ctrl, Shift and Alt held for this thread alone (SetKeyboardState).
 //! - `keys` (`--keys`): Set Up Key Slots, a person typed, the recovery key kept (written to the
 //!   `--selftest-out` file), the slots listed; a second person added; Close.
 
@@ -62,6 +71,8 @@ pub fn start() {
             "rows" => rows(),
             "query" => query(),
             "keys" => keys(out.as_deref()),
+            "shortcuts" => shortcuts(),
+            "main_shortcuts" => main_shortcuts(),
             "field" => field(),
             "field_drop" => field_drop(),
             "field_default" => field_default(),
@@ -256,6 +267,149 @@ fn query() -> Result<(), String> {
     menu(w, "Run")?;
     wait_until("the second result", || cell(w, "results", 0, 0).ok().filter(|s| s == "Narin"))?;
     menu(w, "Close")?;
+    gone("Query")
+}
+
+/// A key pressed in control `to` as a person presses it: through the menu's keys first
+/// (phai-ui's keys::translate), Ctrl, Shift and Alt held for this thread alone. Whether a menu
+/// item's key took it.
+fn press(to: HWND, key: &str) -> bool {
+    use windows::Win32::UI::Input::KeyboardAndMouse as km;
+    let k = phai_ui::keys::parse_key(key).unwrap_or_else(|| panic!("no key {key}"));
+    let hold = |ctrl: bool, shift: bool, alt: bool| {
+        let mut state = [0u8; 256];
+        for (vk, on) in [(0x11, ctrl), (0x10, shift), (0x12, alt)] {
+            if on {
+                state[vk] = 0x80;
+            }
+        }
+        unsafe {
+            let _ = km::SetKeyboardState(&state);
+        }
+    };
+    hold(k.ctrl, k.shift, k.alt);
+    let msg = wm::MSG { hwnd: to, message: if k.alt { wm::WM_SYSKEYDOWN } else { wm::WM_KEYDOWN }, wParam: WPARAM(k.vk as usize), ..Default::default() };
+    let took = phai_ui::keys::translate(&msg);
+    hold(false, false, false);
+    took
+}
+
+/// `key` pressed in `to`, which a menu item must take.
+fn press_menu(to: HWND, key: &str) -> Result<(), String> {
+    if press(to, key) {
+        Ok(())
+    } else {
+        Err(format!("{key}: no menu item took it"))
+    }
+}
+
+/// The control with the keyboard in window `form`'s thread.
+fn focus_of(form: HWND) -> HWND {
+    let thread = unsafe { wm::GetWindowThreadProcessId(form, None) };
+    let mut info = wm::GUITHREADINFO { cbSize: std::mem::size_of::<wm::GUITHREADINFO>() as u32, ..Default::default() };
+    unsafe {
+        let _ = wm::GetGUIThreadInfo(thread, &mut info);
+    }
+    info.hwndFocus
+}
+
+fn shortcuts() -> Result<(), String> {
+    let w = window("Query")?;
+    wait_until("the first result", || cell(w, "results", 0, 0).ok().filter(|s| s == "3"))?;
+    let sql = ctl(w, "sql")?;
+    if press(sql, "Ctrl+C") {
+        return Err("Ctrl+C was taken from the SQL box".into());
+    }
+    let runs = |key: &str, query: &str, first: &str| -> Result<(), String> {
+        type_into(w, "sql", query)?;
+        press_menu(sql, key)?;
+        wait_until(&format!("{key}: the result {first}"), || cell(w, "results", 0, 0).ok().filter(|s| s == first)).map_err(|e| format!("{e} ({:?})", cell(w, "results", 0, 0)))?;
+        Ok(())
+    };
+    runs("F5", "SELECT name FROM customer WHERE phone IS NULL", "Narin")?;
+    runs("Ctrl+E", "SELECT count(*) FROM customer", "3")?;
+    runs("Alt+X", "SELECT name FROM customer WHERE phone IS NULL", "Narin")?;
+    // Results to Text and to Grid.
+    let as_text = phai_ui::ctl::CheckBox(ctl(w, "as_text")?);
+    press_menu(sql, "Ctrl+T")?;
+    wait_until("results as text", || as_text.checked().then_some(()))?;
+    press_menu(sql, "Ctrl+D")?;
+    wait_until("results in the grid", || (!as_text.checked()).then_some(()))?;
+    // The results hidden and shown again.
+    let halves = ctl(w, "halves")?;
+    let before = phai_ui::split::distance(halves);
+    press_menu(sql, "Ctrl+R")?;
+    if phai_ui::split::distance(halves) <= before {
+        return Err(format!("Ctrl+R left the results where they were ({before})"));
+    }
+    press_menu(sql, "Ctrl+R")?;
+    if phai_ui::split::distance(halves) != before {
+        return Err(format!("Ctrl+R again: the bar at {}, not {before}", phai_ui::split::distance(halves)));
+    }
+    // F6: from the SQL to the results, and back.
+    press_menu(sql, "F6")?;
+    let results = ctl(w, "results")?;
+    wait_until("the results to have the keyboard", || phai_ui::keys::is_in(focus_of(w), results).then_some(())).map_err(|e| format!("{e} (it is on {})", class_name(focus_of(w))))?;
+    press_menu(focus_of(w), "F6")?;
+    wait_until("the SQL to have the keyboard", || phai_ui::keys::is_in(focus_of(w), sql).then_some(()))?;
+    // Comment and uncomment, two keys each; upper case.
+    let says = |what: &str| -> Result<(), String> { wait_until(&format!("the SQL to say {what:?}"), || (win::text_of(sql) == what).then_some(())).map_err(|e| format!("{e} (it says {:?})", win::text_of(sql))) };
+    type_into(w, "sql", "select 1")?;
+    press_menu(sql, "Ctrl+K")?;
+    press_menu(sql, "Ctrl+C")?;
+    says("-- select 1")?;
+    press_menu(sql, "Ctrl+K")?;
+    press_menu(sql, "Ctrl+U")?;
+    says("select 1")?;
+    type_into(w, "sql", "x")?;
+    press_menu(sql, "Ctrl+Shift+U")?;
+    says("X")?;
+    // The plan.
+    type_into(w, "sql", "SELECT * FROM customer WHERE id = 1")?;
+    press_menu(sql, "Ctrl+L")?;
+    wait_status(w, "Plan:")?;
+    press_menu(sql, "Ctrl+F4")?;
+    gone("Query")
+}
+
+fn main_shortcuts() -> Result<(), String> {
+    let w = main_window()?;
+    phai_ui::ctl::TabControl(ctl(w, "detail_tabs")?).select_tab(2);
+    let sql = ctl(w, "sql")?;
+    // F5 and Ctrl+E in the SQL box run it, as SSMS's do.
+    type_into(w, "sql", "SELECT * FROM customer WHERE phone IS NULL")?;
+    press_menu(sql, "F5")?;
+    wait_until("F5: Narin", || (cell(w, "sql_results", 0, 1).ok().as_deref() == Some("Narin")).then_some(())).map_err(|e| format!("{e} ({:?})", cell(w, "sql_results", 0, 1)))?;
+    type_into(w, "sql", "SELECT count(*) FROM customer")?;
+    press_menu(sql, "Ctrl+E")?;
+    wait_until("Ctrl+E: 3", || (cell(w, "sql_results", 0, 0).ok().as_deref() == Some("3")).then_some(())).map_err(|e| format!("{e} ({:?})", cell(w, "sql_results", 0, 0)))?;
+    // Ctrl+T and Ctrl+D there: results as text and in the grid, not a new table or its structure.
+    let as_text = phai_ui::ctl::CheckBox(ctl(w, "sql_as_text")?);
+    press_menu(sql, "Ctrl+T")?;
+    wait_until("the SQL tab's results as text", || as_text.checked().then_some(()))?;
+    press_menu(sql, "Ctrl+D")?;
+    wait_until("the SQL tab's results in the grid", || (!as_text.checked()).then_some(()))?;
+    // Ctrl+G there opens no diagram.
+    press_menu(sql, "Ctrl+G")?;
+    std::thread::sleep(Duration::from_millis(500));
+    if find_window("Database Diagram").is_some() {
+        return Err("Ctrl+G in the SQL box opened the diagram".into());
+    }
+    // Comment in the main window's SQL box.
+    type_into(w, "sql", "select 1")?;
+    press_menu(sql, "Ctrl+K")?;
+    press_menu(sql, "Ctrl+C")?;
+    wait_until("the SQL commented", || (win::text_of(sql) == "-- select 1").then_some(())).map_err(|e| format!("{e} (it says {:?})", win::text_of(sql)))?;
+    // F8: the explorer; F5 there refreshes it.
+    press_menu(sql, "F8")?;
+    let tree = ctl(w, "explorer")?;
+    wait_until("the explorer to have the keyboard", || phai_ui::keys::is_in(focus_of(w), tree).then_some(()))?;
+    press_menu(tree, "F5")?;
+    wait_until("the explorer filled again", || (!tree_nodes(tree).is_empty()).then_some(()))?;
+    // Ctrl+N: a Query window, as SSMS's New Query; Ctrl+F4 closes it.
+    press_menu(tree, "Ctrl+N")?;
+    let q = window("Query")?;
+    press_menu(ctl(q, "sql")?, "Ctrl+F4")?;
     gone("Query")
 }
 
