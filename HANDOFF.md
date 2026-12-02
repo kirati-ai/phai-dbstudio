@@ -1421,3 +1421,18 @@ https://phai-dbstudio.monrak.net/.
   answers 200, latest.json 200, /download/setup 302, release.json 403.
   - **From now on, changes go there first, and to the VPS (bash site/deploy.sh) only after the
     owner approves them.** The latest.json route went up before this was said.
+
+## 2026-12-02, night: the Phai family as monrak.net has it, and Database Studio on monrak.net
+
+- The site's family cards show each program's own logo (site/assets/family/): the favicon of its
+  live site; phai-sql's from its local site, which is not up yet; Monrak Net's square favicon.
+  monrak.net lists more than the site had, so these were added as well: Phai Sign (coming soon),
+  Phai AI (planned, a sparkles icon as monrak.net has it), PhaiCity (coming soon), Monrak
+  Desktop Server and Monrak Desktop Access, with monrak.net's words and logos. Sangtawan was left
+  out because its service has stopped.
+- monrak.net (D:\DesktopServer\www\monrak-site, not a git repository) has a new Phai Database
+  Studio card in its Phai family, after Phai Desk: ready, free download, source not open (as Phai
+  Desk), and the program's icon as assets/logos/phai-dbstudio.png. Its page.html before the
+  change is kept in the session's scratchpad (monrak-page.html.before).
+- Both are on this computer to be approved (http://localhost/phai-dbstudio/,
+  http://localhost/monrak-site/). Nothing is uploaded. How monrak.net goes up is not known here.
