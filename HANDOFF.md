@@ -1499,5 +1499,6 @@ was up to 42f53eb.
 The owner: "เอาปุ่ม github ใส่ใน dbstudio ด้วย และบทเรียน sql ไม่มี ... มีใน app นะ". The hero's
 second button, "ดูบทเรียน SQL", only jumped to the screenshots: the lessons are in the program,
 not on the site. It is now a GitHub button (btn-ghost, ti-brand-github), as Phai Studio's site
-has; btnLessons is gone from both languages. Staged at http://localhost/phai-dbstudio/ to be
-approved; not uploaded.
+has; btnLessons is gone from both languages. Approved ("อัพเลย") and uploaded; checked live:
+the button on both languages' pages, no lessons button, /download/setup 302 by HEAD (not
+counted), latest.json 200.
