@@ -1075,3 +1075,50 @@ say 1.1 by itself; the main window takes it when it is loaded. The form's own ti
 Studio 1.0". 42 unit and 26 window tests pass and clippy is clean, this time against phai-sql's
 folder as it is (it builds again; another session's changes in src/sql are still uncommitted).
 The window tests took 617 s instead of about 113 s: other work was running on the machine.
+
+## 2026-12-02: more databases - MariaDB and the others of the MySQL / PostgreSQL families, SQL Server, MongoDB (Firebird and Redis to come)
+
+The owner asked for Phai Database Studio to connect to every database: (A) the servers that speak
+MySQL's or PostgreSQL's protocol, (B) protocols of their own - Firebird and SQL Server, (C) data
+that is not SQL - Redis and MongoDB. "Do all of A, B and C; don't ask back."
+
+**What was done**:
+- phai-data (D:\Project.Rust\phai-studio, its own commits there) has four more kinds:
+  `Kind::Firebird`, `SqlServer`, `Redis`, `MongoDb`, each a driver of its own file behind the
+  same calls (connect, query, execute, databases, tables, columns, rows, plan, begin / commit /
+  rollback; Redis's and MongoDB's own edits by key); `Kind::is_sql`; `Connection::page_clause`
+  and `page_sql` (LIMIT / OFFSET, OFFSET ... FETCH for SQL Server and Firebird, a find for
+  MongoDB) and `mark` public (SQL Server's `@Pn`).
+- **SQL Server** (tds.rs, TDS 7.4 from [MS-TDS]): PRELOGIN with TLS inside it, LOGIN7, batches,
+  sp_executesql for values, every common type (varchar by the collation's code page: 874 Thai,
+  1252, UTF-8), SHOWPLAN_TEXT, transactions. Checked byte for byte against the spec's own
+  examples and end to end against a mock server over TCP and TLS; **not yet against a real SQL
+  Server**: this machine has no admin rights to install one. Not done: Windows login, named
+  instances (`host\NAME`), cancelling a query.
+- **MongoDB** (mongo.rs and mongo/: BSON, SCRAM-SHA-256 / SHA-1, mongosh's words - find with sort,
+  limit, skip; insert, update, delete, aggregate, countDocuments, distinct, db.getCollection(...),
+  runCommand, show dbs / collections): tested live against MongoDB 9.0.8 (official zip, in
+  D:\dev-cache\db-servers\mongodb; PHAI_TEST_MONGO), with a replica set for transactions.
+- **MariaDB**: phai-data's tests/compat_live.rs runs the calls this program makes (catalog, Thai,
+  edits by key, a transaction undone, a plan) against servers in PHAI_TEST_SERVERS; on MariaDB
+  11.4.5 (official zip, D:\dev-cache\db-servers\mariadb, port 3310) it found that MariaDB has no
+  `EXPLAIN FORMAT=TREE`: the plan now falls back to EXPLAIN's table there.
+- This program: Add Connection's Kind lists 13 servers by name, each with its protocol and usual
+  port (connect_dialog.phf, `_ui.rs` written by Studio); Browse, Select Top Rows, the Values tab
+  and Search page in each kind's words; the explorer shows a collection's fields from a sample of
+  its documents and a Redis key without reading each; the Users tab says another kind keeps its
+  own users; Design Table and Script as say plainly that Redis and MongoDB have none.
+
+**Not done**:
+- **Firebird and Redis drivers**: firebird.rs and resp.rs are still stubs ("not written yet").
+  Starting them as background agents was refused by the session's permission check; they wait for
+  the owner.
+- Only MariaDB was run of family A. Percona, TiDB, CockroachDB, YugabyteDB and TimescaleDB speak
+  the same protocols but were not run here (no Windows builds, or no free licence: CockroachDB
+  has not been free software since 24.3).
+- No window test drives a MongoDB or SQL Server connection yet; the drivers' own tests do.
+- Firebird's and SQL Server's indexes, foreign keys and triggers are not read into Design Table
+  and Script as yet (their columns are).
+
+**Tests**: dbstudio 42 unit and 26 window tests pass, clippy clean; phai-data 77 tests pass (23 SQL Server's, 27 MongoDB's: 7 live, run against the
+server), compat_live on MariaDB 11.4.5, clippy clean.
