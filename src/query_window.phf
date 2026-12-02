@@ -84,7 +84,7 @@ splitter_distance = 220
 [[control]]
 kind = "textarea"
 id = "sql"
-bounds = [0, 0, 900, 218]
+bounds = [8, 0, 884, 218]
 anchor = "all"
 font_family = "Consolas"
 language = "sql"
@@ -92,7 +92,7 @@ language = "sql"
 [[control]]
 kind = "combo"
 id = "sets"
-bounds = [4, 226, 220, 25]
+bounds = [8, 226, 216, 25]
 anchor = "left top"
 on_change = "set_chosen"
 
@@ -108,7 +108,7 @@ on_click = "as_text_clicked"
 kind = "grid"
 id = "results"
 columns = [["Result", 200]]
-bounds = [0, 256, 900, 200]
+bounds = [8, 256, 884, 200]
 anchor = "all"
 read_only = true
 allow_add_rows = false
@@ -117,7 +117,7 @@ allow_delete_rows = false
 [[control]]
 kind = "textarea"
 id = "text"
-bounds = [0, 256, 900, 200]
+bounds = [8, 256, 884, 200]
 anchor = "all"
 read_only = true
 word_wrap = false
@@ -128,7 +128,7 @@ visible = false
 [[control]]
 kind = "textarea"
 id = "messages"
-bounds = [0, 460, 900, 80]
+bounds = [8, 460, 884, 80]
 anchor = "left bottom right"
 read_only = true
 font_family = "Consolas"

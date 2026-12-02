@@ -298,10 +298,10 @@ impl QueryWindowUi {
         let sql = { let e = phai_editor::view::create(hwnd, CONTROL_SQL, "", ""); phai_editor::view::set_language(e, phai_editor::syntax::Language::named("sql")); phai_editor::view::set_framed(e, true); e };
         win::set_css(sql, "", "sql");
         let _ = win::set_own_style(sql, "font-family: Consolas");
-        layout.add(sql, Item { bounds: Rect::new(0, 0, 900, 218), dock: Dock::None, anchor: Anchor { left: true, top: true, right: true, bottom: true } });
+        layout.add(sql, Item { bounds: Rect::new(8, 0, 884, 218), dock: Dock::None, anchor: Anchor { left: true, top: true, right: true, bottom: true } });
         let sets = win::combo_with(hwnd, CONTROL_SETS, font, &[], false);
         win::set_css(sets, "", "sets");
-        layout.add(sets, Item { bounds: Rect::new(4, 226, 220, 25), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
+        layout.add(sets, Item { bounds: Rect::new(8, 226, 216, 25), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
         let as_text = win::checkbox(hwnd, t("As text"), CONTROL_AS_TEXT, font, false);
         win::set_css(as_text, "", "as_text");
         layout.add(as_text, Item { bounds: Rect::new(234, 228, 140, 22), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
@@ -310,18 +310,18 @@ impl QueryWindowUi {
         phai_ui::props::read_only(results, true);
         phai_ui::props::allow_add_rows(results, false);
         phai_ui::props::allow_delete_rows(results, false);
-        layout.add(results, Item { bounds: Rect::new(0, 256, 900, 200), dock: Dock::None, anchor: Anchor { left: true, top: true, right: true, bottom: true } });
+        layout.add(results, Item { bounds: Rect::new(8, 256, 884, 200), dock: Dock::None, anchor: Anchor { left: true, top: true, right: true, bottom: true } });
         let text = win::textarea_with(hwnd, "", CONTROL_TEXT, font, false, "both");
         win::set_css(text, "", "text");
         let _ = win::set_own_style(text, "font-family: Consolas");
         phai_ui::props::read_only(text, true);
         win::set_held(text, true);
-        layout.add(text, Item { bounds: Rect::new(0, 256, 900, 200), dock: Dock::None, anchor: Anchor { left: true, top: true, right: true, bottom: true } });
+        layout.add(text, Item { bounds: Rect::new(8, 256, 884, 200), dock: Dock::None, anchor: Anchor { left: true, top: true, right: true, bottom: true } });
         let messages = win::textarea_with(hwnd, "", CONTROL_MESSAGES, font, true, "vertical");
         win::set_css(messages, "", "messages");
         let _ = win::set_own_style(messages, "font-family: Consolas");
         phai_ui::props::read_only(messages, true);
-        layout.add(messages, Item { bounds: Rect::new(0, 460, 900, 80), dock: Dock::None, anchor: Anchor { left: true, top: false, right: true, bottom: true } });
+        layout.add(messages, Item { bounds: Rect::new(8, 460, 884, 80), dock: Dock::None, anchor: Anchor { left: true, top: false, right: true, bottom: true } });
         layout.add_split(halves, &[sql], &[sets, as_text, results, text, messages]);
         QueryWindowUi {
             hwnd,

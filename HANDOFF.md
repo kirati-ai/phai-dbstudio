@@ -1237,3 +1237,22 @@ menu bars. Not tried by hand with a real keyboard: the tests press keys through 
 
 **Tests**: phai-ui 4 new (93 pass); here 42 unit and 28 window tests pass (two new:
 `shortcuts`, `main_shortcuts`), clippy clean.
+
+## 2026-12-02, evening: drawn clean, and room at the sides
+
+The owner's screen showed the main window opened maximized with old pictures left: the header
+read "ClChoChoChoose a table on the left", lines stood beside the empty grid, part of the tabs was
+covered. All in phai-ui (Phai Studio 9412395 and the commit after it): controls moved without
+Windows copying their old picture (SWP_NOCOPYBITS), a grid's own lines drawn only where the list
+has just painted, and the window drawn again whole once its layouts stop. Seen clean here on two
+starts after the first fix; the owner saw lines still, which the later two answer - not yet seen
+on the owner's screen.
+
+"Not only the paging - every button: not so close at left and right": the main window's right
+pane keeps 12 px at both sides (every control there moved in; those held to the right moved
+left), the Query window 8 px; the paging bar 8 px from the grid's edges (phai-ui). The guide's
+pictures taken again.
+
+**Tests**: 42 unit and 28 window tests pass (twice in a row), clippy clean. Once, in a full run
+before these changes, `main_shortcuts` failed and then passed three times alone and in two full
+runs: not found why (its message was not kept).
