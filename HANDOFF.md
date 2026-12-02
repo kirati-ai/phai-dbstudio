@@ -1436,3 +1436,17 @@ https://phai-dbstudio.monrak.net/.
   change is kept in the session's scratchpad (monrak-page.html.before).
 - Both are on this computer to be approved (http://localhost/phai-dbstudio/,
   http://localhost/monrak-site/). Nothing is uploaded. How monrak.net goes up is not known here.
+
+## 2026-12-02, night: approved and uploaded
+
+The owner approved both ("แก้ใน monrak.net ด้วย อัพเลย"):
+- phai-dbstudio.monrak.net uploaded with site/deploy.sh. The footer splits the Phai family (8)
+  from "More from Monrak Net" (Desktop Server, Desktop Access, Monrak Net), each card with its
+  own logo. Checked live: the page has both groups; latest.json answers 200, /download/setup
+  302, release.json 404.
+- monrak.net: only page.html and assets/logos/phai-dbstudio.png were copied to
+  /www/wwwroot/monrak.net. Before that, the server's page.html was checked to be the same file,
+  byte for byte, as the local one before the change. The server's page.html from before is kept
+  at /tmp/monrak-page.html.server-before on the VPS. monrak.net already keeps "ซอฟต์แวร์จาก
+  Monrak Net" apart from the Phai family; the new Phai Database Studio card is in the family.
+  Checked live: the card's link is on the page and its logo answers 200.
