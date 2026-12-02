@@ -1,0 +1,15 @@
+# phai-dbstudio.monrak.net on Apache (a local copy under DesktopServer, to look at before it goes
+# up): everything that is not a file goes to index.php (/download/setup, /latest.json, /seen).
+# The VPS runs nginx: nginx.conf.example says the same there.
+Options -Indexes
+DirectoryIndex index.php index.html
+RewriteEngine On
+RewriteRule ^(storage|release\.json|nginx\.conf\.example) - [F,L]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ index.php [L]
+<IfModule mod_headers.c>
+    <FilesMatch "\.(jpg|png|svg|css|woff2)$">
+        Header set Cache-Control "public, max-age=2592000"
+    </FilesMatch>
+</IfModule>

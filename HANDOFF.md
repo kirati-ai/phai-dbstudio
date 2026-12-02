@@ -1408,3 +1408,16 @@ https://phai-dbstudio.monrak.net/.
 - **Not done yet**: Help > Check for Updates asks GitHub, which cannot see a private repository,
   so it says there is no release. It should read this site's release.json (a phai-update change:
   an App with a site URL). The installer is not signed.
+
+## 2026-12-02, night: Check for Updates asks the site; a copy to approve
+
+- Help > Check for Updates now reads https://phai-dbstudio.monrak.net/latest.json (APP.site,
+  Phai Studio's phai-update). That is a new route in site/index.php: the version, the file, its
+  https URL on the site, its size and SHA-256. Checked live: the site answers it, and phai-update
+  reads it.
+- The owner: "D:\DesktopServer\www - put it there to be approved first". The built site is
+  copied to D:\DesktopServer\www\phai-dbstudio (http://localhost/phai-dbstudio/). It has an
+  Apache .htaccess (site/.htaccess, the same rules as nginx.conf.example). Checked: the page
+  answers 200, latest.json 200, /download/setup 302, release.json 403.
+  - **From now on, changes go there first, and to the VPS (bash site/deploy.sh) only after the
+    owner approves them.** The latest.json route went up before this was said.

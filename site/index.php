@@ -60,6 +60,21 @@ if ($path === '/download/setup') {
     header('Location: ' . $setupUrl, true, 302);
     exit;
 }
+if ($path === '/latest.json') {
+    // What Help > Check for Updates reads (phai-update): the newest version and its installer.
+    $site = 'https://' . ($_SERVER['HTTP_HOST'] ?? 'phai-dbstudio.monrak.net') . $B;
+    header('Content-Type: application/json; charset=utf-8');
+    header('Cache-Control: no-cache');
+    echo json_encode([
+        'version' => $release['version'],
+        'file' => $release['file'],
+        'url' => $site . 'files/' . rawurlencode($release['file']),
+        'size' => $release['size'],
+        'sha256' => $release['sha256'],
+        'date' => $release['date'],
+    ], JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
+    exit;
+}
 if ($path === '/seen') {
     if (empty($_COOKIE['seen']) && !is_bot()) {
         counts($countsFile, fn ($c) => ['visitors' => $c['visitors'] + 1] + $c);
