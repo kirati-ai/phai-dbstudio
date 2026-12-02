@@ -175,11 +175,12 @@ $T = $th ? [
     'quote' => 'เราได้เรียนรู้จากซอฟต์แวร์โอเพนซอร์สของผู้อื่นมามาก จึงขอมอบซอฟต์แวร์ตระกูลไผ่ เป็นวิทยาทานแก่ทุกคน ให้ใครก็ได้มาเรียนรู้ ใช้งาน และต่อยอดได้ฟรี',
     'family' => 'ตระกูลไผ่',
     'suite' => [
-        ['https://phai-studio.monrak.net/', 'Phai Studio', 'เขียนโปรแกรม Windows ด้วย Rust ออกแบบหน้าจอแบบลากวาง'],
-        ['https://phai-erp.monrak.net/', 'Phai ERP', 'ERP ภาษาไทย จัดซื้อ ขาย คลัง ผลิต บัญชี และภาษีไทย'],
-        ['https://phai-desk.monrak.net/', 'Phai Desk', 'รีโมทและดูแลเครื่อง Windows ในสำนักงาน'],
-        ['https://phai-suite.monrak.net/', 'Phai Suite', 'เซิร์ฟเวอร์สำนักงานสำเร็จรูป ลงครั้งเดียวได้ Phai ERP และ Phai Desk'],
-        ['https://www.monrak.net/', 'Monrak Net', 'บ้านของซอฟต์แวร์ตระกูลไผ่ ตั้งแต่ปี 2545'],
+        ['https://phai-studio.monrak.net/', 'Phai Studio', 'เขียนโปรแกรม Windows ด้วย Rust ออกแบบหน้าจอแบบลากวาง', 'ti-layout-dashboard'],
+        ['https://phai-sql.monrak.net/', 'phai-sql', 'ฐานข้อมูลของตระกูลไผ่ เขียนด้วย Rust ไฟล์ SQLite เข้ารหัสได้ ทำงานในเครื่องของคุณ', 'ti-database'],
+        ['https://phai-erp.monrak.net/', 'Phai ERP', 'ERP ภาษาไทย จัดซื้อ ขาย คลัง ผลิต บัญชี และภาษีไทย', 'ti-building-store'],
+        ['https://phai-desk.monrak.net/', 'Phai Desk', 'รีโมทและดูแลเครื่อง Windows ในสำนักงาน', 'ti-device-desktop'],
+        ['https://phai-suite.monrak.net/', 'Phai Suite', 'เซิร์ฟเวอร์สำนักงานสำเร็จรูป ลงครั้งเดียวได้ Phai ERP และ Phai Desk', 'ti-server'],
+        ['https://www.monrak.net/', 'Monrak Net', 'บ้านของซอฟต์แวร์ตระกูลไผ่ ตั้งแต่ปี 2545', 'ti-heart'],
     ],
 ] : [
     'title' => 'Phai Database Studio — design and look into databases, files and servers, free, in Thai or English',
@@ -245,11 +246,12 @@ $T = $th ? [
     'quote' => 'We have learned a great deal from other people\'s open-source software, so we give the Phai family of software to everyone as a gift of knowledge: anyone may learn from it, use it and build on it, free.',
     'family' => 'The Phai family',
     'suite' => [
-        ['https://phai-studio.monrak.net/', 'Phai Studio', 'Build Windows programs in Rust, screens designed by drag and drop'],
-        ['https://phai-erp.monrak.net/', 'Phai ERP', 'A Thai ERP: purchasing, sales, inventory, production, accounting and Thai tax'],
-        ['https://phai-desk.monrak.net/', 'Phai Desk', 'Remote support and care for the office\'s Windows computers'],
-        ['https://phai-suite.monrak.net/', 'Phai Suite', 'A ready-made office server: Phai ERP and Phai Desk in one install'],
-        ['https://www.monrak.net/', 'Monrak Net', 'The home of the Phai family, since 2002'],
+        ['https://phai-studio.monrak.net/', 'Phai Studio', 'Build Windows programs in Rust, screens designed by drag and drop', 'ti-layout-dashboard'],
+        ['https://phai-sql.monrak.net/', 'phai-sql', 'The Phai family\'s database, in Rust: SQLite files, encrypted if you wish, on your own machine', 'ti-database'],
+        ['https://phai-erp.monrak.net/', 'Phai ERP', 'A Thai ERP: purchasing, sales, inventory, production, accounting and Thai tax', 'ti-building-store'],
+        ['https://phai-desk.monrak.net/', 'Phai Desk', 'Remote support and care for the office\'s Windows computers', 'ti-device-desktop'],
+        ['https://phai-suite.monrak.net/', 'Phai Suite', 'A ready-made office server: Phai ERP and Phai Desk in one install', 'ti-server'],
+        ['https://www.monrak.net/', 'Monrak Net', 'The home of the Phai family, since 2002', 'ti-heart'],
     ],
 ];
 
@@ -421,8 +423,8 @@ $share = fn (string $cls) => '<button type="button" class="btn ' . $cls . ' js-s
         <blockquote><?= e($T['quote']) ?></blockquote>
         <h3><?= e($T['family']) ?></h3>
         <div class="grid g3 family">
-            <?php foreach ($T['suite'] as [$href, $b, $s]): ?>
-                <a class="card" href="<?= $href ?>"><b><?= e($b) ?></b><span><?= e($s) ?></span></a>
+            <?php foreach ($T['suite'] as [$href, $b, $s, $icon]): ?>
+                <a class="card" href="<?= $href ?>"><div class="icon"><i class="ti <?= $icon ?>"></i></div><b><?= e($b) ?></b><span><?= e($s) ?></span></a>
             <?php endforeach ?>
         </div>
         <p class="copy">© 2026 <a href="https://www.monrak.net/">Monrak Net</a> · <?= $th ? 'ทำด้วยความรักในอินเทอร์เน็ต' : 'made with a love of the internet' ?></p>
