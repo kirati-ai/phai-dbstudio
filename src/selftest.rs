@@ -75,6 +75,7 @@ pub fn start() {
             "main_shortcuts" => main_shortcuts(),
             "split_drag" => split_drag(),
             "empty" => empty(),
+            "disconnect" => disconnect(),
             "field" => field(),
             "field_drop" => field_drop(),
             "field_default" => field_default(),
@@ -415,6 +416,32 @@ fn main_shortcuts() -> Result<(), String> {
     gone("Query")
 }
 
+/// File > Disconnect on the connection: its name alone in the explorer, marked, remembered in
+/// settings.txt; File > Connect: its databases and tables back.
+fn disconnect() -> Result<(), String> {
+    let w = main_window()?;
+    let tree = ctl(w, "explorer")?;
+    let all = tree_nodes(tree);
+    let (top, name) = all.first().cloned().ok_or("an empty explorer")?;
+    phai_ui::ctl::TreeView(tree).select(top);
+    menu(w, "Disconnect")?;
+    let t = phai_ui::ctl::TreeView(tree);
+    wait_until("the connection alone, disconnected", || {
+        let now = tree_nodes(tree);
+        (now.len() == 1 && t.node_text(now[0].0).contains("(disconnected)")).then_some(())
+    })
+    .map_err(|e| format!("{e} ({:?})", tree_nodes(tree).iter().map(|(n, _)| t.node_text(*n)).collect::<Vec<_>>()))?;
+    if crate::saved::setting("closed").as_deref() != Some(name.as_str()) {
+        return Err(format!("not remembered: {:?}", crate::saved::setting("closed")));
+    }
+    menu(w, "Connect")?;
+    wait_until("its databases and tables back", || (tree_nodes(tree).len() == all.len()).then_some(()))?;
+    if crate::saved::setting("closed").is_some_and(|c| !c.is_empty()) {
+        return Err("still remembered as disconnected".into());
+    }
+    Ok(())
+}
+
 /// No connection yet: nothing under the menus - no toolbar, no explorer, no tabs - as the owner
 /// asked; File > Add Connection is the way in.
 fn empty() -> Result<(), String> {
@@ -428,6 +455,17 @@ fn empty() -> Result<(), String> {
     let bar = unsafe { wm::FindWindowExW(Some(w), None, windows::core::w!("ToolbarWindow32"), None) }.map_err(|e| e.to_string())?;
     if win::visible_flag(bar) {
         return Err("the toolbar is shown with no connection".into());
+    }
+    // The window's own icons, big (the taskbar's) and small (the title bar's).
+    for (which, name) in [(wm::ICON_BIG, "big"), (wm::ICON_SMALL, "small")] {
+        let icon = unsafe { wm::SendMessageW(w, wm::WM_GETICON, Some(WPARAM(which as usize)), None) }.0;
+        if icon == 0 {
+            return Err(format!("the window has no {name} icon"));
+        }
+    }
+    // Its class's too: what the taskbar takes when the window is too busy to answer.
+    if unsafe { wm::GetClassLongPtrW(w, wm::GCLP_HICON) } == 0 {
+        return Err("the window's class has no icon".into());
     }
     Ok(())
 }

@@ -125,6 +125,10 @@ pub struct MainWindow {
     connections: Vec<Connection>,
     /// How many at the front were named on the command line: this run's only, not remembered.
     temporary: usize,
+    /// The connections disconnected (File > Disconnect), by their label: listed, nothing read
+    /// from them until they are connected again. Remembered in settings.txt (`closed`), so a
+    /// large server left disconnected is not read as the program starts.
+    closed: std::collections::HashSet<String>,
     /// Each node and what it stands for.
     nodes: Vec<(isize, Item)>,
     /// The table on the right; `None` when a database (or nothing) is chosen.
@@ -176,7 +180,14 @@ impl MainWindow {
         for (i, s) in self.connections.iter().enumerate() {
             // The pictures, in the form's `icons` order: a file, a server, a database, a table, a
             // view, a field, a key, a folder, an index, a trigger.
-            let top = ui.explorer.nodes_add_with_icon(&crate::source::label(s), if s.kind == Kind::Sqlite { 0 } else { 1 });
+            let label = crate::source::label(s);
+            // Disconnected: its name alone, nothing asked of it.
+            if self.closed.contains(&label) {
+                let top = ui.explorer.nodes_add_with_icon(&format!("{label}  ({})", t("disconnected")), if s.kind == Kind::Sqlite { 0 } else { 1 });
+                self.nodes.push((top.0, Item::Connection(i)));
+                continue;
+            }
+            let top = ui.explorer.nodes_add_with_icon(&label, if s.kind == Kind::Sqlite { 0 } else { 1 });
             self.nodes.push((top.0, Item::Connection(i)));
             let databases = match s.databases() {
                 Ok(d) => d,
@@ -1033,6 +1044,7 @@ impl MainWindowEvents for MainWindow {
         }
         self.temporary = self.connections.len();
         self.connections.extend(crate::saved::load());
+        self.closed = crate::saved::setting("closed").map(|v| v.split('\t').filter(|s| !s.is_empty()).map(str::to_string).collect()).unwrap_or_default();
         self.apply_options(ui, true);
         self.fill(ui, None);
         if !missing.is_empty() {
@@ -1092,6 +1104,31 @@ impl MainWindowEvents for MainWindow {
             self.remember(ui);
             self.fill(ui, None);
         }
+    }
+
+    /// File > Connect: the chosen connection, disconnected, read again - its databases and tables
+    /// back in the explorer.
+    fn open_connection(&mut self, ui: &MainWindowUi) {
+        let Some(i) = self.chosen(ui).map(|it| it.connection()) else {
+            ui.alert(t("Choose a connection first"));
+            return;
+        };
+        self.set_closed(i, false);
+        self.fill(ui, Some(&Item::Connection(i)));
+    }
+
+    /// File > Disconnect, as SSMS's Object Explorer: the chosen connection kept in the list, its
+    /// databases and tables taken from the explorer, nothing read from it until Connect. The
+    /// tabs that showed it go.
+    fn close_connection(&mut self, ui: &MainWindowUi) {
+        let Some(i) = self.chosen(ui).map(|it| it.connection()) else {
+            ui.alert(t("Choose a connection first"));
+            return;
+        };
+        self.set_closed(i, true);
+        self.words.retain(|((c, _), _)| *c != i);
+        self.fill(ui, Some(&Item::Connection(i)));
+        ui.status.set_part_text(0, &tf("{0} disconnected", &[&crate::source::label(&self.connections[i])]));
     }
 
     fn remove_connection(&mut self, ui: &MainWindowUi) {
@@ -1408,6 +1445,10 @@ impl MainWindowEvents for MainWindow {
         let table = self.chosen_table(ui).is_some();
         let part = self.chosen_part(ui).is_some();
         ui.set_menu_item_visible("script_table", table);
+        // Connect on a disconnected connection, Disconnect on one that is connected.
+        let closed = self.chosen(ui).map(|it| it.connection()).map(|i| self.closed.contains(&crate::source::label(&self.connections[i])));
+        ui.set_menu_item_visible("open_connection", closed == Some(true));
+        ui.set_menu_item_visible("close_connection", closed == Some(false));
         ui.set_menu_item_visible("script_part", part);
         ui.set_menu_item_visible("drop_part", part);
     }
@@ -2274,6 +2315,19 @@ pub fn about_text() -> String {
 
 /// The SQL boxes and the keys pressed in them.
 impl MainWindow {
+    /// Connection `i` disconnected (`closed`) or connected, and remembered so.
+    fn set_closed(&mut self, i: usize, closed: bool) {
+        let label = crate::source::label(&self.connections[i]);
+        if closed {
+            self.closed.insert(label);
+        } else {
+            self.closed.remove(&label);
+        }
+        let mut all: Vec<&String> = self.closed.iter().collect();
+        all.sort();
+        crate::saved::set_setting("closed", &all.iter().map(|s| s.as_str()).collect::<Vec<_>>().join("\t"));
+    }
+
     /// The key that chose the command being handled was pressed in a SQL box: the database's
     /// (true) or the table's (false).
     fn key_in_sql(ui: &MainWindowUi) -> Option<bool> {

@@ -1317,3 +1317,25 @@ window test also saves the PDF and checks it is one. A PDF made here was read wi
 page, the table and column names as text, no images. Print Preview and Print were not run here,
 because they would open windows that take the screen. 42 unit and 29 window tests pass, clippy
 clean.
+
+## 2026-12-02, night: Disconnect, and the taskbar's icon
+
+- "Having Open connection means having Close connection too": File > Connect and File >
+  Disconnect, also in the explorer's menu. That menu shows Connect on a disconnected connection
+  and Disconnect on a connected one.
+  - Disconnect, as SSMS's Object Explorer: the connection stays in the list, the explorer shows
+    only its name with "(disconnected)", and nothing is read from it until Connect.
+  - The disconnected connections are remembered by label in settings.txt (`closed`, separated by
+    tabs). A large server left disconnected is therefore not read as the program starts.
+  - phai-data keeps no live sessions (each call connects), so there is nothing to close on the
+    wire.
+  - Window test `a_connection_disconnected_and_connected_again`.
+- The taskbar showed a plain icon: Phai Studio's fix, its own HANDOFF has it. The `empty` test now
+  checks the window's big and small icons and its class icon.
+- **Found, not done**: with the owner's MySQL connection (127.0.0.1, database comache, hundreds of
+  tables) the main window takes about a minute to appear. fill() reads every table's definition
+  and triggers at start, on the window's thread. It should read a database's tables only when its
+  node is opened (as SSMS does), or read in the background. Until then Disconnect keeps a large
+  server from being read at start.
+
+**Tests**: 42 unit, 30 window tests, clippy clean.

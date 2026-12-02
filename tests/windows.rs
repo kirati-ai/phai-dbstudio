@@ -89,6 +89,15 @@ fn the_query_windows_keys_are_ssmss() {
     let _ = std::fs::remove_dir_all(dir);
 }
 
+/// File > Disconnect and Connect on a connection: the explorer keeps its name alone, then has its
+/// tables again.
+#[test]
+fn a_connection_disconnected_and_connected_again() {
+    let (dir, db) = scratch("disconnect");
+    run(&dir, &db, &["--select", "customer", "--selftest", "disconnect"]);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 /// Opened with no connection: nothing under the menus. (The other tests open a file: the toolbar,
 /// the explorer and the tabs are there.)
 #[test]
