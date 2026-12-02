@@ -1473,3 +1473,14 @@ then "เขียน readme สวยๆ".
   does. Both are on this computer to be approved (http://localhost/phai-dbstudio/,
   http://localhost/monrak-site/); not uploaded yet. monrak.net's page.html before this change is
   in the session's scratchpad (monrak-page.html.before-github).
+
+### Uploaded (the owner: "อัพเลย")
+
+- phai-dbstudio.monrak.net uploaded with site/deploy.sh. Checked live: 2 GitHub links on the Thai
+  and the English page, latest.json 200, /download/setup 302. That check was a GET, so it counted
+  a download; it was taken out again (counts.json downloads back to 1). Next time check the link
+  with HEAD (`curl -I`), which the site does not count.
+- monrak.net: the server's page.html was first checked to be byte for byte the local copy before
+  the change, then the new page.html was copied in (nothing else). The server's previous one is
+  at /tmp/monrak-page.html.server-before-github on the VPS. Checked live: the card says
+  "โอเพนซอร์ส (MIT) ดูโค้ดได้บน GitHub".
