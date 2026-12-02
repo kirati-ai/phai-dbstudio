@@ -292,10 +292,10 @@ $share = fn (string $cls) => '<button type="button" class="btn ' . $cls . ' js-s
     <div class="wrap top-row">
         <a class="brand" href="<?= $B ?>"><img src="<?= v('logo.png') ?>" alt="" width="34" height="34"><span><small>MONRAK</small><b>Phai Database Studio</b></span></a>
         <nav class="nav">
-            <a class="hide-sm" href="#screens"><?= e($T['shotsH']) ?></a>
-            <a class="hide-sm" href="#features"><?= $th ? 'ความสามารถ' : 'Features' ?></a>
-            <a class="hide-sm" href="#install"><?= e($T['insH']) ?></a>
-            <a class="hide-sm" href="#history"><?= e($T['histH']) ?></a>
+            <a class="hide-sm" href="#screens"><i class="ti ti-photo"></i> <?= e($T['shotsH']) ?></a>
+            <a class="hide-sm" href="#features"><i class="ti ti-sparkles"></i> <?= $th ? 'ความสามารถ' : 'Features' ?></a>
+            <a class="hide-sm" href="#install"><i class="ti ti-package"></i> <?= e($T['insH']) ?></a>
+            <a class="hide-sm" href="#history"><i class="ti ti-history"></i> <?= e($T['histH']) ?></a>
             <a class="lang" href="?lang=<?= $th ? 'en' : 'th' ?>"><i class="ti ti-world"></i> <?= $th ? 'EN' : 'ไทย' ?></a>
             <a class="cta" href="#download"><?= e($T['cta']) ?> <i class="ti ti-arrow-right"></i></a>
         </nav>
