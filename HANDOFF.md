@@ -1122,3 +1122,40 @@ that is not SQL - Redis and MongoDB. "Do all of A, B and C; don't ask back."
 
 **Tests**: dbstudio 42 unit and 26 window tests pass, clippy clean; phai-data 77 tests pass (23 SQL Server's, 27 MongoDB's: 7 live, run against the
 server), compat_live on MariaDB 11.4.5, clippy clean.
+
+## 2026-12-02, later: Redis and Firebird written - every kind in Add Connection now has its driver
+
+The owner said to go on with the two left ("ทำต่อเลย"); they were written in this session.
+
+**What was done** (phai-data, D:\Project.Rust\phai-studio):
+- **Redis** (resp.rs): RESP2 and RESP3 from the protocol's specification; AUTH by password or
+  ACL user, HELLO 3 when the server has it, SELECT for the database's number; the Query window
+  takes commands a line each as redis-cli splits them (quotes, \x escapes); replies as grids
+  (value; # and value; field and value; member and score). The explorer lists a database's keys
+  (SCAN, at most 1000); a key's rows are what its type holds (string, hash, list, set, sorted set,
+  stream), edited by their key (HSET, LSET, ZADD, SREM + SADD, ...). A transaction's writes are kept
+  and sent as one MULTI ... EXEC at commit: inside MULTI every command answers QUEUED, so the reads
+  an edit needs (a key's type, a field's value) are made first - found by the live test.
+  Tested live against Microsoft's Garnet 2.2.14 (official release, D:\dev-cache\db-servers\garnet;
+  `GarnetServer.exe --port 6380 --bind 127.0.0.1 --auth Password --password <test password>`;
+  PHAI_TEST_REDIS=`host:port:user:password:db`). Redis itself has no Windows build.
+- **Firebird** (firebird.rs): wire protocol 13 to 15 from Firebird's documentation; Srp256 / Srp
+  login (SRP-6a) and the wire encrypted with Arc4 (the server's default asks for it; RC4 written
+  here and checked by its published vectors); attach in UTF8; transactions; statements prepared,
+  executed and fetched with messages this driver describes in BLR: every column asked for as
+  VARCHAR in UTF8, so the server writes numbers, dates and DECFLOAT as Firebird does - except
+  INT128, read as its 16 bytes, because Firebird's own text of an INT128 stops at 32 characters
+  (found by the live test; a 39-digit value sent as a parameter is refused the same way, Firebird's
+  limit). Blobs are read by segment (text as text, other bytes as 0x hex). Statements split on `;`
+  keep BEGIN ... END blocks whole. Catalog from RDB$RELATIONS / RDB$RELATION_FIELDS; the explained
+  plan. Tested live against Firebird 5.0.4 (official zip, D:\dev-cache\db-servers\firebird\fb5;
+  `firebird.exe -a -p 3050`; database D:/dev-cache/db-servers/firebird/phai_test.fdb;
+  PHAI_TEST_FIREBIRD=`host:port:user:password:database`). A Firebird connection's "database" is
+  the file's path on the server or its alias; the server cannot list its databases.
+
+**Not done**: no window test drives these kinds yet (the drivers' tests do); Firebird's and SQL
+Server's indexes, foreign keys and triggers are not read into Design Table yet; SQL Server still
+untested against a real server (no admin rights here to install one).
+
+**Tests**: dbstudio 42 unit and 26 window tests pass, clippy clean; phai-data 95 tests pass (Redis 7, 2 live; Firebird 11, 2 live; SQL Server 23; MongoDB
+27, 7 live), clippy clean.
