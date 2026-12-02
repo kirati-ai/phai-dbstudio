@@ -1060,7 +1060,7 @@ impl MainWindowUi {
             if mdi_frame.is_some() {
                 win::show(hwnd, true);
             } else {
-                win::show_maximized(hwnd);
+                win::show_top(hwnd);
             }
             // A debug build follows the theme file as it is saved.
             #[cfg(debug_assertions)]

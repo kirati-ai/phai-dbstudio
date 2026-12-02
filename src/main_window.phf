@@ -8,7 +8,7 @@ size = [1000, 620]
 min_size = [480, 320]
 theme = "../theme.css"
 icon = "phai-dbstudio.ico"
-maximized = true
+start = "center"
 toolbar_text = "below"
 
 [[menu]]

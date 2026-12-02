@@ -1294,3 +1294,11 @@ The owner's screen with the tree fix showed no more lines. Then:
 
 **Tests**: 42 unit, 29 window tests (new: `with_no_connection_nothing_is_shown`, selftest
 `empty`), clippy clean.
+
+## 2026-12-02, night: every window opens centred
+
+"Every window that opens should come up centred; then it's the user's to move." The main window
+no longer opens maximized: it opens in the middle of the screen at its designed size (`start =
+"center"`). Every other form was centred on its owner already. Phai Studio's win.rs now also puts
+message boxes in the middle of the window that asks, and keeps a centred window on its owner's
+screen. 42 unit and 29 window tests pass, clippy clean.
