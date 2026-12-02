@@ -19,13 +19,19 @@ pub const TEXTS: &[&str] = &[
     "&Diagram",
     "Arrange Tables",
     "Save as Picture...",
+    "Save as PDF...",
+    "Print Preview...",
+    "Print...",
     "Close",
     "Ready",
 ];
 
 const ID_ARRANGE: i32 = 1000;
 const ID_SAVE_PICTURE: i32 = 1001;
-const ID_CLOSE_WINDOW: i32 = 1002;
+const ID_SAVE_PDF: i32 = 1002;
+const ID_PRINT_PREVIEW: i32 = 1003;
+const ID_PRINT: i32 = 1004;
+const ID_CLOSE_WINDOW: i32 = 1005;
 const ID_TOOLBAR: i32 = 1999;
 const CONTROL_STATUS: i32 = 2000;
 const CONTROL_CANVAS: i32 = 2001;
@@ -50,6 +56,9 @@ pub trait DiagramWindowEvents {
     fn loaded(&mut self, ui: &DiagramWindowUi) {}
     fn arrange(&mut self, ui: &DiagramWindowUi) {}
     fn save_picture(&mut self, ui: &DiagramWindowUi) {}
+    fn save_pdf(&mut self, ui: &DiagramWindowUi) {}
+    fn print_preview(&mut self, ui: &DiagramWindowUi) {}
+    fn print(&mut self, ui: &DiagramWindowUi) {}
     fn close_window(&mut self, ui: &DiagramWindowUi) {}
     fn canvas_mouse_down(&mut self, ui: &DiagramWindowUi, e: &phai_ui::events::MouseEventArgs) {}
     fn canvas_mouse_move(&mut self, ui: &DiagramWindowUi, e: &phai_ui::events::MouseEventArgs) {}
@@ -167,6 +176,13 @@ impl DiagramWindowUi {
             let _ = wm::AppendMenuW(m1, wm::MF_STRING, ID_ARRANGE as usize, PCWSTR(s.as_ptr()));
             let s = wide(&format!("{}{}", t("Save as Picture..."), "\tCtrl+S"));
             let _ = wm::AppendMenuW(m1, wm::MF_STRING, ID_SAVE_PICTURE as usize, PCWSTR(s.as_ptr()));
+            let s = wide(t("Save as PDF..."));
+            let _ = wm::AppendMenuW(m1, wm::MF_STRING, ID_SAVE_PDF as usize, PCWSTR(s.as_ptr()));
+            let _ = wm::AppendMenuW(m1, wm::MF_SEPARATOR, 0, None);
+            let s = wide(t("Print Preview..."));
+            let _ = wm::AppendMenuW(m1, wm::MF_STRING, ID_PRINT_PREVIEW as usize, PCWSTR(s.as_ptr()));
+            let s = wide(&format!("{}{}", t("Print..."), "\tCtrl+P"));
+            let _ = wm::AppendMenuW(m1, wm::MF_STRING, ID_PRINT as usize, PCWSTR(s.as_ptr()));
             let _ = wm::AppendMenuW(m1, wm::MF_SEPARATOR, 0, None);
             let s = wide(&format!("{}{}", t("Close"), "\tCtrl+W"));
             let _ = wm::AppendMenuW(m1, wm::MF_STRING, ID_CLOSE_WINDOW as usize, PCWSTR(s.as_ptr()));
@@ -221,7 +237,7 @@ impl DiagramWindowUi {
     }
 
     fn item_id(item: &str) -> i32 {
-        match item { "arrange" => ID_ARRANGE, "save_picture" => ID_SAVE_PICTURE, "close_window" => ID_CLOSE_WINDOW, _ => 0 }
+        match item { "arrange" => ID_ARRANGE, "save_picture" => ID_SAVE_PICTURE, "save_pdf" => ID_SAVE_PDF, "print_preview" => ID_PRINT_PREVIEW, "print" => ID_PRINT, "close_window" => ID_CLOSE_WINDOW, _ => 0 }
     }
 
     /// Whether menu item (or toolbar button) `item` is ticked - its id in the form.
@@ -416,6 +432,9 @@ extern "system" fn proc_<E: DiagramWindowEvents + 'static>(hwnd: HWND, msg: u32,
             match id {
                 ID_ARRANGE => events.arrange(ui),
                 ID_SAVE_PICTURE => events.save_picture(ui),
+                ID_SAVE_PDF => events.save_pdf(ui),
+                ID_PRINT_PREVIEW => events.print_preview(ui),
+                ID_PRINT => events.print(ui),
                 ID_CLOSE_WINDOW => events.close_window(ui),
                 _ => {}
             }

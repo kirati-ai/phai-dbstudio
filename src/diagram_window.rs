@@ -171,7 +171,47 @@ impl DiagramWindowEvents for DiagramWindow {
         }
     }
 
+    /// Diagram > Print Preview: the sheet as it will print.
+    fn print_preview(&mut self, ui: &DiagramWindowUi) {
+        document(self, ui).print_preview();
+    }
+
+    /// Diagram > Print (Ctrl+P): Windows' Print dialog, then the printer.
+    fn print(&mut self, ui: &DiagramWindowUi) {
+        document(self, ui).print_dialog();
+    }
+
+    /// Diagram > Save as PDF: through Windows' own "Microsoft Print to PDF", asking nothing more.
+    fn save_pdf(&mut self, ui: &DiagramWindowUi) {
+        let Some(p) = ui.save_file("PDF files|*.pdf", "diagram.pdf") else { return };
+        let pdf = phai_ui::print::printers().into_iter().find(|n| n.contains("PDF")).unwrap_or_else(|| "Microsoft Print to PDF".into());
+        match document(self, ui).print_to_file(&pdf, &p) {
+            0 => ui.alert(t("The PDF could not be made: Windows' Microsoft Print to PDF is needed (Settings > Printers & scanners)")),
+            _ => ui.status.set_part_text(0, &tf("Saved {0}", &[&p.display()])),
+        }
+    }
+
     fn close_window(&mut self, ui: &DiagramWindowUi) {
         ui.close();
     }
+}
+
+/// The whole diagram on one sheet, turned sideways, as large as fits, its name above it: what
+/// Print Preview shows, Print prints and Save as PDF writes. Lines and words stay lines and
+/// words (phai-ui's draw_picture), sharp in a PDF at any zoom. Paper takes the light colours.
+fn document(w: &DiagramWindow, ui: &DiagramWindowUi) -> phai_ui::print::PrintDocument {
+    let title = format!("{} - {}", t("Database Diagram"), w.place);
+    let doc = phai_ui::print::PrintDocument::new(ui.hwnd, 0, &title, true);
+    let (d, canvas) = (w.diagram.clone(), ui.canvas.hwnd().0 as isize);
+    doc.set_painter(Box::new(move |e| {
+        let m = e.margin_bounds;
+        e.set_font("Segoe UI", 12, true, false);
+        let head = e.line_height() + 10;
+        e.draw_text(&title, m.x, m.y);
+        let area = phai_ui::print::Bounds { x: m.x, y: m.y + head, width: m.width, height: m.height - head };
+        let (w, h) = d.extent();
+        let canvas = windows::Win32::Foundation::HWND(canvas as *mut _);
+        e.draw_picture(area, w, h, Some(canvas), |p| d.draw_with(p, 0, 0, None, &crate::diagram::Palette::light()));
+    }));
+    doc
 }

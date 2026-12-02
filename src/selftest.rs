@@ -1138,6 +1138,9 @@ fn diagram() -> Result<(), String> {
     wait_status(d, "2 table(s)")?;
     menu(d, "Save as Picture...")?;
     wait_status(d, "Saved ")?;
+    // The second file answer: the PDF, through Microsoft Print to PDF.
+    menu(d, "Save as PDF...")?;
+    wait_until("the PDF saved", || status(d).ok().filter(|s| s.ends_with(".pdf")))?;
     // A menu's command is posted, the mouse sent (it would come first): Arrange's own words waited for.
     menu(d, "Arrange Tables")?;
     wait_status(d, "2 table(s)")?;

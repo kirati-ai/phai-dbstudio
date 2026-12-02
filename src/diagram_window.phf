@@ -15,6 +15,10 @@ label = "&Diagram"
 items = [
   { id = "arrange", label = "Arrange Tables", key = "Ctrl+R" },
   { id = "save_picture", label = "Save as Picture...", key = "Ctrl+S" },
+  { id = "save_pdf", label = "Save as PDF..." },
+  { separator = true },
+  { id = "print_preview", label = "Print Preview..." },
+  { id = "print", label = "Print...", key = "Ctrl+P" },
   { separator = true },
   { id = "close_window", label = "Close", key = "Ctrl+W" },
 ]

@@ -43,6 +43,22 @@ pub struct Palette {
 }
 
 impl Palette {
+    /// The light colours, whatever the theme: for paper.
+    pub fn light() -> Palette {
+        Palette {
+            back: "#ffffff".into(),
+            box_: "#ffffff".into(),
+            shadow: "#ecdfe0".into(),
+            head: "#fbeeee".into(),
+            edge: "#d9a0a6".into(),
+            line: "#b4445a".into(),
+            name: "#4a1c22".into(),
+            ty: "#8a7474".into(),
+            key: "#e08a00".into(),
+            chosen: "#d42a3c".into(),
+        }
+    }
+
     pub fn now() -> Palette {
         let th = phai_ui::theme::current();
         let c = |name: &str, light: &str| th.var_color(name).map(|c| c.hex()).unwrap_or_else(|| light.to_string());
@@ -265,7 +281,11 @@ impl Diagram {
     /// The diagram drawn, `dx, dy` added to every place (the view scrolled), box `chosen` edged
     /// in the program's red.
     pub fn draw(&self, e: &PaintEventArgs, dx: i32, dy: i32, chosen: Option<usize>) {
-        let p = Palette::now();
+        self.draw_with(e, dx, dy, chosen, &Palette::now());
+    }
+
+    /// [`Self::draw`] in colours `p` - [`Palette::light`] for paper.
+    pub fn draw_with(&self, e: &PaintEventArgs, dx: i32, dy: i32, chosen: Option<usize>, p: &Palette) {
         let (line, edge, name, ty) = (p.line.as_str(), p.edge.as_str(), p.name.as_str(), p.ty.as_str());
         for k in &self.links {
             let p: Vec<(i32, i32)> = self.route(k).into_iter().map(|(x, y)| (x + dx, y + dy)).collect();

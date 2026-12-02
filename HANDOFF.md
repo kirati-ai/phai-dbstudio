@@ -1302,3 +1302,18 @@ no longer opens maximized: it opens in the middle of the screen at its designed 
 "center"`). Every other form was centred on its owner already. Phai Studio's win.rs now also puts
 message boxes in the middle of the window that asks, and keeps a centred window on its owner's
 screen. 42 unit and 29 window tests pass, clippy clean.
+
+## 2026-12-02, night: the diagram previewed, printed, saved as PDF
+
+"Can it preview as PDF?" The Diagram menu has new items:
+- Save as PDF... goes through Windows' Microsoft Print to PDF and asks nothing more.
+- Print Preview... shows the sheet first.
+- Print... (Ctrl+P) opens Windows' Print dialog.
+
+The whole diagram goes on one landscape sheet with its name above it, drawn by Phai Studio's new
+draw_picture. It stays lines and words, not a picture: sharp at any zoom, and the words can be
+searched. Paper takes the light colours (Palette::light) whatever the theme. The `diagram`
+window test also saves the PDF and checks it is one. A PDF made here was read with PyMuPDF: one
+page, the table and column names as text, no images. Print Preview and Print were not run here,
+because they would open windows that take the screen. 42 unit and 29 window tests pass, clippy
+clean.
