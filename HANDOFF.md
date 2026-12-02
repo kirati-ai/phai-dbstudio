@@ -1232,9 +1232,8 @@ did nothing: Phai Studio wrote them on the menus as words only, and phai-ui had 
 - The guide's "Where to start" has a table of the keys; Ctrl+Q there became Ctrl+N.
 
 **Not done yet**: SSMS's Ctrl+F5 (Parse), Ctrl+M (actual plan), Ctrl+U (the database box) and
-Ctrl+Shift+F (results to a file); the guide's pictures still show the Query window's menu bar
-without Edit (`python guide/take_pictures.py` takes them again). Not tried by hand with a real
-keyboard: the tests press keys through the same translate the message loop calls.
+Ctrl+Shift+F (results to a file). The guide's pictures were taken again, the Edit menu on the
+menu bars. Not tried by hand with a real keyboard: the tests press keys through the same translate the message loop calls.
 
 **Tests**: phai-ui 4 new (93 pass); here 42 unit and 28 window tests pass (two new:
 `shortcuts`, `main_shortcuts`), clippy clean.
