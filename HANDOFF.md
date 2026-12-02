@@ -1159,3 +1159,21 @@ untested against a real server (no admin rights here to install one).
 
 **Tests**: dbstudio 42 unit and 26 window tests pass, clippy clean; phai-data 95 tests pass (Redis 7, 2 live; Firebird 11, 2 live; SQL Server 23; MongoDB
 27, 7 live), clippy clean.
+
+## 2026-12-02, evening: SQL Server tested against a real server - SQL Server 2025 Express
+
+The owner allowed installing SQL Server Express and approved Windows' administrator prompt.
+
+**What was done**:
+- Installed from Microsoft's own bootstrapper (signed by Microsoft; its "SQL2022" link now gives
+  SQL Server 2025, 17.0.1000): instance SQLEXPRESS, SQL logins, TCP on (a dynamic port: find it
+  with `netstat -ano` and sqlservr.exe's PID; 62397 today). The script is
+  D:\dev-cache\db-servers\sqlserver\install.ps1; the test `sa` password is in sa.txt beside it.
+  The service MSSQL$SQLEXPRESS starts with Windows.
+- tds.rs's live test passed against it the first time: Thai in nvarchar and in a Thai_CI_AS varchar
+  (cp874), NULL values, a transaction undone, the catalog, a plan, TLS, a wrong password.
+- phai-data's tests/compat_live.rs now takes `sqlserver` and checks Browse's page (OFFSET ... FETCH);
+  it found one thing: listing the databases and CREATE DATABASE logged into the connection's own
+  database, which may not be there yet - they now go through master.
+
+**Tests**: phai-data 95 tests and compat_live against SQL Server 2025 Express pass, clippy clean.
