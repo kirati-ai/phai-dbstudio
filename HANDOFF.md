@@ -1366,3 +1366,45 @@ and a copy of the connections file in a scratch settings folder, reading only:
 `PHAI_OPEN_DB=<db> PHAI_DBSTUDIO_SETTINGS=<folder with connections.txt> phai-dbstudio.exe --selftest server_explorer`.
 
 **Tests**: 42 unit and 30 window tests pass (files: unchanged behaviour), clippy clean.
+
+## 2026-12-02, night: phai-dbstudio.monrak.net
+
+"I want this project on the web, phai-dbstudio.monrak.net", in the red theme. It is up:
+https://phai-dbstudio.monrak.net/.
+- **site/**, after Phai Studio's site:
+  - Its site.css is recoloured red (the tokens keep their old names: `--green` is the brand
+    colour). Its site.js, thai-wrap.js and tabler-icons are copied.
+  - The logo is the program's 256 px icon.
+  - index.php is in Thai and English, with icons on the navbar. It has 8 screenshots (the
+    guide's pictures), 12 features, Made with Phai Studio, install steps, download, what's new
+    and the Phai family.
+  - The site never names other products to compare.
+- **The installer lives on the site** (files/), because kirati-ai/phai-database-studio is a
+  private repository and GitHub's release downloads would need a login.
+  - /download/setup counts a GET and sends the visitor to files/.
+  - /seen counts visitors.
+  - Both counts are in storage/counts.json. Deploy keeps it. It was reset to 0 after the test
+    download.
+- **build.py**: copies site/, guide/*.png into assets/shots and publish/'s installer into files/,
+  and writes release.json (version from Cargo.toml, size, SHA-256, date).
+  - Make the installer first with Phai Studio's Publish: `phai-studio.exe src\main_window.phf
+    --publishtest` with PHAI_QUIET=1 and a PHAI_SETTINGS_DIR of its own. It is 8.2 MB now.
+- **deploy.sh**: `bash site/deploy.sh` builds and uploads to /www/wwwroot/phai-dbstudio.monrak.net
+  on the VPS (118.27.149.7, key ~/.ssh/phaicity_vps), as Phai Studio's does.
+- **aaPanel**: the owner's own add had not saved (aaPanel's sites table had no row for it), and
+  the owner said to do it. It was added over SSH with aaPanel's own code, so the panel lists and
+  manages it like any other site (site id 12):
+  - `panelSite().AddSite(get)` in /www/server/panel/pyenv/bin/python3: webname JSON, path, port
+    80, PHP 84 (as phai-studio), no FTP, no database.
+  - The URL rewrite is nginx.conf.example in /www/server/panel/vhost/rewrite/; nginx tested and
+    reloaded.
+  - SSL: `acme_v2().apply_cert_api` (Let's Encrypt, HTTP check), then `panelSite().SetSSL` and
+    `HttpToHttps`. The certificate is valid to 2 Mar 2027 and aaPanel renews it.
+- **Checked with curl**:
+  - http is redirected (301) to https, which answers 200 with a valid certificate.
+  - /download/setup answers 302 to /files/..., and the file downloaded (8,198,531 bytes) has
+    the same SHA-256 as publish/'s.
+  - release.json and storage/ answer 404.
+- **Not done yet**: Help > Check for Updates asks GitHub, which cannot see a private repository,
+  so it says there is no release. It should read this site's release.json (a phai-update change:
+  an App with a site URL). The installer is not signed.
