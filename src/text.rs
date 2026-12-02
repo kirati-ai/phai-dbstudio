@@ -11,6 +11,7 @@ pub static THAI: &[(&str, &str)] = &[
     ("&Edit", "แ&ก้ไข"),
     ("Check for Updates...", "ตรวจหารุ่นใหม่..."),
     ("Disconnect", "ตัดการเชื่อมต่อ"),
+    ("Loading...", "กำลังโหลด..."),
     ("disconnected", "ตัดการเชื่อมต่อแล้ว"),
     ("{0} disconnected", "ตัดการเชื่อมต่อ {0} แล้ว"),
     ("Choose a connection first", "เลือกการเชื่อมต่อก่อน"),

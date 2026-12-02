@@ -1339,3 +1339,30 @@ clean.
   server from being read at start.
 
 **Tests**: 42 unit, 30 window tests, clippy clean.
+
+## 2026-12-02, night: a server read as it is opened
+
+"ทำเลย" to the slow start. The explorer now reads a server as SSMS does:
+- At start, a connection lists its databases (one query). Each database shows "Loading..." under
+  it, and its tables are read when it is opened.
+- A table's fields, indexes and triggers are read when the table is opened.
+- This uses Phai Studio's new tree event before_expand (b2ac5c6) and TreeView::remove /
+  children. The code is in main_window.rs: `Later`, `add_tables`, `add_parts`, `read_later`,
+  `read_now`, `reveal`.
+- What was opened is remembered (`opened`, by open_key) and read and opened again after a
+  Refresh or a change.
+- A choice inside a server's database (fill's `select`) first reads what lies above it
+  (`reveal`).
+- A file (SQLite / phai-sql) is still read whole at start: it is on this computer.
+
+Measured against the owner's MySQL (127.0.0.1, 16 databases), with selftest `server_explorer`
+and a copy of the connections file in a scratch settings folder, reading only:
+- explorer filled 1.1 s after start; before this change the window had not appeared at 4 s or
+  30 s and did by about 70 s;
+- comache opened: 426 tables in 0.16 s;
+- its table actaction opened: fields and folders in 0.12 s.
+
+`server_explorer` needs a server, so it is not in tests/windows.rs. Run it as:
+`PHAI_OPEN_DB=<db> PHAI_DBSTUDIO_SETTINGS=<folder with connections.txt> phai-dbstudio.exe --selftest server_explorer`.
+
+**Tests**: 42 unit and 30 window tests pass (files: unchanged behaviour), clippy clean.

@@ -964,6 +964,7 @@ pub trait MainWindowEvents {
     fn field_save_clicked(&mut self, ui: &MainWindowUi) {}
     fn field_drop_clicked(&mut self, ui: &MainWindowUi) {}
     fn explorer_menu_opening(&mut self, ui: &MainWindowUi) {}
+    fn explorer_before_expand(&mut self, ui: &MainWindowUi, e: &phai_ui::events::NodeEventArgs) {}
     fn browse_page_changed(&mut self, ui: &MainWindowUi) {}
     fn sql_field_chosen(&mut self, ui: &MainWindowUi) {}
     fn open_db_table_clicked(&mut self, ui: &MainWindowUi) {}
@@ -2807,6 +2808,12 @@ extern "system" fn proc_<E: MainWindowEvents + 'static>(hwnd: HWND, msg: u32, w:
             let Host { ui, events, .. } = host;
             if hdr.idFrom == CONTROL_EXPLORER as usize && hdr.code == (-451i32) as u32 { // TVN_SELCHANGEDW
                 events.explorer_selected(ui);
+            }
+            if hdr.idFrom == CONTROL_EXPLORER as usize && hdr.code == (-454i32) as u32 { // TVN_ITEMEXPANDINGW
+                let it = unsafe { &*(l.0 as *const cc::NMTREEVIEWW) };
+                if it.action.0 & 0x3 == 0x2 {
+                    events.explorer_before_expand(ui, &phai_ui::events::NodeEventArgs { node: phai_ui::ctl::Node(it.itemNew.hItem.0) });
+                }
             }
             win::def(hwnd, msg, w, l)
         }

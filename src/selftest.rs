@@ -76,6 +76,7 @@ pub fn start() {
             "split_drag" => split_drag(),
             "empty" => empty(),
             "disconnect" => disconnect(),
+            "server_explorer" => server_explorer(),
             "field" => field(),
             "field_drop" => field_drop(),
             "field_default" => field_default(),
@@ -414,6 +415,46 @@ fn main_shortcuts() -> Result<(), String> {
     let q = window("Query")?;
     press_menu(ctl(q, "sql")?, "Ctrl+F4")?;
     gone("Query")
+}
+
+/// A server in the explorer (its connection in the settings given): its databases listed, each
+/// with "Loading..." under it, nothing more read; one opened (TVM_EXPAND, as a click on its arrow)
+/// lists its tables; one of those opened lists its fields. How long each took said on stderr.
+/// PHAI_OPEN_DB: the database to open (else the first with tables).
+fn server_explorer() -> Result<(), String> {
+    let began = Instant::now();
+    let w = main_window()?;
+    eprintln!("explorer filled after {:.1} s", began.elapsed().as_secs_f64());
+    let tree = ctl(w, "explorer")?;
+    let t = phai_ui::ctl::TreeView(tree);
+    let top = tree_nodes(tree).first().map(|(n, _)| *n).ok_or("no connection")?;
+    let dbs = t.children(top);
+    for d in &dbs {
+        let under: Vec<String> = t.children(*d).iter().map(|c| t.node_text(*c)).collect();
+        if under != ["Loading..."] {
+            return Err(format!("{} read before it was opened: {under:?}", t.node_text(*d)));
+        }
+    }
+    eprintln!("{} database(s), none read", dbs.len());
+    let want = std::env::var("PHAI_OPEN_DB").ok();
+    let db = dbs.iter().copied().find(|d| want.as_deref().is_none_or(|w| t.node_text(*d) == w)).ok_or("no such database")?;
+    let expand = |n: phai_ui::ctl::Node| unsafe { wm::SendMessageW(tree, 0x1102 /* TVM_EXPAND */, Some(WPARAM(2)), Some(LPARAM(n.0))) };
+    let at = Instant::now();
+    expand(db);
+    let tables = t.children(db);
+    eprintln!("{}: {} table(s) in {:.2} s", t.node_text(db), tables.len(), at.elapsed().as_secs_f64());
+    let first = *tables.first().ok_or("no tables")?;
+    if t.children(first).iter().map(|c| t.node_text(*c)).collect::<Vec<_>>() != ["Loading..."] {
+        return Err("a table's fields read before it was opened".into());
+    }
+    let at = Instant::now();
+    expand(first);
+    let parts = t.children(first);
+    eprintln!("{}: {} field(s) and folders in {:.2} s", t.node_text(first), parts.len(), at.elapsed().as_secs_f64());
+    if parts.is_empty() || t.node_text(parts[0]) == "Loading..." {
+        return Err("the table's fields did not come".into());
+    }
+    Ok(())
 }
 
 /// File > Disconnect on the connection: its name alone in the explorer, marked, remembered in

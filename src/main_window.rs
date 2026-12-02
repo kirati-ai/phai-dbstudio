@@ -93,6 +93,24 @@ enum Item {
     Message(usize),
 }
 
+/// What a server's node shows once it is opened, read only then.
+#[derive(Clone, Debug)]
+enum Later {
+    /// A database: its tables.
+    Tables(usize, String),
+    /// A table: its fields, indexes and triggers - its connection, database, name, view.
+    Parts(usize, String, String, bool),
+}
+
+/// The key a database (`table` None) or a table opened is remembered by: the connection's label,
+/// the database, the table.
+fn open_key(label: &str, db: &str, table: Option<&str>) -> String {
+    match table {
+        Some(t) => format!("{label}\u{1f}{db}\u{1f}{t}"),
+        None => format!("{label}\u{1f}{db}"),
+    }
+}
+
 /// A table's indexes and triggers in the explorer: their folders, and each by name.
 #[derive(Clone, Debug, PartialEq, Eq)]
 enum Part {
@@ -129,6 +147,13 @@ pub struct MainWindow {
     /// from them until they are connected again. Remembered in settings.txt (`closed`), so a
     /// large server left disconnected is not read as the program starts.
     closed: std::collections::HashSet<String>,
+    /// A server's nodes not read yet, by node: a database's tables, a table's fields, indexes and
+    /// triggers - read as the node is opened (explorer_before_expand), as SSMS does. Its
+    /// "Loading..." child shows the node's arrow until then.
+    later: std::collections::HashMap<isize, Later>,
+    /// The server databases and tables opened so far (open_key): opened again, read, after a
+    /// Refresh or a change.
+    opened: std::collections::HashSet<String>,
     /// Each node and what it stands for.
     nodes: Vec<(isize, Item)>,
     /// The table on the right; `None` when a database (or nothing) is chosen.
@@ -177,7 +202,9 @@ impl MainWindow {
         ui.explorer.suspend_layout();
         ui.explorer.nodes_clear();
         self.nodes.clear();
-        for (i, s) in self.connections.iter().enumerate() {
+        self.later.clear();
+        let connections = self.connections.clone();
+        for (i, s) in connections.iter().enumerate() {
             // The pictures, in the form's `icons` order: a file, a server, a database, a table, a
             // view, a field, a key, a folder, an index, a trigger.
             let label = crate::source::label(s);
@@ -199,72 +226,27 @@ impl MainWindow {
             };
             let file = s.kind == Kind::Sqlite;
             for db in databases {
-                // A file's one database is not shown as a level of its own.
-                let under = if file {
-                    top
-                } else {
-                    let n = ui.explorer.nodes_add_under_with_icon(top, &db, 2);
-                    self.nodes.push((n.0, Item::Database(i, db.clone())));
-                    n
-                };
-                match s.tables(&db) {
-                    Ok(tables) => {
-                        for (name, view) in tables {
-                            let label = if view { format!("{name} ({})", t("view")) } else { name.clone() };
-                            let n = ui.explorer.nodes_add_under_with_icon(under, &label, if view { 4 } else { 3 });
-                            // A collection's fields as a sample of its documents has them; a Redis
-                            // key's are its type's, read when it is opened (there may be thousands).
-                            if !s.kind.is_sql() {
-                                if s.kind == Kind::MongoDb {
-                                    for col in s.columns(&db, &name).unwrap_or_default() {
-                                        let f = ui.explorer.nodes_add_under_with_icon(n, &format!("{}  {}", col.name, col.ty.to_lowercase()), if col.key == "PRI" { 6 } else { 5 });
-                                        self.nodes.push((f.0, Item::Field(i, db.clone(), name.clone(), view)));
-                                    }
-                                }
-                                self.nodes.push((n.0, Item::Table(i, db.clone(), name, view)));
-                                continue;
-                            }
-                            // Its fields under it, a key for the primary key's (folded until opened).
-                            if let Ok(d) = s.table_def(&db, &name) {
-                                for col in &d.columns {
-                                    let f = ui.explorer.nodes_add_under_with_icon(n, &format!("{}  {}", col.name, col.ty.to_lowercase()), if col.pk { 6 } else { 5 });
-                                    self.nodes.push((f.0, Item::Field(i, db.clone(), name.clone(), view)));
-                                }
-                                // Then its indexes and its triggers, each in a folder, as SSMS has them.
-                                let part = |p: Part| Item::Part(i, db.clone(), name.clone(), view, p);
-                                if !d.indexes.is_empty() {
-                                    let g = ui.explorer.nodes_add_under_with_icon(n, &tf("Indexes ({0})", &[&d.indexes.len()]), 7);
-                                    self.nodes.push((g.0, part(Part::Indexes)));
-                                    for ix in &d.indexes {
-                                        let how = if ix.unique { format!("{}, {}", ix.columns.join(", "), t("unique")) } else { ix.columns.join(", ") };
-                                        let x = ui.explorer.nodes_add_under_with_icon(g, &format!("{}  ({how})", ix.name), 8);
-                                        self.nodes.push((x.0, part(Part::Index(ix.name.clone()))));
-                                    }
-                                }
-                                if let Some(tr) = s.triggers(&db, &name).ok().filter(|tr| !tr.is_empty()) {
-                                    let g = ui.explorer.nodes_add_under_with_icon(n, &tf("Triggers ({0})", &[&tr.len()]), 7);
-                                    self.nodes.push((g.0, part(Part::Triggers)));
-                                    for x in tr {
-                                        let h = ui.explorer.nodes_add_under_with_icon(g, &x.name, 9);
-                                        self.nodes.push((h.0, part(Part::Trigger(x.name))));
-                                    }
-                                }
-                            }
-                            self.nodes.push((n.0, Item::Table(i, db.clone(), name, view)));
-                        }
-                    }
-                    Err(e) => {
-                        let n = ui.explorer.nodes_add_under(under, &e);
-                        self.nodes.push((n.0, Item::Message(i)));
-                    }
+                // A file's one database is not shown as a level of its own, and is read whole (it
+                // is on this computer). A server's database is read when it is opened.
+                if file {
+                    self.add_tables(ui, i, &db, top, true);
+                    continue;
                 }
-                if !file {
-                    ui.explorer.expand(under);
+                let n = ui.explorer.nodes_add_under_with_icon(top, &db, 2);
+                self.nodes.push((n.0, Item::Database(i, db.clone())));
+                if self.opened.contains(&open_key(&label, &db, None)) {
+                    self.add_tables(ui, i, &db, n, false);
+                    ui.explorer.expand(n);
+                } else {
+                    self.read_later(ui, n, Later::Tables(i, db.clone()));
                 }
             }
             ui.explorer.expand(top);
         }
         ui.explorer.resume_layout();
+        if let Some(want) = select {
+            self.reveal(ui, want);
+        }
         match select.and_then(|want| self.nodes.iter().find(|(_, it)| it == want)).map(|(h, _)| Node(*h)) {
             Some(n) => ui.explorer.select(n),
             None => self.show_chosen(ui),
@@ -1531,6 +1513,13 @@ impl MainWindowEvents for MainWindow {
         crate::saved::set_setting("sidebar", &ui.panes.splitter_distance().to_string());
     }
 
+    /// A server's database or table opened in the explorer: what is under it read now.
+    fn explorer_before_expand(&mut self, ui: &MainWindowUi, e: &phai_ui::events::NodeEventArgs) {
+        ui.explorer.suspend_layout();
+        self.read_now(ui, e.node);
+        ui.explorer.resume_layout();
+    }
+
     fn explorer_selected(&mut self, ui: &MainWindowUi) {
         self.show_chosen(ui);
     }
@@ -2311,6 +2300,135 @@ pub fn about_text() -> String {
         t("Its files are SQLite 3 files, read and written by phai-sql - encrypted as SQLCipher 4 does when they have a password."),
         t("Made with Phai Studio."),
     )
+}
+
+/// The explorer read as it is opened.
+impl MainWindow {
+    /// Database `db`'s tables under node `under`. `deep`: each with its fields, indexes and
+    /// triggers now (a file's); else each read when it is opened (a server's), or now if it was
+    /// open before.
+    fn add_tables(&mut self, ui: &MainWindowUi, i: usize, db: &str, under: Node, deep: bool) {
+        let s = self.connections[i].clone();
+        let label = crate::source::label(&s);
+        match s.tables(db) {
+            Ok(tables) => {
+                for (name, view) in tables {
+                    let text = if view { format!("{name} ({})", t("view")) } else { name.clone() };
+                    let n = ui.explorer.nodes_add_under_with_icon(under, &text, if view { 4 } else { 3 });
+                    // A collection's fields as a sample of its documents has them; a Redis key's
+                    // are its type's, read when it is opened (there may be thousands).
+                    if !s.kind.is_sql() {
+                        if s.kind == Kind::MongoDb {
+                            for col in s.columns(db, &name).unwrap_or_default() {
+                                let f = ui.explorer.nodes_add_under_with_icon(n, &format!("{}  {}", col.name, col.ty.to_lowercase()), if col.key == "PRI" { 6 } else { 5 });
+                                self.nodes.push((f.0, Item::Field(i, db.to_string(), name.clone(), view)));
+                            }
+                        }
+                        self.nodes.push((n.0, Item::Table(i, db.to_string(), name, view)));
+                        continue;
+                    }
+                    if deep {
+                        self.add_parts(ui, i, db, &name, view, n);
+                    } else if self.opened.contains(&open_key(&label, db, Some(&name))) {
+                        self.add_parts(ui, i, db, &name, view, n);
+                        ui.explorer.expand(n);
+                    } else {
+                        self.read_later(ui, n, Later::Parts(i, db.to_string(), name.clone(), view));
+                    }
+                    self.nodes.push((n.0, Item::Table(i, db.to_string(), name, view)));
+                }
+            }
+            Err(e) => {
+                let n = ui.explorer.nodes_add_under(under, &e);
+                self.nodes.push((n.0, Item::Message(i)));
+            }
+        }
+    }
+
+    /// A table's fields under its node `n` (a key for the primary key's), then its indexes and its
+    /// triggers, each in a folder, as SSMS has them.
+    fn add_parts(&mut self, ui: &MainWindowUi, i: usize, db: &str, name: &str, view: bool, n: Node) {
+        let s = self.connections[i].clone();
+        let Ok(d) = s.table_def(db, name) else { return };
+        for col in &d.columns {
+            let f = ui.explorer.nodes_add_under_with_icon(n, &format!("{}  {}", col.name, col.ty.to_lowercase()), if col.pk { 6 } else { 5 });
+            self.nodes.push((f.0, Item::Field(i, db.to_string(), name.to_string(), view)));
+        }
+        let part = |p: Part| Item::Part(i, db.to_string(), name.to_string(), view, p);
+        if !d.indexes.is_empty() {
+            let g = ui.explorer.nodes_add_under_with_icon(n, &tf("Indexes ({0})", &[&d.indexes.len()]), 7);
+            self.nodes.push((g.0, part(Part::Indexes)));
+            for ix in &d.indexes {
+                let how = if ix.unique { format!("{}, {}", ix.columns.join(", "), t("unique")) } else { ix.columns.join(", ") };
+                let x = ui.explorer.nodes_add_under_with_icon(g, &format!("{}  ({how})", ix.name), 8);
+                self.nodes.push((x.0, part(Part::Index(ix.name.clone()))));
+            }
+        }
+        if let Some(tr) = s.triggers(db, name).ok().filter(|tr| !tr.is_empty()) {
+            let g = ui.explorer.nodes_add_under_with_icon(n, &tf("Triggers ({0})", &[&tr.len()]), 7);
+            self.nodes.push((g.0, part(Part::Triggers)));
+            for x in tr {
+                let h = ui.explorer.nodes_add_under_with_icon(g, &x.name, 9);
+                self.nodes.push((h.0, part(Part::Trigger(x.name))));
+            }
+        }
+    }
+
+    /// Node `n` read when it is opened: a "Loading..." child under it meanwhile, for its arrow.
+    fn read_later(&mut self, ui: &MainWindowUi, n: Node, what: Later) {
+        let i = match &what {
+            Later::Tables(i, _) | Later::Parts(i, ..) => *i,
+        };
+        let p = ui.explorer.nodes_add_under(n, t("Loading..."));
+        self.nodes.push((p.0, Item::Message(i)));
+        self.later.insert(n.0, what);
+    }
+
+    /// Node `n`'s waiting part read now, its "Loading..." child taken away; remembered as opened.
+    /// False when it had nothing waiting.
+    fn read_now(&mut self, ui: &MainWindowUi, n: Node) -> bool {
+        let Some(what) = self.later.remove(&n.0) else { return false };
+        for c in ui.explorer.children(n) {
+            ui.explorer.remove(c);
+            self.nodes.retain(|(h, _)| *h != c.0);
+        }
+        match what {
+            Later::Tables(i, db) => {
+                self.opened.insert(open_key(&crate::source::label(&self.connections[i]), &db, None));
+                self.add_tables(ui, i, &db, n, false);
+            }
+            Later::Parts(i, db, name, view) => {
+                self.opened.insert(open_key(&crate::source::label(&self.connections[i]), &db, Some(&name)));
+                self.add_parts(ui, i, &db, &name, view, n);
+            }
+        }
+        true
+    }
+
+    /// What `want` lies under read, so it can be chosen: its database's tables, and for a field or
+    /// an index its table's parts.
+    fn reveal(&mut self, ui: &MainWindowUi, want: &Item) {
+        let (i, db, table) = match want {
+            Item::Database(i, db) => (*i, db.clone(), None),
+            Item::Table(i, db, ..) => (*i, db.clone(), None),
+            Item::Field(i, db, t, _) | Item::Part(i, db, t, _, _) => (*i, db.clone(), Some(t.clone())),
+            _ => return,
+        };
+        let node_of = |me: &Self, it: &Item| me.nodes.iter().find(|(_, x)| x == it).map(|(h, _)| Node(*h));
+        if let Some(n) = node_of(self, &Item::Database(i, db.clone())) {
+            if self.read_now(ui, n) {
+                ui.explorer.expand(n);
+            }
+        }
+        if let Some(t) = table {
+            let n = self.nodes.iter().find(|(_, x)| matches!(x, Item::Table(a, b, c, _) if *a == i && *b == db && *c == t)).map(|(h, _)| Node(*h));
+            if let Some(n) = n {
+                if self.read_now(ui, n) {
+                    ui.explorer.expand(n);
+                }
+            }
+        }
+    }
 }
 
 /// The SQL boxes and the keys pressed in them.
