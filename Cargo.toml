@@ -7,6 +7,7 @@ edition = "2021"
 # the design, the _ui.rs beside each is what Studio writes from it (`phai-studio --gen src`).
 description = "Phai Database Studio: design and look into phai-sql files and MySQL / PostgreSQL servers"
 license = "MIT"
+repository = "https://github.com/kirati-ai/phai-dbstudio"
 
 # Its own repository (moved out of phai-sql on 2026-12-01), beside the engine and Phai Studio it
 # is made from: D:\Project.Rust\phai-sql and D:\Project.Rust\phai-studio.

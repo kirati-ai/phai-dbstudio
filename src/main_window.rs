@@ -46,7 +46,7 @@ const SIDEBAR_LEAST: i32 = 150;
 
 /// The program as Help > Check for Updates asks about it: its site's latest.json (the repository
 /// is private, its GitHub releases unseen without a login).
-const APP: phai_update::App = phai_update::App { name: "Phai Database Studio", repo: "kirati-ai/phai-database-studio", site: "https://phai-dbstudio.monrak.net/", version: env!("CARGO_PKG_VERSION") };
+const APP: phai_update::App = phai_update::App { name: "Phai Database Studio", repo: "kirati-ai/phai-dbstudio", site: "https://phai-dbstudio.monrak.net/", version: env!("CARGO_PKG_VERSION") };
 
 /// Once a day as the program starts (not while a test drives it): GitHub asked in the background
 /// for a newer Phai Database Studio, and it offered when there is one. Nothing said when there is

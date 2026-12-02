@@ -2,4 +2,4 @@
 name = "Phai Database Studio"
 about = "ออกแบบและดูข้อมูลใน phai-sql, MySQL และ PostgreSQL แบบ SSMS (ทำด้วย Phai Studio)"
 cargo = "Cargo.toml"
-repository = "https://github.com/kirati-ai/phai-database-studio"
+repository = "https://github.com/kirati-ai/phai-dbstudio"

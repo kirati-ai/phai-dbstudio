@@ -49,7 +49,7 @@ includes AI: Phai AI is to be a local AI, so the work never depends on any one A
 |---|---|
 | D:\Project.Rust\phai-os | **Phai OS** (Alpine + Rust): `server/` Phai Server, `desktop/` Phai Desktop; releases named by generation: Phai OSX, OSY, OSZ, Alpha... · github kirati-ai/phai-os |
 | D:\Project.Rust\phai-sql | **phai-sql**: Phai's database engine (SQLite files, SQLCipher encryption, a MySQL server) · github kirati-ai/phai-sql |
-| D:\Project.Rust\phai-database-studio | **Phai Database Studio**: design and look into phai-sql, MySQL and PostgreSQL, as SSMS does (made with Studio) · github kirati-ai/phai-database-studio |
+| D:\Project.Rust\phai-database-studio | **Phai Database Studio**: design and look into phai-sql, MySQL and PostgreSQL, as SSMS does (made with Studio) · github kirati-ai/phai-dbstudio (until 2026-12-03 kirati-ai/phai-database-studio, private) |
 | D:\Project.Rust\phai-desk | **Phai Desk**: remote support and IT assets (Rust agent; console made with Studio) · github kirati-ai/phai-desk (until 2026-12-01 phai-desk-1.0; the older repository is kirati-ai/phai-desk-archive, archived) |
 | D:\Project.Rust\phai-studio | **Phai Studio**: design Windows programs in Rust (phai-ui, phai-form, phai-data, phai-editor...) |
 | D:\Project.Rust\phai-suite | **Phai Suite**: a server plus all Phai programs, installed in one go (Alpine + shell + PHP today; to become Rust). Moved from D:\Project.NET on 2026-12-01; the old path is a junction to here |

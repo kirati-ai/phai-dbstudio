@@ -1450,3 +1450,26 @@ The owner approved both ("แก้ใน monrak.net ด้วย อัพเ�
   at /tmp/monrak-page.html.server-before on the VPS. monrak.net already keeps "ซอฟต์แวร์จาก
   Monrak Net" apart from the Phai family; the new Phai Database Studio card is in the family.
   Checked live: the card's link is on the page and its logo answers 200.
+
+## 2026-12-03: its own public repository, a README, GitHub on the site
+
+The owner made a new public repository, **kirati-ai/phai-dbstudio**, and said to bind the project
+to it and link GitHub from the site ("เอา project นี้ ผูกไว้ที่นี่นะ และใส่ link มา github ด้วย"),
+then "เขียน readme สวยๆ".
+- Before the history went public it was checked: no secret in any commit. What is there: test
+  passwords inside unit tests (pw-9876, owner-pass-1...), the VPS's address and the *name* of its
+  SSH key in site/deploy.sh (the key itself is not in the repository).
+- origin is now https://github.com/kirati-ai/phai-dbstudio.git, main and its whole history
+  pushed there. The old repository, kirati-ai/phai-database-studio (private), is left as it was.
+- The update check's fallback (`APP.repo` in main_window.rs), the .phj, Cargo.toml's
+  `repository`, AGENTS.md and D:\Project.Rust\CLAUDE.md's garden row name the new repository.
+  The other repositories' AGENTS.md copies of the garden still name the old one.
+- README.md: Thai first, then English, as Phai Studio's: logo, download links, what it does,
+  screenshots from guide/, getting started, building from source (phai-sql and phai-studio beside
+  it; phai-sql's repository is not public yet, so others cannot build it yet), the family, licence.
+- LICENSE: MIT, Monrak Net (Kirati Kittikhun), as phai-sql's and Studio's runtime crates.
+- The site: a GitHub link in the navbar (ti-brand-github) and "ซอร์สโค้ดบน GitHub" in the footer.
+  monrak.net's card for Phai Database Studio now says open source (MIT) on GitHub, as Phai ERP's
+  does. Both are on this computer to be approved (http://localhost/phai-dbstudio/,
+  http://localhost/monrak-site/); not uploaded yet. monrak.net's page.html before this change is
+  in the session's scratchpad (monrak-page.html.before-github).

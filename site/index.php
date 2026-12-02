@@ -329,6 +329,7 @@ $share = fn (string $cls) => '<button type="button" class="btn ' . $cls . ' js-s
             <a class="hide-sm" href="#features"><i class="ti ti-sparkles"></i> <?= $th ? 'ความสามารถ' : 'Features' ?></a>
             <a class="hide-sm" href="#install"><i class="ti ti-package"></i> <?= e($T['insH']) ?></a>
             <a class="hide-sm" href="#history"><i class="ti ti-history"></i> <?= e($T['histH']) ?></a>
+            <a class="gh" href="https://github.com/kirati-ai/phai-dbstudio" title="<?= $th ? 'ซอร์สโค้ดบน GitHub' : 'Source code on GitHub' ?>"><i class="ti ti-brand-github"></i> GitHub</a>
             <a class="lang" href="?lang=<?= $th ? 'en' : 'th' ?>"><i class="ti ti-world"></i> <?= $th ? 'EN' : 'ไทย' ?></a>
             <a class="cta" href="#download"><?= e($T['cta']) ?> <i class="ti ti-arrow-right"></i></a>
         </nav>
@@ -449,7 +450,7 @@ $share = fn (string $cls) => '<button type="button" class="btn ' . $cls . ' js-s
                 <a class="card" href="<?= $href ?>"><?php if (str_starts_with($logo, 'ti-')): ?><span class="family-logo icon-only"><i class="ti <?= $logo ?>"></i></span><?php else: ?><img class="family-logo" src="<?= v('family/' . $logo) ?>" alt="" width="40" height="40" loading="lazy"><?php endif ?><b><?= e($b) ?></b><span><?= e($s) ?></span></a>
             <?php endforeach ?>
         </div>
-        <p class="copy">© 2026 <a href="https://www.monrak.net/">Monrak Net</a> · <?= $th ? 'ทำด้วยความรักในอินเทอร์เน็ต' : 'made with a love of the internet' ?></p>
+        <p class="copy">© 2026 <a href="https://www.monrak.net/">Monrak Net</a> · <a href="https://github.com/kirati-ai/phai-dbstudio"><i class="ti ti-brand-github"></i> <?= $th ? 'ซอร์สโค้ดบน GitHub' : 'Source on GitHub' ?></a> · <?= $th ? 'ทำด้วยความรักในอินเทอร์เน็ต' : 'made with a love of the internet' ?></p>
     </div>
 </footer>
 
