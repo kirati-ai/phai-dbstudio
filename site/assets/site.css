@@ -350,3 +350,6 @@ h3.part + .muted { margin: 0 0 16px; }
 .phone-note .ti { color: var(--green); font-size: 1.4rem; line-height: 1.1; }
 .phone-note span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .phone-note b { display: block; color: var(--ink); }
+
+/* each Phai program's own logo on its card in the family */
+.family .card .family-logo { width: 40px; height: 40px; margin-bottom: 10px; object-fit: contain; border-radius: 10px; }
