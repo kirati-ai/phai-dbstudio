@@ -1493,3 +1493,11 @@ kept on this computer) and ignored (/site in .gitignore). Building and uploading
 before (python site/build.py, bash site/deploy.sh); its changes now live only on this computer,
 not in git. README's logo moved to art/logo.png. Older commits on GitHub still hold site/ as it
 was up to 42f53eb.
+
+### The hero's GitHub button
+
+The owner: "เอาปุ่ม github ใส่ใน dbstudio ด้วย และบทเรียน sql ไม่มี ... มีใน app นะ". The hero's
+second button, "ดูบทเรียน SQL", only jumped to the screenshots: the lessons are in the program,
+not on the site. It is now a GitHub button (btn-ghost, ti-brand-github), as Phai Studio's site
+has; btnLessons is gone from both languages. Staged at http://localhost/phai-dbstudio/ to be
+approved; not uploaded.
