@@ -1484,3 +1484,12 @@ then "เขียน readme สวยๆ".
   the change, then the new page.html was copied in (nothing else). The server's previous one is
   at /tmp/monrak-page.html.server-before-github on the VPS. Checked live: the card says
   "โอเพนซอร์ส (MIT) ดูโค้ดได้บน GitHub".
+
+### site/ kept off GitHub
+
+The owner: "site << คือ https://phai-dbstudio.monrak.net ใช่ไหม ไม่เอาขึ้น github นะ". site/ (the
+website's source, build.py, deploy.sh) is no longer in the repository: removed from git (files
+kept on this computer) and ignored (/site in .gitignore). Building and uploading the site work as
+before (python site/build.py, bash site/deploy.sh); its changes now live only on this computer,
+not in git. README's logo moved to art/logo.png. Older commits on GitHub still hold site/ as it
+was up to 42f53eb.

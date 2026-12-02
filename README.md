@@ -1,4 +1,4 @@
-<p align="center"><img src="site/assets/logo.png" width="96" alt=""></p>
+<p align="center"><img src="art/logo.png" width="96" alt=""></p>
 
 <h1 align="center">Phai Database Studio</h1>
 
