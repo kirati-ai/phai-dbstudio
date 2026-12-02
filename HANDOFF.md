@@ -1278,3 +1278,19 @@ runs: not found why (its message was not kept).
   stop the daily look yet.
 
 **Tests**: 42 unit and 28 window tests pass, clippy clean. phai-update's test against GitHub ran.
+
+## 2026-12-02, night: nothing shown before a connection
+
+The owner's screen with the tree fix showed no more lines. Then:
+- "When it opens with no database connected, show it empty", then "the explorer too", then
+  "the toolbar too". With no connection the main window shows only its menus and status bar:
+  no toolbar, no explorer, no tabs (MainWindow::show_nothing / show_sides). File > Add
+  Connection is the way in, and clear_details shows everything again once something is chosen.
+  With connections but nothing chosen, the tabs are hidden and the heading stays.
+- "The app icon doesn't show": the .exe has the red icon (16 to 256 px) and the window sets
+  it. The debug build is a console program, so when it was started from PowerShell a console
+  window came with it, and the taskbar showed the console's icon. The Release build and the
+  installed copy have no console. Start the debug build for the owner with CREATE_NO_WINDOW.
+
+**Tests**: 42 unit, 29 window tests (new: `with_no_connection_nothing_is_shown`, selftest
+`empty`), clippy clean.

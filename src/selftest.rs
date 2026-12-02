@@ -74,6 +74,7 @@ pub fn start() {
             "shortcuts" => shortcuts(),
             "main_shortcuts" => main_shortcuts(),
             "split_drag" => split_drag(),
+            "empty" => empty(),
             "field" => field(),
             "field_drop" => field_drop(),
             "field_default" => field_default(),
@@ -412,6 +413,23 @@ fn main_shortcuts() -> Result<(), String> {
     let q = window("Query")?;
     press_menu(ctl(q, "sql")?, "Ctrl+F4")?;
     gone("Query")
+}
+
+/// No connection yet: nothing under the menus - no toolbar, no explorer, no tabs - as the owner
+/// asked; File > Add Connection is the way in.
+fn empty() -> Result<(), String> {
+    let w = window("Phai Database Studio")?;
+    std::thread::sleep(Duration::from_millis(500));
+    for id in ["explorer", "explorer_head", "details_head", "detail_tabs", "filter", "browse", "db_tabs", "field_tabs"] {
+        if win::visible_flag(ctl(w, id)?) {
+            return Err(format!("{id} is shown with no connection"));
+        }
+    }
+    let bar = unsafe { wm::FindWindowExW(Some(w), None, windows::core::w!("ToolbarWindow32"), None) }.map_err(|e| e.to_string())?;
+    if win::visible_flag(bar) {
+        return Err("the toolbar is shown with no connection".into());
+    }
+    Ok(())
 }
 
 /// The bar between the explorer and the tabs dragged right as a person drags it (mouse messages

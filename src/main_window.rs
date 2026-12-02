@@ -396,13 +396,38 @@ impl MainWindow {
                     self.show_database(ui, i, &db);
                 }
             }
-            _ => {}
+            _ => self.show_nothing(ui),
         }
+    }
+
+    /// Nothing chosen in the explorer: no tabs on the right. With no connection at all, nothing
+    /// under the menus - no toolbar, no explorer, no right side - until one is added.
+    fn show_nothing(&mut self, ui: &MainWindowUi) {
+        ui.show_tabs_detail_tabs(false);
+        ui.show_tabs_db_tabs(false);
+        ui.show_tabs_field_tabs(false);
+        Self::show_sides(ui, !self.connections.is_empty());
+    }
+
+    /// The toolbar, the explorer and the right side's heading shown, or not (no connection yet:
+    /// File > Add Connection is the way in).
+    fn show_sides(ui: &MainWindowUi, on: bool) {
+        phai_ui::win::show(ui.toolbar, on);
+        ui.panes.set_visible(on);
+        for p in [ui.explorer_head, ui.explorer_line, ui.details_head, ui.details_line] {
+            p.set_visible(on);
+        }
+        for l in [ui.explorer_title, ui.details_title, ui.details_info] {
+            l.set_visible(on);
+        }
+        ui.explorer.set_visible(on);
     }
 
     fn clear_details(&mut self, ui: &MainWindowUi) {
         self.shown = None;
         self.total = 0;
+        // The explorer and the heading back, if no connection had hidden them (show_nothing).
+        Self::show_sides(ui, true);
         ui.details_title.set_text(t("Choose a table on the left"));
         ui.details_info.set_text("");
         for g in [ui.browse, ui.fields, ui.indexes, ui.fkeys, ui.search_form, ui.search_results, ui.insert_form] {

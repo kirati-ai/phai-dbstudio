@@ -89,6 +89,20 @@ fn the_query_windows_keys_are_ssmss() {
     let _ = std::fs::remove_dir_all(dir);
 }
 
+/// Opened with no connection: nothing under the menus. (The other tests open a file: the toolbar,
+/// the explorer and the tabs are there.)
+#[test]
+fn with_no_connection_nothing_is_shown() {
+    let _one = ONE_AT_A_TIME.lock().unwrap_or_else(|e| e.into_inner());
+    let dir = std::env::temp_dir().join(format!("phai-dbstudio-empty-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let out = std::process::Command::new(env!("CARGO_BIN_EXE_phai-dbstudio")).args(["--selftest", "empty"]).env("PHAI_DBSTUDIO_SETTINGS", &dir).output().unwrap();
+    let said = String::from_utf8_lossy(&out.stderr);
+    assert!(said.contains("selftest empty: done"), "{said}");
+    let _ = std::fs::remove_dir_all(dir);
+}
+
 /// The main window's: F5 and Ctrl+E in its SQL tab run it, Ctrl+T / Ctrl+D there, F8, F5 in the
 /// explorer, Ctrl+N a Query window.
 #[test]
