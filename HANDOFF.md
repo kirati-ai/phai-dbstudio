@@ -1177,3 +1177,31 @@ The owner allowed installing SQL Server Express and approved Windows' administra
   database, which may not be there yet - they now go through master.
 
 **Tests**: phai-data 95 tests and compat_live against SQL Server 2025 Express pass, clippy clean.
+
+## 2026-12-02, afternoon: an installer, with an icon on the desktop
+
+The owner: "install น่าจะมี icon อยู่หน้า desktop นะ" - Phai Database Studio had no installer at all
+(Phai Studio's own offers a desktop shortcut ticked, and this computer has it).
+
+**What was done**, as any Phai Studio program is published (Build > Publish):
+- `phai-publish.txt` beside Cargo.toml keeps Publish's answers: Phai Database Studio, Monrak Net,
+  a desktop shortcut offered ticked, for this user only (no administrator), no kinds of file taken
+  (so .db and .sqlite stay with whatever opens them now). `/publish` is in .gitignore.
+- Made through Studio: `phai-studio.exe src\main_window.phf --publishtest` (with PHAI_QUIET=1 and a
+  PHAI_SETTINGS_DIR of the test's own) - a Release build, then
+  `publish\Phai-Database-Studio-1.0.0-setup.exe` (7.7 MB) and a portable folder. The setup shows the
+  program's own icon (Cargo.toml's `[package.metadata.phai] icon`).
+- Installed here with `/S` (run it through PowerShell's Start-Process: Git Bash turns `/S` into a
+  path and the wizard opens instead): %LOCALAPPDATA%\Programs\Phai Database Studio
+  (phai-dbstudio.exe, uninstall.exe), `Phai Database Studio.lnk` on the desktop and in the Start
+  menu, and an entry in Settings > Apps (version 1.0.0, Monrak Net). It is left installed.
+- WebView2Loader.dll does not need to go along: with the MSVC target webview2-com-sys links the
+  loader statically (`WebView2LoaderStatic`); the Release program's imports do not name it, and
+  selftest `lessons` passed from the installed folder, which has no such DLL. build.rs still copies
+  it beside the program; that copy is not needed.
+
+**Not done yet**: no GitHub Release of the installer (it is on this computer, in publish\); not
+signed; not tried on a computer without Visual C++'s runtime (VCRUNTIME140.dll - Phai Studio's own
+program needs it too).
+
+**Tests**: selftest `lessons` from the installed program: done.
