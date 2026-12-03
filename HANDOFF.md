@@ -1502,3 +1502,11 @@ not on the site. It is now a GitHub button (btn-ghost, ti-brand-github), as Phai
 has; btnLessons is gone from both languages. Approved ("อัพเลย") and uploaded; checked live:
 the button on both languages' pages, no lessons button, /download/setup 302 by HEAD (not
 counted), latest.json 200.
+
+### Learn SQL with Phai
+
+The owner: "ใส่ปุ่ม เรียน sql ใน dbstudio ให้ลิงค์มาที่นี่" (phai-sql.monrak.net/learn/, live now).
+The hero has three buttons, as Phai SQL's site: download, "เรียน SQL กับ Phai" / "Learn SQL with
+Phai" (ti-school), GitHub; the navbar has the same link before GitHub. Thai pages link to
+/learn/th/index.html, English to /learn/en/index.html (both answer 200). Words as Phai SQL's site
+has them. Staged at http://localhost/phai-dbstudio/ to be approved; not uploaded.
