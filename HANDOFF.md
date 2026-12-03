@@ -1528,4 +1528,6 @@ their Thai in text.rs; the two forms' _ui.rs written again by Studio), README an
 and folder names (phai-sql, phai_sql), URLs (phai-sql.monrak.net, github.com/kirati-ai/phai-sql),
 and comments. About's web address is now https://phai-dbstudio.monrak.net (it was Phai SQL's).
 The guide's pictures were taken again (`python guide/take_pictures.py`, quiet). Tests: 42 unit and
-30 window tests pass, clippy clean. The site is staged at http://localhost/phai-dbstudio/.
+30 window tests pass, clippy clean. The site was approved ("อัพและ push เลย") and uploaded;
+checked live: no phai-sql left in the text of either language's page, /download/setup 302 by
+HEAD, latest.json 200.
