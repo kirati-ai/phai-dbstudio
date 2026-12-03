@@ -1509,4 +1509,5 @@ The owner: "ใส่ปุ่ม เรียน sql ใน dbstudio ให้�
 The hero has three buttons, as Phai SQL's site: download, "เรียน SQL กับ Phai" / "Learn SQL with
 Phai" (ti-school), GitHub; the navbar has the same link before GitHub. Thai pages link to
 /learn/th/index.html, English to /learn/en/index.html (both answer 200). Words as Phai SQL's site
-has them. Staged at http://localhost/phai-dbstudio/ to be approved; not uploaded.
+has them. Approved ("อัพเลย") and uploaded; checked live: 2 links on each language's page,
+/download/setup 302 by HEAD, latest.json 200.
