@@ -1511,3 +1511,9 @@ Phai" (ti-school), GitHub; the navbar has the same link before GitHub. Thai page
 /learn/th/index.html, English to /learn/en/index.html (both answer 200). Words as Phai SQL's site
 has them. Approved ("อัพเลย") and uploaded; checked live: 2 links on each language's page,
 /download/setup 302 by HEAD, latest.json 200.
+
+### README: Phai SQL is public
+
+kirati-ai/phai-sql is public now and phai-sql.monrak.net is up, so README's family row links
+Phai SQL's site and its SQL lessons, the top links have "เรียน SQL กับ Phai", and building from
+source shows the three `git clone`s (phai-dbstudio, phai-sql, phai-studio in D:\Project.Rust).

@@ -11,6 +11,7 @@ Look after your databases in one program, in Thai or English · free · on your 
 <b>รุ่นล่าสุด / Latest: v1.0.0</b> (2 ธ.ค. 2569 · 2026-12-02) · Windows 10 / 11 (64-bit)<br>
 <a href="https://phai-dbstudio.monrak.net/#download"><b>ดาวน์โหลด / Download</b></a> ·
 <a href="https://phai-dbstudio.monrak.net">phai-dbstudio.monrak.net</a> ·
+<a href="https://phai-sql.monrak.net/learn/th/index.html">เรียน SQL กับ Phai / Learn SQL with Phai</a> ·
 <a href="#ภาษาไทย">ภาษาไทย</a> ·
 <a href="#english">English</a>
 </p>
@@ -128,11 +129,16 @@ path, so they sit beside it:
 ```
 D:\Project.Rust\
 ├── phai-dbstudio\      this repository (any folder name)
-├── phai-sql\           the database engine (files, SQLCipher encryption); not public yet
+├── phai-sql\           the database engine (files, SQLCipher encryption)
 └── phai-studio\        phai-ui, phai-editor, phai-data, phai-update
 ```
 
 ```powershell
+cd D:\Project.Rust
+git clone https://github.com/kirati-ai/phai-dbstudio.git
+git clone https://github.com/kirati-ai/phai-sql.git
+git clone https://github.com/kirati-ai/phai-studio.git
+cd phai-dbstudio
 cargo build --release
 cargo test               # unit tests, and the real windows driven quietly (--selftest)
 ```
@@ -149,7 +155,7 @@ cargo test               # unit tests, and the real windows driven quietly (--se
 | | |
 |---|---|
 | [Phai Studio](https://phai-studio.monrak.net) | เขียนโปรแกรม Windows ด้วย Rust ออกแบบหน้าจอแบบลากวาง |
-| phai-sql (เร็ว ๆ นี้) | ฐานข้อมูลของตระกูลไผ่ เขียนด้วย Rust ไฟล์ SQLite เข้ารหัสได้ |
+| [Phai SQL](https://phai-sql.monrak.net) | ฐานข้อมูลของตระกูลไผ่ เขียนด้วย Rust ไฟล์ SQLite เข้ารหัสได้ พร้อม[บทเรียน SQL](https://phai-sql.monrak.net/learn/th/index.html) |
 | [Phai ERP](https://phai-erp.monrak.net) | ERP ภาษาไทย จัดซื้อ ขาย คลัง ผลิต บัญชี และภาษีไทย |
 | [Phai Desk](https://phai-desk.monrak.net) | รีโมทและดูแลเครื่อง Windows ในสำนักงาน |
 | [Phai Suite](https://phai-suite.monrak.net) | เซิร์ฟเวอร์สำนักงานสำเร็จรูป ลงครั้งเดียวได้ Phai ERP และ Phai Desk |
