@@ -280,7 +280,7 @@ page = 3
 [[control]]
 kind = "label"
 id = "timeout_note"
-text = "The time-out stops a statement on a phai-sql file. A server's own limits are set on the server."
+text = "The time-out stops a statement on a Phai SQL file. A server's own limits are set on the server."
 bounds = [224, 114, 484, 40]
 class = "muted"
 page = 3

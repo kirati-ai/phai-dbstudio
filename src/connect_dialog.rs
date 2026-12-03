@@ -96,7 +96,7 @@ impl ConnectDialogEvents for ConnectDialog {
     }
 
     fn browse_clicked(&mut self, ui: &ConnectDialogUi) {
-        if let Some(p) = ui.open_file("phai-sql / SQLite files|*.phdb;*.db;*.sqlite;*.sqlite3|All files|*.*") {
+        if let Some(p) = ui.open_file("Phai SQL / SQLite files|*.phdb;*.db;*.sqlite;*.sqlite3|All files|*.*") {
             ui.file.set_text(&p.to_string_lossy());
         }
     }

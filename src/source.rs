@@ -53,7 +53,7 @@ pub(crate) mod tests {
         let path = scratch("plain");
         let c = file(&path, None);
         c.query(None, "CREATE TABLE customer (id INTEGER PRIMARY KEY, name TEXT NOT NULL, phone TEXT DEFAULT '-'); CREATE VIEW names AS SELECT name FROM customer").unwrap();
-        assert_eq!(c.test().unwrap(), "phai-sql, 1 table(s)");
+        assert_eq!(c.test().unwrap(), "Phai SQL, 1 table(s)");
         assert_eq!(c.tables("main").unwrap(), vec![("customer".to_string(), false), ("names".to_string(), true)]);
         let d = c.table_def("main", "customer").unwrap();
         assert_eq!(d.columns.len(), 3);
@@ -70,7 +70,7 @@ pub(crate) mod tests {
         file(&path, Some("secret")).query(None, "CREATE TABLE t (a)").unwrap();
         assert!(file(&path, Some("wrong")).test().is_err());
         assert!(file(&path, None).test().is_err());
-        assert_eq!(file(&path, Some("secret")).test().unwrap(), "phai-sql, 1 table(s)");
+        assert_eq!(file(&path, Some("secret")).test().unwrap(), "Phai SQL, 1 table(s)");
         let _ = std::fs::remove_file(&path);
     }
 

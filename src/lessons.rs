@@ -169,8 +169,8 @@ pub static LESSONS: &[Lesson] = &[
     Lesson {
         title: w("4. LIKE and NULL", "4. LIKE และ NULL"),
         text: w(
-            "LIKE finds words by a pattern: % is any number of letters, _ is one letter. In SQLite (and phai-sql) LIKE does not mind capitals.\r\n\r\n    WHERE name LIKE 'S%'       -- starts with S\r\n    WHERE name LIKE '%tea%'    -- has 'tea' anywhere\r\n\r\nNULL means 'no value'. Nothing is equal to NULL, not even NULL, so use IS NULL and IS NOT NULL:\r\n\r\n    SELECT name FROM customer WHERE phone IS NULL;",
-            "LIKE ค้นข้อความตามรูปแบบ: % แทนตัวอักษรกี่ตัวก็ได้ _ แทนหนึ่งตัว ใน SQLite (และ phai-sql) LIKE ไม่สนตัวพิมพ์เล็กใหญ่\r\n\r\n    WHERE name LIKE 'S%'       -- ขึ้นต้นด้วย S\r\n    WHERE name LIKE '%tea%'    -- มีคำว่า tea อยู่ตรงไหนก็ได้\r\n\r\nNULL คือ 'ไม่มีค่า' ไม่มีอะไรเท่ากับ NULL แม้แต่ NULL เอง จึงต้องใช้ IS NULL และ IS NOT NULL:\r\n\r\n    SELECT name FROM customer WHERE phone IS NULL;",
+            "LIKE finds words by a pattern: % is any number of letters, _ is one letter. In SQLite (and Phai SQL) LIKE does not mind capitals.\r\n\r\n    WHERE name LIKE 'S%'       -- starts with S\r\n    WHERE name LIKE '%tea%'    -- has 'tea' anywhere\r\n\r\nNULL means 'no value'. Nothing is equal to NULL, not even NULL, so use IS NULL and IS NOT NULL:\r\n\r\n    SELECT name FROM customer WHERE phone IS NULL;",
+            "LIKE ค้นข้อความตามรูปแบบ: % แทนตัวอักษรกี่ตัวก็ได้ _ แทนหนึ่งตัว ใน SQLite (และ Phai SQL) LIKE ไม่สนตัวพิมพ์เล็กใหญ่\r\n\r\n    WHERE name LIKE 'S%'       -- ขึ้นต้นด้วย S\r\n    WHERE name LIKE '%tea%'    -- มีคำว่า tea อยู่ตรงไหนก็ได้\r\n\r\nNULL คือ 'ไม่มีค่า' ไม่มีอะไรเท่ากับ NULL แม้แต่ NULL เอง จึงต้องใช้ IS NULL และ IS NOT NULL:\r\n\r\n    SELECT name FROM customer WHERE phone IS NULL;",
         ),
         example: "SELECT name, phone FROM customer WHERE phone IS NULL;",
         exercise: w("Show the names of the products whose name has 'an' in it.", "แสดงชื่อสินค้าที่ในชื่อมีตัวอักษร 'an' อยู่"),

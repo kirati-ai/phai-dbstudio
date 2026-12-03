@@ -1517,3 +1517,15 @@ has them. Approved ("อัพเลย") and uploaded; checked live: 2 links on
 kirati-ai/phai-sql is public now and phai-sql.monrak.net is up, so README's family row links
 Phai SQL's site and its SQL lessons, the top links have "เรียน SQL กับ Phai", and building from
 source shows the three `git clone`s (phai-dbstudio, phai-sql, phai-studio in D:\Project.Rust).
+
+### "Phai SQL", not "phai-sql"
+
+The owner: "เปลี่ยนจาก phai-sql เป็น Phai SQL ด้วย". Every word people see now says Phai SQL:
+the program (the connect dialog's tab and file filter, the backups filter, the test result
+"Phai SQL, n table(s)", key-slot and encryption notes, the time-out note, About, one lesson;
+their Thai in text.rs; the two forms' _ui.rs written again by Studio), README and the site
+(features, the family card, the description, Made with Phai Studio). Left as they are: crate
+and folder names (phai-sql, phai_sql), URLs (phai-sql.monrak.net, github.com/kirati-ai/phai-sql),
+and comments. About's web address is now https://phai-dbstudio.monrak.net (it was Phai SQL's).
+The guide's pictures were taken again (`python guide/take_pictures.py`, quiet). Tests: 42 unit and
+30 window tests pass, clippy clean. The site is staged at http://localhost/phai-dbstudio/.

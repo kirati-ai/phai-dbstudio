@@ -18,7 +18,7 @@ minimize_box = false
 kind = "tabs"
 id = "kind_tabs"
 bounds = [12, 12, 396, 30]
-tabs = ["phai-sql file", "Server"]
+tabs = ["Phai SQL file", "Server"]
 on_change = "kind_changed"
 
 [[control]]

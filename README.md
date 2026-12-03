@@ -33,14 +33,14 @@ Phai Database Studio (ไผ่ ดาต้าเบส สตูดิโอ) 
 
 | | |
 |---|---|
-| 🔌 **ต่อได้หลายแบบ** | ไฟล์ SQLite และ phai-sql, MySQL, MariaDB, Percona, TiDB, PostgreSQL, CockroachDB, YugabyteDB, TimescaleDB, SQL Server, Firebird, MongoDB และ Redis / Valkey / Garnet |
+| 🔌 **ต่อได้หลายแบบ** | ไฟล์ SQLite และ Phai SQL, MySQL, MariaDB, Percona, TiDB, PostgreSQL, CockroachDB, YugabyteDB, TimescaleDB, SQL Server, Firebird, MongoDB และ Redis / Valkey / Garnet |
 | 🌳 **Explorer** | ฐานข้อมูล ตาราง วิว ฟิลด์ ดัชนี และ trigger เป็นต้นไม้ เซิร์ฟเวอร์ใหญ่ก็เปิดเร็ว เพราะอ่านเฉพาะส่วนที่กางดู |
 | 📋 **ดูและแก้ข้อมูล** | แบ่งหน้า กรอง ค้นหา เพิ่มแถว แก้ในช่อง และบันทึกทีเดียวในธุรกรรมเดียว |
 | 🧱 **ออกแบบตาราง** | คอลัมน์ ชนิดข้อมูล ค่าเริ่มต้น คีย์หลัก ดัชนี และ foreign key เห็น SQL ที่จะรันก่อนบันทึก |
 | ✍️ **เขียน SQL** | สีตามไวยากรณ์ เติมชื่อตารางและคอลัมน์ หลายผลลัพธ์ในครั้งเดียว ผลเป็นตารางหรือข้อความ ประวัติคำสั่ง และแผนการรัน |
 | 🗺️ **ไดอะแกรม** | ตารางและความสัมพันธ์ทั้งฐาน ลากจัดเอง บันทึกเป็น PNG หรือ PDF ที่ตัวหนังสือคมทุกขนาด และพิมพ์ได้ |
 | 📦 **นำเข้า ส่งออก** | ส่งออกเป็น SQL หรือ CSV รันไฟล์ .sql นำเข้า CSV สำรองและกู้คืนฐานข้อมูล |
-| 🔒 **เข้ารหัสไฟล์** | ไฟล์ phai-sql เข้ารหัสแบบ SQLCipher พร้อมช่องกุญแจรายคน และกุญแจกู้คืน |
+| 🔒 **เข้ารหัสไฟล์** | ไฟล์ Phai SQL เข้ารหัสแบบ SQLCipher พร้อมช่องกุญแจรายคน และกุญแจกู้คืน |
 | ⌨️ **ปุ่มลัดคุ้นมือ** | F5 รัน, Ctrl+L แผนการรัน, Ctrl+K Ctrl+C ใส่คอมเมนต์, Ctrl+T / Ctrl+D ผลแบบข้อความหรือตาราง, Alt+Break หยุดคำสั่ง |
 | 🎓 **บทเรียน SQL ภาษาไทย** | 18 บทตั้งแต่ SELECT จนถึงดัชนีและแผนการรัน บนข้อมูลร้านค้าฝึกหัด ตรวจคำตอบให้ (กด F1) |
 | 🔄 **อัปเดตเอง** | เมนูตรวจหารุ่นใหม่ ดาวน์โหลดและตรวจไฟล์ให้ก่อนติดตั้ง |
@@ -81,7 +81,7 @@ your own machine, running on old hardware, depending on no one's service that co
 
 ### What it does
 
-- **Many kinds** - SQLite and phai-sql files, MySQL, MariaDB, Percona, TiDB, PostgreSQL,
+- **Many kinds** - SQLite and Phai SQL files, MySQL, MariaDB, Percona, TiDB, PostgreSQL,
   CockroachDB, YugabyteDB, TimescaleDB, SQL Server, Firebird, MongoDB and Redis / Valkey / Garnet.
 - **Explorer** - databases, tables, views, fields, indexes and triggers as a tree; a large server
   opens fast, because only what you open is read.
@@ -94,7 +94,7 @@ your own machine, running on old hardware, depending on no one's service that co
 - **Diagrams** - a database's tables and how they join: arrange them, save a PNG or a PDF sharp at
   any zoom, print it.
 - **In and out** - export as SQL or CSV, run .sql files, import CSV, back up and restore.
-- **Encrypted files** - phai-sql files encrypted as SQLCipher does, with a key slot for each person
+- **Encrypted files** - Phai SQL files encrypted as SQLCipher does, with a key slot for each person
   and a recovery key.
 - **Familiar keys** - F5 runs, Ctrl+L shows the plan, Ctrl+K Ctrl+C comments, Ctrl+T / Ctrl+D
   results as text or grid, Alt+Break stops a query.
@@ -129,7 +129,7 @@ path, so they sit beside it:
 ```
 D:\Project.Rust\
 ├── phai-dbstudio\      this repository (any folder name)
-├── phai-sql\           the database engine (files, SQLCipher encryption)
+├── phai-sql\           Phai SQL, the database engine (files, SQLCipher encryption)
 └── phai-studio\        phai-ui, phai-editor, phai-data, phai-update
 ```
 
@@ -148,7 +148,7 @@ cargo test               # unit tests, and the real windows driven quietly (--se
 - Every word the program shows has its Thai in `src/text.rs`.
 - Every file the program writes passes SQLite's `PRAGMA integrity_check`.
 - [HANDOFF.md](HANDOFF.md) is the working log; [ENGINE-NEEDS.md](ENGINE-NEEDS.md) lists what the
-  program wants from phai-sql.
+  program wants from Phai SQL.
 
 ## ตระกูลไผ่ / The Phai family
 

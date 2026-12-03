@@ -144,7 +144,7 @@ impl FileEngine for PhaiSql {
     fn version(&self, path: &str, password: &str) -> Result<String, String> {
         let db = open(path, password)?;
         let n = db.tables().iter().filter(|t| !t.name.starts_with("sqlite_")).count();
-        Ok(format!("phai-sql, {n} table(s)"))
+        Ok(format!("Phai SQL, {n} table(s)"))
     }
 
     fn open(&self, path: &str, password: &str) -> Result<Box<dyn FileSession>, String> {

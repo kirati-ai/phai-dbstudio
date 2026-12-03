@@ -16,7 +16,7 @@ use windows::Win32::UI::WindowsAndMessaging as wm;
 /// Every English sentence this window shows - for the project's Thai table and its test.
 pub const TEXTS: &[&str] = &[
     "Add Connection",
-    "phai-sql file",
+    "Phai SQL file",
     "Server",
     "File",
     "Browse...",
@@ -274,7 +274,7 @@ impl ConnectDialogUi {
         let dpi = win::dpi(hwnd);
         #[allow(unused_mut)]
         let mut layout = Layout::new((420, 290));
-        let kind_tabs = controls::tabs(hwnd, CONTROL_KIND_TABS, font, &[t("phai-sql file"), t("Server")]);
+        let kind_tabs = controls::tabs(hwnd, CONTROL_KIND_TABS, font, &[t("Phai SQL file"), t("Server")]);
         win::set_css(kind_tabs, "", "kind_tabs");
         layout.add(kind_tabs, Item { bounds: Rect::new(12, 12, 396, 30), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
         let file_label = win::label(hwnd, t("File"), CONTROL_FILE_LABEL, font);
@@ -536,7 +536,7 @@ impl ConnectDialogUi {
     /// Every word again in the language now chosen - after `phai_ui::text::set_thai`.
     pub fn relabel(&self) {
         win::set_text(self.hwnd, t("Add Connection"));
-        controls::tabs_relabel(self.kind_tabs.hwnd(), &[t("phai-sql file"), t("Server")]);
+        controls::tabs_relabel(self.kind_tabs.hwnd(), &[t("Phai SQL file"), t("Server")]);
         win::set_text(self.file_label, t("File"));
         win::set_text(self.browse, t("Browse..."));
         win::set_text(self.encrypted, t("Encrypted"));

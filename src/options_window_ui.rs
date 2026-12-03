@@ -57,7 +57,7 @@ pub const TEXTS: &[&str] = &[
     "Keep tabs",
     "Rows a result keeps at most (SET ROWCOUNT):",
     "Execution time-out, seconds (0 = none):",
-    "The time-out stops a statement on a phai-sql file. A server's own limits are set on the server.",
+    "The time-out stops a statement on a Phai SQL file. A server's own limits are set on the server.",
     "Default destination for results:",
     "Results to grid",
     "Results to text",
@@ -565,7 +565,7 @@ impl OptionsWindowUi {
         win::set_css(timeout, "", "timeout");
         win::show_on_page(timeout, false);
         layout.add(timeout, Item { bounds: Rect::new(560, 80, 100, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
-        let timeout_note = win::label(hwnd, t("The time-out stops a statement on a phai-sql file. A server's own limits are set on the server."), CONTROL_TIMEOUT_NOTE, font);
+        let timeout_note = win::label(hwnd, t("The time-out stops a statement on a Phai SQL file. A server's own limits are set on the server."), CONTROL_TIMEOUT_NOTE, font);
         win::set_css(timeout_note, "muted", "timeout_note");
         win::show_on_page(timeout_note, false);
         layout.add(timeout_note, Item { bounds: Rect::new(224, 114, 484, 40), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
@@ -873,7 +873,7 @@ impl OptionsWindowUi {
         win::set_text(self.keep_tabs, t("Keep tabs"));
         win::set_text(self.result_rows_label, t("Rows a result keeps at most (SET ROWCOUNT):"));
         win::set_text(self.timeout_label, t("Execution time-out, seconds (0 = none):"));
-        win::set_text(self.timeout_note, t("The time-out stops a statement on a phai-sql file. A server's own limits are set on the server."));
+        win::set_text(self.timeout_note, t("The time-out stops a statement on a Phai SQL file. A server's own limits are set on the server."));
         win::set_text(self.destination_label, t("Default destination for results:"));
         win::set_text(self.beep, t("Play a sound when a query is done"));
         win::set_text(self.copy_headers, t("Include column headers when copying"));

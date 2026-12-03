@@ -284,7 +284,7 @@ impl MainWindow {
     /// The Key Slots window for connection `i` (a file); its password follows what was done there.
     fn slots(&mut self, ui: &MainWindowUi, i: usize) {
         if self.connections[i].kind != Kind::Sqlite {
-            ui.alert(t("Key slots are for a phai-sql file; a server keeps its own users"));
+            ui.alert(t("Key slots are for a Phai SQL file; a server keeps its own users"));
             return;
         }
         if let (_, Some(w)) = KeySlotsWindowUi::show_dialog_for(ui.hwnd, KeySlotsWindow::new(self.connections[i].clone())) {
@@ -529,7 +529,7 @@ impl MainWindow {
             b.set_enabled(file);
         }
         if !file {
-            ui.enc_state.set_text(t("Encryption is for a phai-sql file: a server keeps its own files."));
+            ui.enc_state.set_text(t("Encryption is for a Phai SQL file: a server keeps its own files."));
             for b in [ui.enc_go, ui.enc_remove, ui.enc_slots] {
                 b.set_enabled(false);
             }
@@ -1343,7 +1343,7 @@ impl MainWindowEvents for MainWindow {
             ui.alert(&why);
             return;
         }
-        let Some(from) = ui.open_file("Backups|*.bak|phai-sql files|*.phdb;*.db;*.sqlite|All files|*.*") else { return };
+        let Some(from) = ui.open_file("Backups|*.bak|Phai SQL files|*.phdb;*.db;*.sqlite|All files|*.*") else { return };
         let name = crate::source::label(&c);
         if !ui.confirm(&tf("Restore {0} from {1}? What is in it now is replaced; the file as it is now is kept beside it.", &[&name, &from.display()])) {
             return;
@@ -2295,10 +2295,10 @@ pub fn title() -> String {
 /// What Help > About says, in the language the program shows.
 pub fn about_text() -> String {
     format!(
-        "Phai Database Studio {}\n{}\n\n{}\n\nMonrak Net\nhttps://phai-sql.monrak.net\n\n\u{a9} 2026 Monrak Net\n{}",
+        "Phai Database Studio {}\n{}\n\n{}\n\nMonrak Net\nhttps://phai-dbstudio.monrak.net\n\n\u{a9} 2026 Monrak Net\n{}",
         env!("CARGO_PKG_VERSION"),
-        t("Design and look into phai-sql files and MySQL / PostgreSQL servers."),
-        t("Its files are SQLite 3 files, read and written by phai-sql - encrypted as SQLCipher 4 does when they have a password."),
+        t("Design and look into Phai SQL files and MySQL / PostgreSQL servers."),
+        t("Its files are SQLite 3 files, read and written by Phai SQL - encrypted as SQLCipher 4 does when they have a password."),
         t("Made with Phai Studio."),
     )
 }
