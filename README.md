@@ -8,7 +8,7 @@ Look after your databases in one program, in Thai or English · free · on your 
 </p>
 
 <p align="center">
-<b>รุ่นล่าสุด / Latest: v1.0.0</b> (2 ธ.ค. 2569 · 2026-12-02) · Windows 10 / 11 (64-bit)<br>
+<b>รุ่นล่าสุด / Latest: v1.0.1</b> (4 ธ.ค. 2569 · 2026-12-04) · Windows 10 / 11 (64-bit)<br>
 <a href="https://phai-dbstudio.monrak.net/#download"><b>ดาวน์โหลด / Download</b></a> ·
 <a href="https://phai-dbstudio.monrak.net">phai-dbstudio.monrak.net</a> ·
 <a href="https://phai-sql.monrak.net/learn/th/index.html">เรียน SQL กับ Phai / Learn SQL with Phai</a> ·
@@ -61,7 +61,7 @@ Phai Database Studio (ไผ่ ดาต้าเบส สตูดิโอ) 
 
 ### เริ่มใช้
 
-1. ดาวน์โหลด `Phai-Database-Studio-1.0.0-setup.exe` จาก [phai-dbstudio.monrak.net](https://phai-dbstudio.monrak.net/#download)
+1. ดาวน์โหลด `Phai-Database-Studio-1.0.1-setup.exe` จาก [phai-dbstudio.monrak.net](https://phai-dbstudio.monrak.net/#download)
 2. ดับเบิลคลิกแล้วกด **ติดตั้ง** - ติดตั้งให้ผู้ใช้คนเดียว ไม่ต้องใช้สิทธิ์ผู้ดูแลระบบ ไม่ต้องลงโปรแกรมอื่นเพิ่ม
 3. เปิดโปรแกรม เลือก **ไฟล์ > เพิ่มการเชื่อมต่อ** เพื่อเปิดไฟล์หรือต่อเซิร์ฟเวอร์ หรือกด **F1** เปิดบทเรียน SQL
 
@@ -109,7 +109,7 @@ your own machine, running on old hardware, depending on no one's service that co
 
 ### Getting started
 
-1. Download `Phai-Database-Studio-1.0.0-setup.exe` from [phai-dbstudio.monrak.net](https://phai-dbstudio.monrak.net/#download).
+1. Download `Phai-Database-Studio-1.0.1-setup.exe` from [phai-dbstudio.monrak.net](https://phai-dbstudio.monrak.net/#download).
 2. Double-click it and press **Install**: it installs for you alone, with no administrator rights
    and nothing else to install first.
 3. Open it and choose **File > Add Connection** to open a file or a server, or press **F1** for the

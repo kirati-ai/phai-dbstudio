@@ -1531,3 +1531,27 @@ The guide's pictures were taken again (`python guide/take_pictures.py`, quiet). 
 30 window tests pass, clippy clean. The site was approved ("อัพและ push เลย") and uploaded;
 checked live: no phai-sql left in the text of either language's page, /download/setup 302 by
 HEAD, latest.json 200.
+
+## 2026-12-04: 1.0.1, a new installer
+
+The owner, after hearing the installer on the site was the old build that still said phai-sql:
+"ตัวติดตั้งใหม่ เปลี่ยนเป็น PhaiSQLServer หรือ PhaiSQL ได้เลย แก้เลย". Read as: make a new installer
+with the new names (the program already says Phai SQL, and its server list "PhaiSQL Server",
+both of which the owner allows).
+- Version 1.0.1 (Cargo.toml); README's latest line and installer name; the site's What's new
+  (Thai and English): Phai SQL everywhere, About leads to this site, the source open on GitHub
+  and updates checked on this site; index.php's fallback release.
+- The installer made through Phai Studio, as before: `phai-studio.exe src\main_window.phf
+  --publishtest` with PHAI_QUIET=1 and a PHAI_SETTINGS_DIR of its own ->
+  publish\Phai-Database-Studio-1.0.1-setup.exe.
+- Not this repository's: Phai SQL's own download is still named phai-sql-0.1.0-windows-x64.zip
+  (phai-sql's site/build.py). If that is the installer the owner meant, it is phai-sql's
+  session's to rename.
+- Made: Phai-Database-Studio-1.0.1-setup.exe, 8,207,132 bytes, SHA-256 9aebb8f4...9063ca. Its
+  phai-dbstudio.exe has "Phai SQL file" and no "phai-sql file", and About's
+  https://phai-dbstudio.monrak.net. release.json and latest.json say 1.0.1 with that SHA-256.
+  Staged at http://localhost/phai-dbstudio/ to be approved; not uploaded.
+- Found, a gap in Studio's Publish (both 1.0.0 and 1.0.1): the setup's Windows version info is
+  Phai Studio's own ("Phai Studio", 0.2.21), not the program's; phai-dbstudio.exe has none. Not
+  written into phai-studio/docs/requests.md, because another session has uncommitted changes
+  there; told to the owner.
