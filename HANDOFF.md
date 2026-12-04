@@ -1550,7 +1550,10 @@ both of which the owner allows).
 - Made: Phai-Database-Studio-1.0.1-setup.exe, 8,207,132 bytes, SHA-256 9aebb8f4...9063ca. Its
   phai-dbstudio.exe has "Phai SQL file" and no "phai-sql file", and About's
   https://phai-dbstudio.monrak.net. release.json and latest.json say 1.0.1 with that SHA-256.
-  Staged at http://localhost/phai-dbstudio/ to be approved; not uploaded.
+  Approved ("อัพและ push เลย") and uploaded. Checked live: latest.json says 1.0.1 with the
+  phai-dbstudio.monrak.net URL, /download/setup 302 to the 1.0.1 setup (HEAD), the file 200,
+  8,207,132 bytes, and the downloaded file's SHA-256 matches. Updating a 1.0.0 install through
+  Help > Check for Updates was not tried.
 - Found, a gap in Studio's Publish (both 1.0.0 and 1.0.1): the setup's Windows version info is
   Phai Studio's own ("Phai Studio", 0.2.21), not the program's; phai-dbstudio.exe has none. Not
   written into phai-studio/docs/requests.md, because another session has uncommitted changes
