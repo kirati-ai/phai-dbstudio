@@ -5,10 +5,15 @@
 //!   (`<file>-keys`) beside it too, so the same people open it; then the copy opened and checked
 //!   (`PRAGMA integrity_check`).
 //! - **Restore**: the backup checked first (it opens with the connection's password and its
-//!   integrity_check is ok); the file must not be open anywhere (opened alone, as Windows lets a
-//!   file be only when no one else has it); the file as it is now is not deleted but kept beside
-//!   it (`shop.before-restore-20261130-1530.phdb`, with its -wal, -shm, -journal and -keys), then
-//!   the backup copied in its place.
+//!   integrity_check is ok); the file as it is now is not deleted but copied beside it first
+//!   (`shop.before-restore-20261130-1530.phdb`, by `backup_to`, with its -keys); then phai-sql's
+//!   `Database::restore_from` writes the backup's pages over the open file as one transaction, as
+//!   SQLite's backup API does: other programs may keep the file open, they see the old database
+//!   or the restored one, never a mix, and a power cut leaves one or the other. The file keeps its
+//!   own key. Only where phai-sql can't restore in place exactly (one file encrypted and the other
+//!   not, another page size) is the file replaced as before: then it must not be open anywhere
+//!   (opened alone, as Windows lets a file be only when no one else has it), it is moved aside
+//!   with its -wal, -shm, -journal and -keys, and the backup copied in its place.
 //!
 //! A server's backup is its own tool's (mysqldump, pg_dump): refused here, with a word saying so.
 
@@ -105,8 +110,16 @@ fn alone(path: &Path) -> bool {
     }
 }
 
+/// The name the file as it was before a restore is kept under: `shop.before-restore-20261130-1530.phdb`.
+fn kept_name(target: &Path) -> PathBuf {
+    let stem = target.file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or_default();
+    let ext = target.extension().map(|e| format!(".{}", e.to_string_lossy())).unwrap_or_default();
+    target.with_file_name(format!("{stem}.before-restore-{}{ext}", stamp()))
+}
+
 /// The file `c` names made again from the backup `from`: checked, the file as it is now kept
-/// beside it, the backup copied in its place. Where the old file was kept.
+/// beside it, then the backup restored into it in place (or, where that can't be done exactly,
+/// copied in its place). Where the old file was kept.
 pub fn restore(c: &Connection, from: &Path) -> Result<PathBuf, String> {
     if let Some(why) = refused(c) {
         return Err(why);
@@ -116,6 +129,47 @@ pub fn restore(c: &Connection, from: &Path) -> Result<PathBuf, String> {
         return Err(phai_ui::text::t("The backup is the file itself").to_string());
     }
     verify(from, &c.password)?;
+    if target.exists() {
+        let p = target.to_string_lossy();
+        let key = crate::engine::key_for(&p, &c.password)?;
+        let dest = match &key {
+            Some(k) => Database::open_writable_encrypted(&target, k),
+            None => Database::open_writable(&target),
+        }
+        .map_err(|e| e.to_string())?;
+        let src = open_read(from, &c.password)?;
+        let kept = kept_name(&target);
+        dest.backup_to(&kept).map_err(|e| e.to_string())?;
+        let slots = KeySlots::path_for(&target);
+        if slots.is_file() {
+            std::fs::copy(&slots, KeySlots::path_for(&kept)).map_err(|e| e.to_string())?;
+        }
+        match dest.restore_from(&src) {
+            Ok(()) => {
+                crate::engine::forget(&c.host);
+                return Ok(kept);
+            }
+            // Not exactly as SQLite would: the file is replaced below instead.
+            Err(phai_sql::Error::Unsupported(_)) => {
+                drop(dest);
+                drop(src);
+                let _ = std::fs::remove_file(&kept);
+                let _ = std::fs::remove_file(KeySlots::path_for(&kept));
+            }
+            Err(e) => {
+                let _ = std::fs::remove_file(&kept);
+                let _ = std::fs::remove_file(KeySlots::path_for(&kept));
+                return Err(e.to_string());
+            }
+        }
+    }
+    replace(c, from, &target)
+}
+
+/// The file replaced by the backup (where phai-sql can't restore into it in place): the file must
+/// be had alone, it is moved aside with what lies beside it, the backup copied in its place.
+fn replace(c: &Connection, from: &Path, target: &Path) -> Result<PathBuf, String> {
+    let target = target.to_path_buf();
     for p in std::iter::once(target.clone()).chain(BESIDE[..3].iter().map(|s| beside(&target, s))) {
         if !alone(&p) {
             return Err(phai_ui::text::tf("{0} is open in another program: close it there, then restore", &[&p.display()]));
@@ -125,9 +179,7 @@ pub fn restore(c: &Connection, from: &Path) -> Result<PathBuf, String> {
     let coming = beside(&target, ".restoring");
     let _ = std::fs::remove_file(&coming);
     std::fs::copy(from, &coming).map_err(|e| e.to_string())?;
-    let stem = target.file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or_default();
-    let ext = target.extension().map(|e| format!(".{}", e.to_string_lossy())).unwrap_or_default();
-    let kept = target.with_file_name(format!("{stem}.before-restore-{}{ext}", stamp()));
+    let kept = kept_name(&target);
     if target.exists() {
         if let Err(e) = std::fs::rename(&target, &kept) {
             let _ = std::fs::remove_file(&coming);
@@ -189,14 +241,17 @@ mod tests {
             assert!(verify(&bak, "wrong").is_err(), "encrypted with the file's key");
         }
         c.query(None, "DELETE FROM customer WHERE name = 'a'; INSERT INTO customer (name) VALUES ('c');").unwrap();
-        // A program with the file open: refused, nothing moved.
-        {
-            let held = std::fs::File::open(&file).unwrap();
-            assert!(restore(&c, &bak).unwrap_err().contains("open in another program"));
-            drop(held);
-        }
+        // Another program with the file open: it may keep it open, and sees the restored rows.
+        let other = match crate::engine::key_for(&c.host, password).unwrap() {
+            Some(k) => Database::open_encrypted(&file, &k).unwrap(),
+            None => Database::open(&file).unwrap(),
+        };
+        let names = |db: &Database| db.query("SELECT name FROM customer ORDER BY id", &[]).unwrap().rows.len();
+        assert_eq!(names(&other), 2);
         let kept = restore(&c, &bak).unwrap();
         assert_eq!(rows(&c), vec![vec!["a".to_string()], vec!["b".to_string()]], "as it was backed up");
+        assert_eq!(other.query("SELECT name FROM customer ORDER BY id", &[]).unwrap().rows, vec![vec![phai_sql::Value::Text("a".into())], vec![phai_sql::Value::Text("b".into())]], "the other program sees the restored rows");
+        drop(other);
         assert!(kept.file_name().unwrap().to_string_lossy().starts_with("shop.before-restore-2") && kept.extension().unwrap() == "phdb", "{kept:?}");
         let old = rows(&conn(&kept, password));
         assert_eq!(old, vec![vec!["b".to_string()], vec!["c".to_string()]], "the changed file kept, its WAL with it");
@@ -219,6 +274,33 @@ mod tests {
     #[test]
     fn an_encrypted_file_backed_up_and_restored() {
         backed_up_changed_and_restored("ไผ่");
+    }
+
+    /// A backup phai-sql can't restore in place exactly (8 KB pages into a 4 KB file): the file is
+    /// replaced instead, as before - refused while another program has it open, then moved aside.
+    #[test]
+    fn another_page_size_replaces_the_file() {
+        crate::engine::install();
+        let dir = std::env::temp_dir().join(format!("phai-dbstudio-backup-8k-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let file = dir.join("shop.phdb");
+        let c = conn(&file, "");
+        c.query(None, "CREATE TABLE customer (id INTEGER PRIMARY KEY, name TEXT); INSERT INTO customer (name) VALUES ('old');").unwrap();
+        let bak = dir.join("big.bak");
+        rusqlite::Connection::open(&bak).unwrap().execute_batch("PRAGMA page_size = 8192; CREATE TABLE customer (id INTEGER PRIMARY KEY, name TEXT); INSERT INTO customer (name) VALUES ('new');").unwrap();
+        {
+            let held = std::fs::File::open(&file).unwrap();
+            assert!(restore(&c, &bak).unwrap_err().contains("open in another program"));
+            drop(held);
+        }
+        assert_eq!(rows(&c), vec![vec!["old".to_string()]], "a refused restore changes nothing");
+        let kept = restore(&c, &bak).unwrap();
+        assert_eq!(rows(&c), vec![vec!["new".to_string()]]);
+        assert_eq!(rows(&conn(&kept, "")), vec![vec!["old".to_string()]]);
+        let leftovers: Vec<_> = std::fs::read_dir(&dir).unwrap().map(|e| e.unwrap().file_name().to_string_lossy().to_string()).filter(|n| n.contains("before-restore")).collect();
+        assert_eq!(leftovers.len(), 1, "one kept file, no copy left from the in-place try: {leftovers:?}");
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]

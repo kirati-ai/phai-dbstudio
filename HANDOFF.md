@@ -1558,3 +1558,22 @@ both of which the owner allows).
   Phai Studio's own ("Phai Studio", 0.2.21), not the program's; phai-dbstudio.exe has none. Not
   written into phai-studio/docs/requests.md, because another session has uncommitted changes
   there; told to the owner.
+
+## 2026-12-05: Restore in place, through phai-sql's restore_from
+
+The owner said to start `restore_from` (ENGINE-NEEDS.md item 2) and, for this repository: "ทำต่อ
+เลย ครอบครัวเดียวกัน และ commit ด้วย". The engine part is phai-sql's commit of the same day.
+- **backup.rs `restore`**: the backup checked as before; then the file as it is now copied beside
+  it (`shop.before-restore-<stamp>.phdb` by `Database::backup_to`, one moment of it, and its
+  -keys), and `Database::restore_from` writes the backup over the open file as one transaction.
+  Other programs may keep the file open: they see the old database or the restored one. The file
+  keeps its own key, so its key slots stay as they are. Where phai-sql answers Error::Unsupported
+  (another page size in rollback mode, one file encrypted and the other not), the copy beside is
+  removed and the file replaced as before (`replace`: it must be alone, moved aside with its
+  -wal, -shm, -journal and -keys, the backup copied in).
+- **Tests** (src/backup.rs): the plain and encrypted round trips now keep another connection
+  open on the file through the restore, and it sees the restored rows; new
+  `another_page_size_replaces_the_file` (an 8 KB-page backup into a 4 KB file: refused while a
+  program holds it, then replaced, one kept file left). `cargo test backup`: 4 passed.
+- Cargo.lock's change in the working tree is not this work's (it was there before); not
+  committed.

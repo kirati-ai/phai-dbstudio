@@ -26,16 +26,21 @@ pushed at 1128652, and the engine is free again.
   another path); subqueries inside expressions. The engine's fast paths for count(*) and
   aggregates over one table read the same rows the plan says (SCAN t), only faster.
 
-## 2. A backup restored into an open file (Restore, as SSMS's) - not started
+## 2. A backup restored into an open file (Restore, as SSMS's) - in the engine (2026-12-05)
 
-- **Wanted**: `Database::restore_from(&self, src: &Database) -> Result<()>` - the pages of `src`
-  written over this database as one transaction (journaled, or into the WAL), as SQLite's
-  `sqlite3_backup` does with an open database as its destination (the sqlite3 shell's
-  `.restore`): other connections see the old database or the restored one, never a mix, and a
-  crash leaves one or the other.
-- **Why**: dbstudio's Restore (backup.rs) replaces the file itself, so it must refuse while any
-  program has the file open, and between its check that no one has it and the rename there is a
-  moment another program could open it. A restore through the pager has neither problem.
-- **Until then**: dbstudio checks the backup (integrity_check), refuses a file that is open
-  anywhere (opened alone with no sharing), keeps the file as it was beside it with its -wal,
-  -shm, -journal and -keys, then copies the backup in. Back Up uses `Database::backup_to` as it is.
+- **What**: `Database::restore_from(&self, src: &Database) -> Result<()>` (phai-sql
+  src/database.rs): the pages of `src` written over this database as one transaction (journaled,
+  or into the WAL), as SQLite's `sqlite3_backup` does with an open destination: other
+  connections see the old database or the restored one, never a mix; a power cut leaves one or
+  the other. Page 1 as SQLite's backup leaves it (the schema cookie one past this file's, the WAL
+  mark kept in WAL mode). Each file keeps its own key.
+- **Refused**: the destination inside a transaction ("destination database is in use"), the
+  source writing (Busy), a WAL file with another page size ("attempt to write a readonly
+  database"); Error::Unsupported for another page size in rollback mode, one file encrypted and
+  the other not, another text encoding.
+- **Tests**: phai-sql tests/restore.rs (5: against SQLite's backup, other connections, refusals,
+  encrypted into encrypted, a power cut at every write).
+- **dbstudio's Restore** (backup.rs) uses it: the file as it is copied beside it first
+  (`backup_to`, with its -keys), then `restore_from` on the open file; another program may keep
+  it open. On Error::Unsupported it replaces the file as before (must be alone, moved aside with
+  its -wal, -shm, -journal, -keys, the backup copied in).
