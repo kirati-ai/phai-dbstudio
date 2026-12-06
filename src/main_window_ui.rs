@@ -154,6 +154,9 @@ pub const TEXTS: &[&str] = &[
     "Rows",
     "The whole database as a SQL script that makes it again: its tables, rows, indexes, views and triggers.",
     "A SQL file run on the database - one Export as SQL wrote, or another.",
+    "A MySQL or MariaDB script (mysqldump, phpMyAdmin): into this Phai SQL file as Phai SQL Server takes it, all of it or nothing; or written as Phai SQL's own SQL.",
+    "Import a MySQL Script...",
+    "Convert a MySQL Script...",
     "Add User...",
     "Edit...",
     "Remove...",
@@ -265,15 +268,17 @@ const ID_DB_SQL_PLAN_CLICKED: i32 = 1086;
 const ID_DB_SQL_HISTORY_CLICKED: i32 = 1087;
 const ID_DB_SQL_SET_CHOSEN: i32 = 1088;
 const ID_DB_SQL_AS_TEXT_CLICKED: i32 = 1089;
-const ID_ADD_USER_CLICKED: i32 = 1090;
-const ID_EDIT_USER_CLICKED: i32 = 1091;
-const ID_DROP_USER_CLICKED: i32 = 1092;
-const ID_ENCRYPT_CLICKED: i32 = 1093;
-const ID_DECRYPT_CLICKED: i32 = 1094;
-const ID_FIELD_PAGE_CHANGED: i32 = 1095;
-const ID_FIELD_FORM_CHANGED: i32 = 1096;
-const ID_FIELD_SAVE_CLICKED: i32 = 1097;
-const ID_FIELD_DROP_CLICKED: i32 = 1098;
+const ID_IMPORT_MYSQL_CLICKED: i32 = 1090;
+const ID_CONVERT_MYSQL_CLICKED: i32 = 1091;
+const ID_ADD_USER_CLICKED: i32 = 1092;
+const ID_EDIT_USER_CLICKED: i32 = 1093;
+const ID_DROP_USER_CLICKED: i32 = 1094;
+const ID_ENCRYPT_CLICKED: i32 = 1095;
+const ID_DECRYPT_CLICKED: i32 = 1096;
+const ID_FIELD_PAGE_CHANGED: i32 = 1097;
+const ID_FIELD_FORM_CHANGED: i32 = 1098;
+const ID_FIELD_SAVE_CLICKED: i32 = 1099;
+const ID_FIELD_DROP_CLICKED: i32 = 1100;
 const ID_TOOLBAR: i32 = 1999;
 const CONTROL_STATUS: i32 = 2000;
 const CONTROL_EXPLORER_MENU: i32 = 2001;
@@ -384,41 +389,44 @@ const CONTROL_DB_EXPORT_RESULT: i32 = 2105;
 const CONTROL_DB_IMPORT_INTRO: i32 = 2106;
 const CONTROL_DB_IMPORT: i32 = 2107;
 const CONTROL_DB_IMPORT_RESULT: i32 = 2108;
-const CONTROL_USERS_NOTE: i32 = 2109;
-const CONTROL_ADD_USER: i32 = 2110;
-const CONTROL_EDIT_USER: i32 = 2111;
-const CONTROL_DROP_USER: i32 = 2112;
-const CONTROL_USERS: i32 = 2113;
-const CONTROL_ENC_STATE: i32 = 2114;
-const CONTROL_ENC_NOTE: i32 = 2115;
-const CONTROL_ENC_KEY_LABEL: i32 = 2116;
-const CONTROL_ENC_KEY: i32 = 2117;
-const CONTROL_ENC_AGAIN_LABEL: i32 = 2118;
-const CONTROL_ENC_AGAIN: i32 = 2119;
-const CONTROL_ENC_GO: i32 = 2120;
-const CONTROL_ENC_REMOVE: i32 = 2121;
-const CONTROL_ENC_SLOTS: i32 = 2122;
-const CONTROL_ENC_RESULT: i32 = 2123;
-const CONTROL_DB_CHECK: i32 = 2124;
-const CONTROL_DB_VACUUM: i32 = 2125;
-const CONTROL_DB_KEYS: i32 = 2126;
-const CONTROL_DB_OPERATIONS_RESULT: i32 = 2127;
-const CONTROL_FIELD_TABS: i32 = 2128;
-const CONTROL_FC_NAME_LABEL: i32 = 2129;
-const CONTROL_FC_NAME: i32 = 2130;
-const CONTROL_FC_TYPE_LABEL: i32 = 2131;
-const CONTROL_FC_TYPE: i32 = 2132;
-const CONTROL_FC_DEFAULT_LABEL: i32 = 2133;
-const CONTROL_FC_DEFAULT: i32 = 2134;
-const CONTROL_FC_NULL: i32 = 2135;
-const CONTROL_FC_PK: i32 = 2136;
-const CONTROL_FC_AUTO: i32 = 2137;
-const CONTROL_FC_SAVE: i32 = 2138;
-const CONTROL_FC_DROP: i32 = 2139;
-const CONTROL_FC_RESULT: i32 = 2140;
-const CONTROL_FC_SQL_LABEL: i32 = 2141;
-const CONTROL_FC_SQL: i32 = 2142;
-const CONTROL_FC_VALUES: i32 = 2143;
+const CONTROL_DB_MYSQL_INTRO: i32 = 2109;
+const CONTROL_DB_IMPORT_MYSQL: i32 = 2110;
+const CONTROL_DB_CONVERT_MYSQL: i32 = 2111;
+const CONTROL_USERS_NOTE: i32 = 2112;
+const CONTROL_ADD_USER: i32 = 2113;
+const CONTROL_EDIT_USER: i32 = 2114;
+const CONTROL_DROP_USER: i32 = 2115;
+const CONTROL_USERS: i32 = 2116;
+const CONTROL_ENC_STATE: i32 = 2117;
+const CONTROL_ENC_NOTE: i32 = 2118;
+const CONTROL_ENC_KEY_LABEL: i32 = 2119;
+const CONTROL_ENC_KEY: i32 = 2120;
+const CONTROL_ENC_AGAIN_LABEL: i32 = 2121;
+const CONTROL_ENC_AGAIN: i32 = 2122;
+const CONTROL_ENC_GO: i32 = 2123;
+const CONTROL_ENC_REMOVE: i32 = 2124;
+const CONTROL_ENC_SLOTS: i32 = 2125;
+const CONTROL_ENC_RESULT: i32 = 2126;
+const CONTROL_DB_CHECK: i32 = 2127;
+const CONTROL_DB_VACUUM: i32 = 2128;
+const CONTROL_DB_KEYS: i32 = 2129;
+const CONTROL_DB_OPERATIONS_RESULT: i32 = 2130;
+const CONTROL_FIELD_TABS: i32 = 2131;
+const CONTROL_FC_NAME_LABEL: i32 = 2132;
+const CONTROL_FC_NAME: i32 = 2133;
+const CONTROL_FC_TYPE_LABEL: i32 = 2134;
+const CONTROL_FC_TYPE: i32 = 2135;
+const CONTROL_FC_DEFAULT_LABEL: i32 = 2136;
+const CONTROL_FC_DEFAULT: i32 = 2137;
+const CONTROL_FC_NULL: i32 = 2138;
+const CONTROL_FC_PK: i32 = 2139;
+const CONTROL_FC_AUTO: i32 = 2140;
+const CONTROL_FC_SAVE: i32 = 2141;
+const CONTROL_FC_DROP: i32 = 2142;
+const CONTROL_FC_RESULT: i32 = 2143;
+const CONTROL_FC_SQL_LABEL: i32 = 2144;
+const CONTROL_FC_SQL: i32 = 2145;
+const CONTROL_FC_VALUES: i32 = 2146;
 
 /// The window and every control in it, by the ids the form gives them.
 pub struct MainWindowUi {
@@ -752,6 +760,15 @@ pub struct MainWindowUi {
     /// The Label `db_import_result` on this window: `ui.db_import_result.` lists what it can do.
     /// ไทย: Label ชื่อ db_import_result บนหน้าต่างนี้ - พิมพ์ ui.db_import_result. แล้วเลือกได้ว่ามันทำอะไรได้บ้าง
     pub db_import_result: phai_ui::ctl::Label,
+    /// The Label `db_mysql_intro` on this window: `ui.db_mysql_intro.` lists what it can do.
+    /// ไทย: Label ชื่อ db_mysql_intro บนหน้าต่างนี้ - พิมพ์ ui.db_mysql_intro. แล้วเลือกได้ว่ามันทำอะไรได้บ้าง
+    pub db_mysql_intro: phai_ui::ctl::Label,
+    /// The Button `db_import_mysql` on this window: `ui.db_import_mysql.` lists what it can do.
+    /// ไทย: Button ชื่อ db_import_mysql บนหน้าต่างนี้ - พิมพ์ ui.db_import_mysql. แล้วเลือกได้ว่ามันทำอะไรได้บ้าง
+    pub db_import_mysql: phai_ui::ctl::Button,
+    /// The Button `db_convert_mysql` on this window: `ui.db_convert_mysql.` lists what it can do.
+    /// ไทย: Button ชื่อ db_convert_mysql บนหน้าต่างนี้ - พิมพ์ ui.db_convert_mysql. แล้วเลือกได้ว่ามันทำอะไรได้บ้าง
+    pub db_convert_mysql: phai_ui::ctl::Button,
     /// The Label `users_note` on this window: `ui.users_note.` lists what it can do.
     /// ไทย: Label ชื่อ users_note บนหน้าต่างนี้ - พิมพ์ ui.users_note. แล้วเลือกได้ว่ามันทำอะไรได้บ้าง
     pub users_note: phai_ui::ctl::Label,
@@ -954,6 +971,8 @@ pub trait MainWindowEvents {
     fn db_sql_history_clicked(&mut self, ui: &MainWindowUi) {}
     fn db_sql_set_chosen(&mut self, ui: &MainWindowUi) {}
     fn db_sql_as_text_clicked(&mut self, ui: &MainWindowUi) {}
+    fn import_mysql_clicked(&mut self, ui: &MainWindowUi) {}
+    fn convert_mysql_clicked(&mut self, ui: &MainWindowUi) {}
     fn add_user_clicked(&mut self, ui: &MainWindowUi) {}
     fn edit_user_clicked(&mut self, ui: &MainWindowUi) {}
     fn drop_user_clicked(&mut self, ui: &MainWindowUi) {}
@@ -1707,6 +1726,18 @@ impl MainWindowUi {
         win::set_css(db_import_result, "muted", "db_import_result");
         win::show_on_page(db_import_result, false);
         layout.add(db_import_result, Item { bounds: Rect::new(296, 144, 692, 20), dock: Dock::None, anchor: Anchor { left: true, top: true, right: true, bottom: false } });
+        let db_mysql_intro = win::label(hwnd, t("A MySQL or MariaDB script (mysqldump, phpMyAdmin): into this Phai SQL file as Phai SQL Server takes it, all of it or nothing; or written as Phai SQL's own SQL."), CONTROL_DB_MYSQL_INTRO, font);
+        win::set_css(db_mysql_intro, "", "db_mysql_intro");
+        win::show_on_page(db_mysql_intro, false);
+        layout.add(db_mysql_intro, Item { bounds: Rect::new(296, 184, 692, 36), dock: Dock::None, anchor: Anchor { left: true, top: true, right: true, bottom: false } });
+        let db_import_mysql = win::button(hwnd, t("Import a MySQL Script..."), CONTROL_DB_IMPORT_MYSQL, font, false);
+        win::set_css(db_import_mysql, "", "db_import_mysql");
+        win::show_on_page(db_import_mysql, false);
+        layout.add(db_import_mysql, Item { bounds: Rect::new(296, 228, 180, 25), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
+        let db_convert_mysql = win::button(hwnd, t("Convert a MySQL Script..."), CONTROL_DB_CONVERT_MYSQL, font, false);
+        win::set_css(db_convert_mysql, "", "db_convert_mysql");
+        win::show_on_page(db_convert_mysql, false);
+        layout.add(db_convert_mysql, Item { bounds: Rect::new(484, 228, 180, 25), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
         let users_note = win::label(hwnd, t(""), CONTROL_USERS_NOTE, font);
         win::set_css(users_note, "muted", "users_note");
         win::show_on_page(users_note, false);
@@ -1855,8 +1886,8 @@ impl MainWindowUi {
         phai_ui::events::hook(browse, hwnd, 2015, phai_ui::events::bit(phai_ui::events::PAGE_CHANGED), false);
         phai_ui::events::hook(sql_fields, hwnd, 2037, phai_ui::events::bit(phai_ui::events::DOUBLE_CLICK), false);
         phai_ui::events::hook(db_tables, hwnd, 2091, phai_ui::events::bit(phai_ui::events::DOUBLE_CLICK), false);
-        phai_ui::events::hook(fc_values, hwnd, 2143, phai_ui::events::bit(phai_ui::events::PAGE_CHANGED), false);
-        layout.add_split(panes, &[explorer_head, explorer_title, explorer_line, explorer], &[details_head, details_title, details_info, details_line, detail_tabs, filter, browse, s_add_column, s_remove_column, s_up, s_down, s_execute, s_cancel, s_status, fields, indexes_label, s_add_index, s_remove_index, indexes, fkeys_label, s_add_fkey, s_remove_fkey, fkeys, s_sql_label, s_sql, sql_title, sql, sql_fields_label, sql_fields, sql_put_fields, sql_select_all, sql_select, sql_insert, sql_update, sql_delete, sql_clear, sql_format, run_sql, sql_plan, sql_history, sql_result, sql_sets, sql_as_text, sql_results, sql_text, sql_messages_label, sql_messages, search_intro, search_form, run_search, clear_search, search_result, search_results, insert_form, insert_row, insert_again, insert_result, export_intro, export_as_sql, export_as_csv, export_go, export_result, import_intro, import_csv, import_sql, import_result, rename_label, rename_to, rename_go, copy_label, copy_to, copy_rows, copy_go, maintenance_label, check_db, vacuum_db, empty_table, drop_table_button, operations_result, db_tabs, db_new_table, db_tables_hint, db_tables, db_sql, db_run_sql, db_sql_plan, db_sql_history, db_sql_result, db_sql_sets, db_sql_as_text, db_sql_results, db_sql_text, db_sql_messages_label, db_sql_messages, db_export_intro, db_export, db_export_result, db_import_intro, db_import, db_import_result, users_note, add_user, edit_user, drop_user, users, enc_state, enc_note, enc_key_label, enc_key, enc_again_label, enc_again, enc_go, enc_remove, enc_slots, enc_result, db_check, db_vacuum, db_keys, db_operations_result, field_tabs, fc_name_label, fc_name, fc_type_label, fc_type, fc_default_label, fc_default, fc_null, fc_pk, fc_auto, fc_save, fc_drop, fc_result, fc_sql_label, fc_sql, fc_values]);
+        phai_ui::events::hook(fc_values, hwnd, 2146, phai_ui::events::bit(phai_ui::events::PAGE_CHANGED), false);
+        layout.add_split(panes, &[explorer_head, explorer_title, explorer_line, explorer], &[details_head, details_title, details_info, details_line, detail_tabs, filter, browse, s_add_column, s_remove_column, s_up, s_down, s_execute, s_cancel, s_status, fields, indexes_label, s_add_index, s_remove_index, indexes, fkeys_label, s_add_fkey, s_remove_fkey, fkeys, s_sql_label, s_sql, sql_title, sql, sql_fields_label, sql_fields, sql_put_fields, sql_select_all, sql_select, sql_insert, sql_update, sql_delete, sql_clear, sql_format, run_sql, sql_plan, sql_history, sql_result, sql_sets, sql_as_text, sql_results, sql_text, sql_messages_label, sql_messages, search_intro, search_form, run_search, clear_search, search_result, search_results, insert_form, insert_row, insert_again, insert_result, export_intro, export_as_sql, export_as_csv, export_go, export_result, import_intro, import_csv, import_sql, import_result, rename_label, rename_to, rename_go, copy_label, copy_to, copy_rows, copy_go, maintenance_label, check_db, vacuum_db, empty_table, drop_table_button, operations_result, db_tabs, db_new_table, db_tables_hint, db_tables, db_sql, db_run_sql, db_sql_plan, db_sql_history, db_sql_result, db_sql_sets, db_sql_as_text, db_sql_results, db_sql_text, db_sql_messages_label, db_sql_messages, db_export_intro, db_export, db_export_result, db_import_intro, db_import, db_import_result, db_mysql_intro, db_import_mysql, db_convert_mysql, users_note, add_user, edit_user, drop_user, users, enc_state, enc_note, enc_key_label, enc_key, enc_again_label, enc_again, enc_go, enc_remove, enc_slots, enc_result, db_check, db_vacuum, db_keys, db_operations_result, field_tabs, fc_name_label, fc_name, fc_type_label, fc_type, fc_default_label, fc_default, fc_null, fc_pk, fc_auto, fc_save, fc_drop, fc_result, fc_sql_label, fc_sql, fc_values]);
         MainWindowUi {
             hwnd,
             font,
@@ -1970,6 +2001,9 @@ impl MainWindowUi {
             db_import_intro: phai_ui::ctl::Label(db_import_intro),
             db_import: phai_ui::ctl::Button(db_import),
             db_import_result: phai_ui::ctl::Label(db_import_result),
+            db_mysql_intro: phai_ui::ctl::Label(db_mysql_intro),
+            db_import_mysql: phai_ui::ctl::Button(db_import_mysql),
+            db_convert_mysql: phai_ui::ctl::Button(db_convert_mysql),
             users_note: phai_ui::ctl::Label(users_note),
             add_user: phai_ui::ctl::Button(add_user),
             edit_user: phai_ui::ctl::Button(edit_user),
@@ -2313,6 +2347,9 @@ impl MainWindowUi {
         win::set_text(self.db_import_intro, t("A SQL file run on the database - one Export as SQL wrote, or another."));
         win::set_text(self.db_import, t("Run a SQL File..."));
         win::set_text(self.db_import_result, t(""));
+        win::set_text(self.db_mysql_intro, t("A MySQL or MariaDB script (mysqldump, phpMyAdmin): into this Phai SQL file as Phai SQL Server takes it, all of it or nothing; or written as Phai SQL's own SQL."));
+        win::set_text(self.db_import_mysql, t("Import a MySQL Script..."));
+        win::set_text(self.db_convert_mysql, t("Convert a MySQL Script..."));
         win::set_text(self.users_note, t(""));
         win::set_text(self.add_user, t("Add User..."));
         win::set_text(self.edit_user, t("Edit..."));
@@ -2533,6 +2570,9 @@ impl MainWindowUi {
             win::show_on_page(self.db_import_intro, page == 3);
             win::show_on_page(self.db_import, page == 3);
             win::show_on_page(self.db_import_result, page == 3);
+            win::show_on_page(self.db_mysql_intro, page == 3);
+            win::show_on_page(self.db_import_mysql, page == 3);
+            win::show_on_page(self.db_convert_mysql, page == 3);
             win::show_on_page(self.users_note, page == 4);
             win::show_on_page(self.add_user, page == 4);
             win::show_on_page(self.edit_user, page == 4);
@@ -2581,6 +2621,9 @@ impl MainWindowUi {
             win::show_on_page(self.db_import_intro, page == 3);
             win::show_on_page(self.db_import, page == 3);
             win::show_on_page(self.db_import_result, page == 3);
+            win::show_on_page(self.db_mysql_intro, page == 3);
+            win::show_on_page(self.db_import_mysql, page == 3);
+            win::show_on_page(self.db_convert_mysql, page == 3);
             win::show_on_page(self.users_note, page == 4);
             win::show_on_page(self.add_user, page == 4);
             win::show_on_page(self.edit_user, page == 4);
@@ -2759,6 +2802,8 @@ extern "system" fn proc_<E: MainWindowEvents + 'static>(hwnd: HWND, msg: u32, w:
                 CONTROL_DB_SQL_AS_TEXT if code == 0 => events.db_sql_as_text_clicked(ui),
                 CONTROL_DB_EXPORT if code == 0 => events.export_sql(ui),
                 CONTROL_DB_IMPORT if code == 0 => events.run_sql_file(ui),
+                CONTROL_DB_IMPORT_MYSQL if code == 0 => events.import_mysql_clicked(ui),
+                CONTROL_DB_CONVERT_MYSQL if code == 0 => events.convert_mysql_clicked(ui),
                 CONTROL_ADD_USER if code == 0 => events.add_user_clicked(ui),
                 CONTROL_EDIT_USER if code == 0 => events.edit_user_clicked(ui),
                 CONTROL_DROP_USER if code == 0 => events.drop_user_clicked(ui),

@@ -51,6 +51,27 @@ pub fn forget(path: &str) {
     UNLOCKED.lock().unwrap_or_else(|e| e.into_inner()).get_or_insert_with(HashMap::new).retain(|(p, _), _| p != path);
 }
 
+/// A MySQL / MariaDB script into the file at `path` as phai-sql-server takes it, all of it or
+/// nothing (phai_sql::server::import_mysql); TIMESTAMPs moved into `zone` (seconds east of UTC).
+pub fn import_mysql(path: &str, password: &str, script: &str, zone: i32) -> Result<phai_sql::server::ImportReport, String> {
+    let db = open(path, password)?;
+    phai_sql::server::import_mysql(&db, script, zone).map_err(|e| e.to_string())
+}
+
+/// This computer's time zone now, in seconds east of UTC (Windows' own, with summer time).
+pub fn local_zone() -> i32 {
+    use windows::Win32::System::Time::{GetTimeZoneInformation, TIME_ZONE_INFORMATION};
+    let mut tz = TIME_ZONE_INFORMATION::default();
+    // SAFETY: GetTimeZoneInformation fills the struct it is given.
+    let which = unsafe { GetTimeZoneInformation(&mut tz) };
+    let extra = match which {
+        2 => tz.DaylightBias,
+        1 => tz.StandardBias,
+        _ => 0,
+    };
+    -(tz.Bias + extra) * 60
+}
+
 fn open(path: &str, password: &str) -> Result<Database, String> {
     let exists = Path::new(path).exists();
     let db = match (key_for(path, password)?, exists) {
@@ -149,5 +170,46 @@ impl FileEngine for PhaiSql {
 
     fn open(&self, path: &str, password: &str) -> Result<Box<dyn FileSession>, String> {
         Ok(Box::new(Session(open(path, password)?)))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    /// A MySQL script (mysqldump's header, a TIMESTAMP in UTC, ON UPDATE, a key) into a new file:
+    /// SQLite reads the rows back, the TIMESTAMP in the zone asked for; a failing script leaves
+    /// the file as it was.
+    #[test]
+    fn a_mysql_script_into_a_file() {
+        let dir = std::env::temp_dir().join(format!("phai-dbstudio-import-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("shop.phdb");
+        let path = path.to_str().unwrap();
+        let script = "/*!40103 SET TIME_ZONE='+00:00' */;
+CREATE TABLE `items` (`id` int(11) NOT NULL AUTO_INCREMENT, `name` varchar(20) NOT NULL, `at` timestamp NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(), PRIMARY KEY (`id`), KEY `name` (`name`)) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4;
+INSERT INTO `items` VALUES (1,'ชา','2026-12-05 20:00:00'),(2,'กาแฟ','2026-12-06 01:00:00');
+";
+        let r = super::import_mysql(path, "", script, 7 * 3600).unwrap();
+        assert_eq!((r.statements, r.tables.clone()), (2, vec!["items".to_string()]));
+        let bad = super::import_mysql(path, "", "INSERT INTO items (name) VALUES ('x');
+INSERT INTO nowhere VALUES (1);
+", 0);
+        assert!(bad.unwrap_err().contains("nowhere"));
+        let c = rusqlite::Connection::open(path).unwrap();
+        let rows: Vec<(i64, String, String)> = c.prepare("SELECT id, name, at FROM items ORDER BY id").unwrap().query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?))).unwrap().map(Result::unwrap).collect();
+        assert_eq!(rows, [(1, "ชา".to_string(), "2026-12-06 03:00:00".to_string()), (2, "กาแฟ".to_string(), "2026-12-06 08:00:00".to_string())]);
+        let check: String = c.query_row("PRAGMA integrity_check", [], |r| r.get(0)).unwrap();
+        assert_eq!(check, "ok");
+        // The next id after AUTO_INCREMENT=3.
+        let seq: i64 = c.query_row("SELECT seq FROM sqlite_sequence WHERE name = 'items'", [], |r| r.get(0)).unwrap();
+        assert_eq!(seq, 2);
+        drop(c);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn the_local_zone_is_an_offset() {
+        let z = super::local_zone();
+        assert!((-12 * 3600..=14 * 3600).contains(&z) && z % 900 == 0, "{z}");
     }
 }

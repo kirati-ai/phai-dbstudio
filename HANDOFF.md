@@ -1577,3 +1577,32 @@ The owner said to start `restore_from` (ENGINE-NEEDS.md item 2) and, for this re
   program holds it, then replaced, one kept file left). `cargo test backup`: 4 passed.
 - Cargo.lock's change in the working tree is not this work's (it was there before); not
   committed.
+
+## 2026-12-06: Import and convert a MySQL / MariaDB script
+
+The owner: "ใน phai database studio น่าจะมี ตัว import และ convert sql นะ เสร็จงานนี้ แล้วไปทำต่อเลย".
+The engine part is phai-sql's commit of the same day: `phai_sql::server::import_mysql` and
+`convert_mysql` (src/server/import.rs there), the same translation phai-sql-server uses for its
+clients, so a script goes in here exactly as it would through the server.
+- **The database's Import tab** (main_window.phf, page 3) has two more buttons under Run a SQL
+  File, with a line saying what they are:
+  - **Import a MySQL Script...** (`import_mysql_clicked`): a .sql from mysqldump or phpMyAdmin
+    into the chosen Phai SQL file, all of it in one transaction or nothing. Says how many
+    statements and tables, what was left out (CREATE DATABASE, USE...) and rows whose foreign key
+    points at nothing. On a MySQL server connection it says to use Run a SQL File: the server
+    takes the script as it is.
+  - **Convert a MySQL Script...** (`convert_mysql_clicked`): the script as Phai SQL's own SQL,
+    saved as `<name>-phai.sql` where the person says and opened in a Query window on the chosen
+    connection.
+  - Both read the file as UTF-8 (one that isn't is refused with a clear word). TIMESTAMPs go
+    into this computer's zone (`engine::local_zone`, Windows' GetTimeZoneInformation with summer
+    time; Cargo.toml's windows features gain Win32_System_Time and lose a duplicated line). A file
+    with a password or key slots opens with its key as for every other use (engine.rs `open`).
+- Every new word has its Thai in src/text.rs.
+- Tests: src/engine.rs `a_mysql_script_into_a_file` (a mysqldump-shaped script into a new file:
+  SQLite reads the Thai rows back, the TIMESTAMPs moved from UTC to +07:00, AUTO_INCREMENT=3's
+  next id, integrity_check ok; a failing script leaves the file as it was) and
+  `the_local_zone_is_an_offset`. The whole suite: 75 tests passed, 0 failed (`cargo test --offline`, the window tests included), clippy clean.
+- Not tried by hand in the window yet (the buttons were not clicked on screen); the windows
+  test drives the main window as before.
+- Cargo.lock's change from before this work is still not committed.

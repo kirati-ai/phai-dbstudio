@@ -1246,6 +1246,35 @@ page_of = "db_tabs"
 
 [[control]]
 kind = "label"
+id = "db_mysql_intro"
+text = "A MySQL or MariaDB script (mysqldump, phpMyAdmin): into this Phai SQL file as Phai SQL Server takes it, all of it or nothing; or written as Phai SQL's own SQL."
+bounds = [296, 184, 692, 36]
+anchor = "left top right"
+page = 3
+page_of = "db_tabs"
+
+[[control]]
+kind = "button"
+id = "db_import_mysql"
+text = "Import a MySQL Script..."
+bounds = [296, 228, 180, 25]
+anchor = "left top"
+on_click = "import_mysql_clicked"
+page = 3
+page_of = "db_tabs"
+
+[[control]]
+kind = "button"
+id = "db_convert_mysql"
+text = "Convert a MySQL Script..."
+bounds = [484, 228, 180, 25]
+anchor = "left top"
+on_click = "convert_mysql_clicked"
+page = 3
+page_of = "db_tabs"
+
+[[control]]
+kind = "label"
 id = "users_note"
 bounds = [296, 76, 692, 20]
 anchor = "left top right"

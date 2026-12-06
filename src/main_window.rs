@@ -1168,6 +1168,73 @@ impl MainWindowEvents for MainWindow {
         }
     }
 
+    /// A MySQL / MariaDB script into the chosen Phai SQL file, as Phai SQL Server takes it: all of
+    /// it in one transaction, or nothing (phai_sql::server::import_mysql). A MySQL server is
+    /// given the script as it is (Run a SQL File).
+    fn import_mysql_clicked(&mut self, ui: &MainWindowUi) {
+        let Some((i, db)) = self.place(ui) else {
+            ui.alert(t("Choose a connection or a database first"));
+            return;
+        };
+        let c = self.connections[i].clone();
+        if c.kind != Kind::Sqlite {
+            ui.alert(t("A MySQL script goes into a Phai SQL file; a MySQL server runs it as it is (Run a SQL File)"));
+            return;
+        }
+        let _ = db;
+        let Some(p) = ui.open_file("SQL files|*.sql|All files|*.*") else { return };
+        let Some(script) = utf8_file(ui, &p) else { return };
+        let name = p.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+        if !ui.confirm(&tf("Import {0} into {1}? All of it goes in, or nothing.", &[&name, &crate::source::label(&c)])) {
+            return;
+        }
+        let zone = crate::engine::local_zone();
+        let work = move |_| crate::engine::import_mysql(&c.host, &c.password, &script, zone);
+        match phai_ui::dialogs::wait_for(Some(ui.hwnd), t("Import a MySQL Script"), t("Importing..."), work) {
+            Some(Ok(r)) => {
+                let mut said = tf("{0}: {1} statements, {2} tables made", &[&name, &r.statements, &r.tables.len()]);
+                for s in &r.skipped {
+                    said.push_str(" · ");
+                    said.push_str(&tf("left out: {0}", &[s]));
+                }
+                if r.foreign_key_problems > 0 {
+                    said.push_str(" · ");
+                    said.push_str(&tf("{0} rows point at nothing through a foreign key", &[&r.foreign_key_problems]));
+                }
+                self.reload(ui);
+                ui.db_import_result.set_text(&said);
+                ui.status.set_part_text(0, &said);
+            }
+            Some(Err(e)) => ui.alert(&tf("{0}: nothing was imported. {1}", &[&name, &e])),
+            None => {}
+        }
+    }
+
+    /// A MySQL / MariaDB script written as Phai SQL's own SQL (what phai-sql runs for it), saved
+    /// beside it and opened in a Query window on the chosen connection.
+    fn convert_mysql_clicked(&mut self, ui: &MainWindowUi) {
+        let place = self.place(ui);
+        let Some(p) = ui.open_file("SQL files|*.sql|All files|*.*") else { return };
+        let Some(script) = utf8_file(ui, &p) else { return };
+        let name = p.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+        let stem = p.file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or_default();
+        let Some(out) = ui.save_file("SQL files|*.sql", &format!("{stem}-phai.sql")) else { return };
+        let zone = crate::engine::local_zone();
+        let work = move |_| phai_sql::server::convert_mysql(&script, zone).map_err(|e| e.to_string()).and_then(|(sql, r)| std::fs::write(&out, &sql).map(|_| (sql, r)).map_err(|e| e.to_string()));
+        match phai_ui::dialogs::wait_for(Some(ui.hwnd), t("Convert a MySQL Script"), t("Converting..."), work) {
+            Some(Ok((sql, r))) => {
+                let said = tf("{0} as Phai SQL: {1} statements", &[&name, &r.statements]);
+                ui.db_import_result.set_text(&said);
+                ui.status.set_part_text(0, &said);
+                if let Some((i, db)) = place {
+                    self.query(ui, i, &db, &sql);
+                }
+            }
+            Some(Err(e)) => ui.alert(&tf("Error: {0}", &[&e])),
+            None => {}
+        }
+    }
+
     /// The chosen database as a SQL script that makes it again.
     fn export_sql(&mut self, ui: &MainWindowUi) {
         let Some((i, db)) = self.place(ui) else {
@@ -2481,5 +2548,20 @@ impl MainWindow {
     fn sql_results_as_text(&mut self, ui: &MainWindowUi, db: bool, on: bool) {
         (if db { ui.db_sql_as_text } else { ui.sql_as_text }).set_checked(on);
         Self::sql_area(ui, db).mode();
+    }
+}
+
+/// A file's text, or None (said) when it isn't UTF-8.
+fn utf8_file(ui: &MainWindowUi, p: &std::path::Path) -> Option<String> {
+    match std::fs::read(p).map(String::from_utf8) {
+        Ok(Ok(s)) => Some(s),
+        Ok(Err(_)) => {
+            ui.alert(t("The file is not UTF-8 text: export it as utf8mb4"));
+            None
+        }
+        Err(e) => {
+            ui.alert(&e.to_string());
+            None
+        }
     }
 }
