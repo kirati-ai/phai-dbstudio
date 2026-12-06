@@ -12,6 +12,17 @@ It was moved out of phai-sql (`phai-sql/phai-dbstudio/`) into this repository on
 | D:\Project.Rust\phai-sql | the engine: every file opened, read, written and encrypted (src/engine.rs) |
 | D:\Project.Rust\phai-studio | phai-ui (windows, themes, the browser), phai-editor (the SQL box), phai-data (servers, grids) |
 
+## Think ahead: "what if..." (every Phai repository, same as D:\Project.Rust\CLAUDE.md)
+
+- **Think ahead: "what if..."** (the owner, 2026-12-06: "เราจะรอให้เกิดขึ้นก่อนไม่ได้ เราจะต้องสมมติฐานก่อนว่า ถ้า...").
+  And 2026-12-06: "ต้องสมมติฐาน เหตุการณ์ที่จะเกิดขึ้น มีได้กี่ทาง รับได้มากน้อยแค่ไหน และเขียน code ออกมารองรับ".
+  Before writing, list every way it can go (a script or a late stylesheet changes it, it is removed,
+  nested, zoomed, off screen, right-to-left, in an iframe, under fast or odd input) and how much it
+  must bear (thousands of items, huge pages, long sessions that only add, fast repeats): no work that
+  grows as the square of the count, nothing that keeps growing without being cleared. Write the code
+  for each, in the same change, and test those that can be tested. A gap nobody has seen yet is
+  still a gap: never leave a known one as "rare".
+
 ## Before any work
 
 1. Read **HANDOFF.md's last section**.
