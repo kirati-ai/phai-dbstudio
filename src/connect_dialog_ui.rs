@@ -18,6 +18,7 @@ pub const TEXTS: &[&str] = &[
     "Add Connection",
     "Phai SQL file",
     "Server",
+    "SSH",
     "File",
     "Browse...",
     "Encrypted",
@@ -45,6 +46,13 @@ pub const TEXTS: &[&str] = &[
     "https://example.com/phai-tunnel.php",
     "Key",
     "Make the file...",
+    "Through an SSH server",
+    "SSH server",
+    "user@host or user@host:22",
+    "Key file",
+    "id_ed25519",
+    "Server key",
+    "Server tab: the host as the SSH server sees it, often 127.0.0.1",
     "Test connection",
     "OK",
     "Cancel",
@@ -57,8 +65,11 @@ const ID_ENCRYPTED_CLICKED: i32 = 1003;
 const ID_SERVER_KIND_CHANGED: i32 = 1004;
 const ID_TUNNEL_CLICKED: i32 = 1005;
 const ID_MAKE_TUNNEL_CLICKED: i32 = 1006;
-const ID_TEST_CLICKED: i32 = 1007;
-const ID_OK_CLICKED: i32 = 1008;
+const ID_SSH_CLICKED: i32 = 1007;
+const ID_SSH_CHANGED: i32 = 1008;
+const ID_SSH_BROWSE_CLICKED: i32 = 1009;
+const ID_TEST_CLICKED: i32 = 1010;
+const ID_OK_CLICKED: i32 = 1011;
 const ID_TOOLBAR: i32 = 1999;
 const CONTROL_KIND_TABS: i32 = 2000;
 const CONTROL_FILE_LABEL: i32 = 2001;
@@ -85,10 +96,21 @@ const CONTROL_TUNNEL: i32 = 2021;
 const CONTROL_TUNNEL_KEY_LABEL: i32 = 2022;
 const CONTROL_TUNNEL_KEY: i32 = 2023;
 const CONTROL_MAKE_TUNNEL: i32 = 2024;
-const CONTROL_RESULT: i32 = 2025;
-const CONTROL_TEST: i32 = 2026;
-const CONTROL_OK: i32 = 2027;
-const CONTROL_CANCEL: i32 = 2028;
+const CONTROL_VIA_SSH: i32 = 2025;
+const CONTROL_SSH_LABEL: i32 = 2026;
+const CONTROL_SSH: i32 = 2027;
+const CONTROL_SSH_PASSWORD_LABEL: i32 = 2028;
+const CONTROL_SSH_PASSWORD: i32 = 2029;
+const CONTROL_SSH_KEY_LABEL: i32 = 2030;
+const CONTROL_SSH_KEY_FILE: i32 = 2031;
+const CONTROL_SSH_BROWSE: i32 = 2032;
+const CONTROL_SSH_HOST_KEY_LABEL: i32 = 2033;
+const CONTROL_SSH_HOST_KEY: i32 = 2034;
+const CONTROL_SSH_HINT: i32 = 2035;
+const CONTROL_RESULT: i32 = 2036;
+const CONTROL_TEST: i32 = 2037;
+const CONTROL_OK: i32 = 2038;
+const CONTROL_CANCEL: i32 = 2039;
 
 /// The window and every control in it, by the ids the form gives them.
 pub struct ConnectDialogUi {
@@ -169,6 +191,39 @@ pub struct ConnectDialogUi {
     /// The Button `make_tunnel` on this window: `ui.make_tunnel.` lists what it can do.
     /// ไทย: Button ชื่อ make_tunnel บนหน้าต่างนี้ - พิมพ์ ui.make_tunnel. แล้วเลือกได้ว่ามันทำอะไรได้บ้าง
     pub make_tunnel: phai_ui::ctl::Button,
+    /// The CheckBox `via_ssh` on this window: `ui.via_ssh.` lists what it can do.
+    /// ไทย: CheckBox ชื่อ via_ssh บนหน้าต่างนี้ - พิมพ์ ui.via_ssh. แล้วเลือกได้ว่ามันทำอะไรได้บ้าง
+    pub via_ssh: phai_ui::ctl::CheckBox,
+    /// The Label `ssh_label` on this window: `ui.ssh_label.` lists what it can do.
+    /// ไทย: Label ชื่อ ssh_label บนหน้าต่างนี้ - พิมพ์ ui.ssh_label. แล้วเลือกได้ว่ามันทำอะไรได้บ้าง
+    pub ssh_label: phai_ui::ctl::Label,
+    /// The TextBox `ssh` on this window: `ui.ssh.` lists what it can do.
+    /// ไทย: TextBox ชื่อ ssh บนหน้าต่างนี้ - พิมพ์ ui.ssh. แล้วเลือกได้ว่ามันทำอะไรได้บ้าง
+    pub ssh: phai_ui::ctl::TextBox,
+    /// The Label `ssh_password_label` on this window: `ui.ssh_password_label.` lists what it can do.
+    /// ไทย: Label ชื่อ ssh_password_label บนหน้าต่างนี้ - พิมพ์ ui.ssh_password_label. แล้วเลือกได้ว่ามันทำอะไรได้บ้าง
+    pub ssh_password_label: phai_ui::ctl::Label,
+    /// The TextBox `ssh_password` on this window: `ui.ssh_password.` lists what it can do.
+    /// ไทย: TextBox ชื่อ ssh_password บนหน้าต่างนี้ - พิมพ์ ui.ssh_password. แล้วเลือกได้ว่ามันทำอะไรได้บ้าง
+    pub ssh_password: phai_ui::ctl::TextBox,
+    /// The Label `ssh_key_label` on this window: `ui.ssh_key_label.` lists what it can do.
+    /// ไทย: Label ชื่อ ssh_key_label บนหน้าต่างนี้ - พิมพ์ ui.ssh_key_label. แล้วเลือกได้ว่ามันทำอะไรได้บ้าง
+    pub ssh_key_label: phai_ui::ctl::Label,
+    /// The TextBox `ssh_key_file` on this window: `ui.ssh_key_file.` lists what it can do.
+    /// ไทย: TextBox ชื่อ ssh_key_file บนหน้าต่างนี้ - พิมพ์ ui.ssh_key_file. แล้วเลือกได้ว่ามันทำอะไรได้บ้าง
+    pub ssh_key_file: phai_ui::ctl::TextBox,
+    /// The Button `ssh_browse` on this window: `ui.ssh_browse.` lists what it can do.
+    /// ไทย: Button ชื่อ ssh_browse บนหน้าต่างนี้ - พิมพ์ ui.ssh_browse. แล้วเลือกได้ว่ามันทำอะไรได้บ้าง
+    pub ssh_browse: phai_ui::ctl::Button,
+    /// The Label `ssh_host_key_label` on this window: `ui.ssh_host_key_label.` lists what it can do.
+    /// ไทย: Label ชื่อ ssh_host_key_label บนหน้าต่างนี้ - พิมพ์ ui.ssh_host_key_label. แล้วเลือกได้ว่ามันทำอะไรได้บ้าง
+    pub ssh_host_key_label: phai_ui::ctl::Label,
+    /// The TextBox `ssh_host_key` on this window: `ui.ssh_host_key.` lists what it can do.
+    /// ไทย: TextBox ชื่อ ssh_host_key บนหน้าต่างนี้ - พิมพ์ ui.ssh_host_key. แล้วเลือกได้ว่ามันทำอะไรได้บ้าง
+    pub ssh_host_key: phai_ui::ctl::TextBox,
+    /// The Label `ssh_hint` on this window: `ui.ssh_hint.` lists what it can do.
+    /// ไทย: Label ชื่อ ssh_hint บนหน้าต่างนี้ - พิมพ์ ui.ssh_hint. แล้วเลือกได้ว่ามันทำอะไรได้บ้าง
+    pub ssh_hint: phai_ui::ctl::Label,
     /// The Label `result` on this window: `ui.result.` lists what it can do.
     /// ไทย: Label ชื่อ result บนหน้าต่างนี้ - พิมพ์ ui.result. แล้วเลือกได้ว่ามันทำอะไรได้บ้าง
     pub result: phai_ui::ctl::Label,
@@ -195,6 +250,9 @@ pub trait ConnectDialogEvents {
     fn server_kind_changed(&mut self, ui: &ConnectDialogUi) {}
     fn tunnel_clicked(&mut self, ui: &ConnectDialogUi) {}
     fn make_tunnel_clicked(&mut self, ui: &ConnectDialogUi) {}
+    fn ssh_clicked(&mut self, ui: &ConnectDialogUi) {}
+    fn ssh_changed(&mut self, ui: &ConnectDialogUi) {}
+    fn ssh_browse_clicked(&mut self, ui: &ConnectDialogUi) {}
     fn test_clicked(&mut self, ui: &ConnectDialogUi) {}
     fn ok_clicked(&mut self, ui: &ConnectDialogUi) {}
 }
@@ -307,7 +365,7 @@ impl ConnectDialogUi {
         let dpi = win::dpi(hwnd);
         #[allow(unused_mut)]
         let mut layout = Layout::new((420, 386));
-        let kind_tabs = controls::tabs(hwnd, CONTROL_KIND_TABS, font, &[t("Phai SQL file"), t("Server")]);
+        let kind_tabs = controls::tabs(hwnd, CONTROL_KIND_TABS, font, &[t("Phai SQL file"), t("Server"), t("SSH")]);
         win::set_css(kind_tabs, "", "kind_tabs");
         layout.add(kind_tabs, Item { bounds: Rect::new(12, 12, 396, 30), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
         let file_label = win::label(hwnd, t("File"), CONTROL_FILE_LABEL, font);
@@ -405,6 +463,57 @@ impl ConnectDialogUi {
         win::enable(make_tunnel, false);
         win::show_on_page(make_tunnel, false);
         layout.add(make_tunnel, Item { bounds: Rect::new(312, 277, 84, 25), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
+        let via_ssh = win::checkbox(hwnd, t("Through an SSH server"), CONTROL_VIA_SSH, font, false);
+        win::set_css(via_ssh, "", "via_ssh");
+        win::show_on_page(via_ssh, false);
+        layout.add(via_ssh, Item { bounds: Rect::new(110, 56, 286, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
+        let ssh_label = win::label(hwnd, t("SSH server"), CONTROL_SSH_LABEL, font);
+        win::set_css(ssh_label, "", "ssh_label");
+        win::show_on_page(ssh_label, false);
+        layout.add(ssh_label, Item { bounds: Rect::new(24, 90, 80, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
+        let ssh = win::edit(hwnd, "", CONTROL_SSH, font, false);
+        win::set_css(ssh, "", "ssh");
+        phai_ui::props::placeholder(ssh, t("user@host or user@host:22"));
+        win::enable(ssh, false);
+        win::show_on_page(ssh, false);
+        layout.add(ssh, Item { bounds: Rect::new(110, 88, 286, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
+        let ssh_password_label = win::label(hwnd, t("Password"), CONTROL_SSH_PASSWORD_LABEL, font);
+        win::set_css(ssh_password_label, "", "ssh_password_label");
+        win::show_on_page(ssh_password_label, false);
+        layout.add(ssh_password_label, Item { bounds: Rect::new(24, 122, 80, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
+        let ssh_password = win::edit(hwnd, "", CONTROL_SSH_PASSWORD, font, true);
+        win::set_css(ssh_password, "", "ssh_password");
+        win::enable(ssh_password, false);
+        win::show_on_page(ssh_password, false);
+        layout.add(ssh_password, Item { bounds: Rect::new(110, 120, 286, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
+        let ssh_key_label = win::label(hwnd, t("Key file"), CONTROL_SSH_KEY_LABEL, font);
+        win::set_css(ssh_key_label, "", "ssh_key_label");
+        win::show_on_page(ssh_key_label, false);
+        layout.add(ssh_key_label, Item { bounds: Rect::new(24, 154, 80, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
+        let ssh_key_file = win::edit(hwnd, "", CONTROL_SSH_KEY_FILE, font, false);
+        win::set_css(ssh_key_file, "", "ssh_key_file");
+        phai_ui::props::placeholder(ssh_key_file, t("id_ed25519"));
+        win::enable(ssh_key_file, false);
+        win::show_on_page(ssh_key_file, false);
+        layout.add(ssh_key_file, Item { bounds: Rect::new(110, 152, 210, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
+        let ssh_browse = win::button(hwnd, t("Browse..."), CONTROL_SSH_BROWSE, font, false);
+        win::set_css(ssh_browse, "", "ssh_browse");
+        win::enable(ssh_browse, false);
+        win::show_on_page(ssh_browse, false);
+        layout.add(ssh_browse, Item { bounds: Rect::new(326, 151, 70, 25), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
+        let ssh_host_key_label = win::label(hwnd, t("Server key"), CONTROL_SSH_HOST_KEY_LABEL, font);
+        win::set_css(ssh_host_key_label, "", "ssh_host_key_label");
+        win::show_on_page(ssh_host_key_label, false);
+        layout.add(ssh_host_key_label, Item { bounds: Rect::new(24, 186, 80, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
+        let ssh_host_key = win::edit(hwnd, "", CONTROL_SSH_HOST_KEY, font, false);
+        win::set_css(ssh_host_key, "", "ssh_host_key");
+        phai_ui::props::read_only(ssh_host_key, true);
+        win::show_on_page(ssh_host_key, false);
+        layout.add(ssh_host_key, Item { bounds: Rect::new(110, 184, 286, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
+        let ssh_hint = win::label(hwnd, t("Server tab: the host as the SSH server sees it, often 127.0.0.1"), CONTROL_SSH_HINT, font);
+        win::set_css(ssh_hint, "muted", "ssh_hint");
+        win::show_on_page(ssh_hint, false);
+        layout.add(ssh_hint, Item { bounds: Rect::new(24, 222, 372, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
         let result = win::label(hwnd, t(""), CONTROL_RESULT, font);
         win::set_css(result, "muted", "result");
         layout.add(result, Item { bounds: Rect::new(12, 316, 396, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
@@ -445,6 +554,17 @@ impl ConnectDialogUi {
             tunnel_key_label: phai_ui::ctl::Label(tunnel_key_label),
             tunnel_key: phai_ui::ctl::TextBox(tunnel_key),
             make_tunnel: phai_ui::ctl::Button(make_tunnel),
+            via_ssh: phai_ui::ctl::CheckBox(via_ssh),
+            ssh_label: phai_ui::ctl::Label(ssh_label),
+            ssh: phai_ui::ctl::TextBox(ssh),
+            ssh_password_label: phai_ui::ctl::Label(ssh_password_label),
+            ssh_password: phai_ui::ctl::TextBox(ssh_password),
+            ssh_key_label: phai_ui::ctl::Label(ssh_key_label),
+            ssh_key_file: phai_ui::ctl::TextBox(ssh_key_file),
+            ssh_browse: phai_ui::ctl::Button(ssh_browse),
+            ssh_host_key_label: phai_ui::ctl::Label(ssh_host_key_label),
+            ssh_host_key: phai_ui::ctl::TextBox(ssh_host_key),
+            ssh_hint: phai_ui::ctl::Label(ssh_hint),
             result: phai_ui::ctl::Label(result),
             test: phai_ui::ctl::Button(test),
             ok: phai_ui::ctl::Button(ok),
@@ -603,7 +723,7 @@ impl ConnectDialogUi {
     /// Every word again in the language now chosen - after `phai_ui::text::set_thai`.
     pub fn relabel(&self) {
         win::set_text(self.hwnd, t("Add Connection"));
-        controls::tabs_relabel(self.kind_tabs.hwnd(), &[t("Phai SQL file"), t("Server")]);
+        controls::tabs_relabel(self.kind_tabs.hwnd(), &[t("Phai SQL file"), t("Server"), t("SSH")]);
         win::set_text(self.file_label, t("File"));
         win::set_text(self.browse, t("Browse..."));
         win::set_text(self.encrypted, t("Encrypted"));
@@ -619,6 +739,15 @@ impl ConnectDialogUi {
         phai_ui::props::placeholder(self.tunnel.hwnd(), t("https://example.com/phai-tunnel.php"));
         win::set_text(self.tunnel_key_label, t("Key"));
         win::set_text(self.make_tunnel, t("Make the file..."));
+        win::set_text(self.via_ssh, t("Through an SSH server"));
+        win::set_text(self.ssh_label, t("SSH server"));
+        phai_ui::props::placeholder(self.ssh.hwnd(), t("user@host or user@host:22"));
+        win::set_text(self.ssh_password_label, t("Password"));
+        win::set_text(self.ssh_key_label, t("Key file"));
+        phai_ui::props::placeholder(self.ssh_key_file.hwnd(), t("id_ed25519"));
+        win::set_text(self.ssh_browse, t("Browse..."));
+        win::set_text(self.ssh_host_key_label, t("Server key"));
+        win::set_text(self.ssh_hint, t("Server tab: the host as the SSH server sees it, often 127.0.0.1"));
         win::set_text(self.result, t(""));
         win::set_text(self.test, t("Test connection"));
         win::set_text(self.ok, t("OK"));
@@ -653,6 +782,17 @@ impl ConnectDialogUi {
             win::show_on_page(self.tunnel_key_label, page == 1);
             win::show_on_page(self.tunnel_key, page == 1);
             win::show_on_page(self.make_tunnel, page == 1);
+            win::show_on_page(self.via_ssh, page == 2);
+            win::show_on_page(self.ssh_label, page == 2);
+            win::show_on_page(self.ssh, page == 2);
+            win::show_on_page(self.ssh_password_label, page == 2);
+            win::show_on_page(self.ssh_password, page == 2);
+            win::show_on_page(self.ssh_key_label, page == 2);
+            win::show_on_page(self.ssh_key_file, page == 2);
+            win::show_on_page(self.ssh_browse, page == 2);
+            win::show_on_page(self.ssh_host_key_label, page == 2);
+            win::show_on_page(self.ssh_host_key, page == 2);
+            win::show_on_page(self.ssh_hint, page == 2);
         });
     }
 }
@@ -680,6 +820,11 @@ extern "system" fn proc_<E: ConnectDialogEvents + 'static>(hwnd: HWND, msg: u32,
                 CONTROL_TUNNEL if code == 0x0300 => events.fields_changed(ui), // EN_CHANGE, win::VALUE_CHANGED
                 CONTROL_TUNNEL_KEY if code == 0x0300 => events.fields_changed(ui), // EN_CHANGE, win::VALUE_CHANGED
                 CONTROL_MAKE_TUNNEL if code == 0 => events.make_tunnel_clicked(ui),
+                CONTROL_VIA_SSH if code == 0 => events.ssh_clicked(ui),
+                CONTROL_SSH if code == 0x0300 => events.ssh_changed(ui), // EN_CHANGE, win::VALUE_CHANGED
+                CONTROL_SSH_PASSWORD if code == 0x0300 => events.ssh_changed(ui), // EN_CHANGE, win::VALUE_CHANGED
+                CONTROL_SSH_KEY_FILE if code == 0x0300 => events.ssh_changed(ui), // EN_CHANGE, win::VALUE_CHANGED
+                CONTROL_SSH_BROWSE if code == 0 => events.ssh_browse_clicked(ui),
                 CONTROL_TEST if code == 0 => events.test_clicked(ui),
                 CONTROL_OK if code == 0 => events.ok_clicked(ui),
                 CONTROL_CANCEL if code == 0 => { phai_ui::form::close_with(hwnd, phai_ui::form::DialogResult::Cancel); }

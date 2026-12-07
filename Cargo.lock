@@ -1059,6 +1059,10 @@ name = "phai-counter"
 version = "0.2.24"
 
 [[package]]
+name = "phai-crypto"
+version = "0.1.0"
+
+[[package]]
 name = "phai-data"
 version = "0.2.24"
 dependencies = [
@@ -1068,6 +1072,7 @@ dependencies = [
  "native-tls",
  "pbkdf2",
  "phai-sql",
+ "phai-ssh",
  "rand",
  "rsa 0.9.10",
  "sha1 0.10.7",
@@ -1117,6 +1122,13 @@ dependencies = [
  "sha2 0.10.9",
  "windows-sys 0.61.2",
  "zeroize",
+]
+
+[[package]]
+name = "phai-ssh"
+version = "0.1.0"
+dependencies = [
+ "phai-crypto",
 ]
 
 [[package]]

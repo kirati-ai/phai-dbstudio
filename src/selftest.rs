@@ -51,6 +51,12 @@
 //!   Connection, the Server tab, Through the web: Make the file... writes phai-tunnel.php and
 //!   fills the key; PostgreSQL through it refused; Test connection answers through PHP; OK adds
 //!   it, named "via" the tunnel's host, its databases listed.
+//! - `ssh` (PHAI_SSH_SERVER=user@host:port, PHAI_SSH_KEY=<key file>, PHAI_SSH_DB=host:port:user:
+//!   password, the database as the SSH server sees it): File > Add Connection, the SSH tab's
+//!   fields greyed until Through an SSH server is ticked; with the PHP tunnel too it is refused;
+//!   Test connection asks about the server's key - No: not connected, Yes: connected, the key
+//!   shown; OK adds it, named "via SSH" the server's host, its databases listed, remembered with
+//!   the key.
 //! - `keys` (`--keys`): Set Up Key Slots, a person typed, the recovery key kept (written to the
 //!   `--selftest-out` file), the slots listed; a second person added; Close.
 
@@ -81,6 +87,7 @@ pub fn start() {
             "empty" => empty(),
             "disconnect" => disconnect(),
             "tunnel" => tunnel(),
+            "ssh" => ssh(),
             "server_explorer" => server_explorer(),
             "field" => field(),
             "field_drop" => field_drop(),
@@ -531,6 +538,72 @@ fn tunnel() -> Result<(), String> {
     let saved = crate::saved::load();
     if !saved.iter().any(|c| c.tunnel == url && c.tunnel_key == key) {
         return Err("not remembered with its tunnel".into());
+    }
+    Ok(())
+}
+
+/// Through an SSH server from Add Connection to the explorer (the module's words say what is done).
+fn ssh() -> Result<(), String> {
+    // The words waited for as the program shows them, so it runs with --thai too.
+    use phai_ui::text::t;
+    let server = std::env::var("PHAI_SSH_SERVER").map_err(|_| "PHAI_SSH_SERVER not set")?;
+    let key_file = std::env::var("PHAI_SSH_KEY").map_err(|_| "PHAI_SSH_KEY not set")?;
+    let login = std::env::var("PHAI_SSH_DB").map_err(|_| "PHAI_SSH_DB not set")?;
+    let f: Vec<&str> = login.splitn(4, ':').collect();
+    let [host, port, user, password] = f[..] else { return Err("PHAI_SSH_DB is host:port:user:password".into()) };
+    let port: i32 = port.parse().map_err(|_| "PHAI_SSH_DB's port")?;
+    let w = main_window()?;
+    menu(w, t("Add Connection..."))?;
+    let d = window(t("Add Connection"))?;
+    let tabs = phai_ui::ctl::TabControl(ctl(d, "kind_tabs")?);
+    tabs.select_tab(1);
+    phai_ui::ctl::ComboBox(ctl(d, "server_kind")?).set_selected_index(Some(2));
+    type_into(d, "host", host)?;
+    phai_ui::ctl::NumericUpDown(ctl(d, "port")?).set_value(port);
+    type_into(d, "user", user)?;
+    type_into(d, "password", password)?;
+    tabs.select_tab(2);
+    if enabled(d, "ssh")? || enabled(d, "ssh_browse")? {
+        return Err("the SSH fields usable before Through an SSH server is ticked".into());
+    }
+    tick(d, "via_ssh", true)?;
+    click(d, "via_ssh")?;
+    wait_until("the SSH fields usable", || enabled(d, "ssh_browse").ok().filter(|&on| on).map(|_| ()))?;
+    type_into(d, "ssh", &server)?;
+    type_into(d, "ssh_key_file", &key_file)?;
+    // Through the web and through SSH at once is refused.
+    tick(d, "via_tunnel", true)?;
+    click(d, "test")?;
+    wait_text(d, "result", t("A connection goes through the PHP tunnel or through SSH, not both"))?;
+    tick(d, "via_tunnel", false)?;
+    // The server's key asked about: No leaves it unconnected and unremembered.
+    click(d, "test")?;
+    answer("SHA256:", false)?;
+    wait_text(d, "result", t("Not connected: the SSH server's key was not accepted"))?;
+    if !text(d, "ssh_host_key")?.is_empty() {
+        return Err("a key shown though it was not accepted".into());
+    }
+    click(d, "test")?;
+    answer("SHA256:", true)?;
+    wait_text(d, "result", t("Connected: {0}").trim_end_matches("{0}"))?;
+    let shown = wait_text(d, "ssh_host_key", "SHA256:")?;
+    // PHAI_SELFTEST_SHOT=<png>: the SSH tab with the key shown, kept as a picture.
+    if let Ok(p) = std::env::var("PHAI_SELFTEST_SHOT") {
+        std::thread::sleep(Duration::from_millis(300));
+        phai_ui::shot::save(d, std::path::Path::new(&p)).map_err(|e| e.to_string())?;
+    }
+    // Known now: OK asks no more.
+    click(d, "ok")?;
+    gone(t("Add Connection"))?;
+    let tree = ctl(w, "explorer")?;
+    let t = phai_ui::ctl::TreeView(tree);
+    let node = wait_until("the connection in the explorer", || tree_nodes(tree).into_iter().find(|(n, _)| t.node_text(*n).contains("via SSH")))?;
+    let dbs = || t.children(node.0).iter().map(|c| t.node_text(*c)).collect::<Vec<String>>();
+    wait_until("its databases", || dbs().iter().any(|d| d == "through_ssh").then_some(())).map_err(|e| format!("{e}: {:?}", dbs()))?;
+    let saved = crate::saved::load();
+    let Some(c) = saved.iter().find(|c| c.ssh == server) else { return Err("not remembered with its SSH server".into()) };
+    if c.ssh_host_key.is_empty() || !shown.starts_with(&c.ssh_host_key) || c.ssh_key_file != key_file {
+        return Err(format!("remembered with the key {:?} and the file {:?} (shown {shown:?})", c.ssh_host_key, c.ssh_key_file));
     }
     Ok(())
 }

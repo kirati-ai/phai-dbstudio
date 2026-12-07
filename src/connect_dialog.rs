@@ -1,8 +1,10 @@
 //! ConnectDialog: Add Connection. The first tab is a phai-sql file (with its password when it is
 //! encrypted), the second a server - straight, or for MySQL and MariaDB through the web (a PHP
 //! tunnel: phai_data::tunnel; Make the file... writes phai-tunnel.php with a new key, to upload
-//! beside a website); Test connection says whether it answers, and OK keeps it only when the
-//! fields are filled in. The window itself is in connect_dialog_ui.rs, which Phai Studio
+//! beside a website); the SSH tab, through an SSH server (phai_data::net, phai-ssh's client) for
+//! every kind of server, the server's key learnt the first time and asked about, as OpenSSH asks,
+//! then remembered (a different one later is refused); Test connection says whether it answers,
+//! and OK keeps it only when the fields are filled in. The window itself is in connect_dialog_ui.rs, which Phai Studio
 //! writes from connect_dialog.phf.
 
 use crate::connect_dialog_ui::{ConnectDialogEvents, ConnectDialogUi};
@@ -42,6 +44,8 @@ fn product(ui: &ConnectDialogUi) -> (&'static str, Kind, u16) {
 pub struct ConnectDialog {
     /// What OK kept; read after the dialog closes (`show_dialog_for`).
     pub chosen: Option<Connection>,
+    /// The SSH server's key, once accepted (`SHA256:...`); forgotten when the SSH fields change.
+    ssh_host_key: String,
 }
 
 impl ConnectDialog {
@@ -63,6 +67,19 @@ impl ConnectDialog {
             return Err(t("Type the server's host").to_string());
         }
         let (_, kind, _) = product(ui);
+        let ssh = if ui.via_ssh.checked() {
+            if ui.via_tunnel.checked() {
+                return Err(t("A connection goes through the PHP tunnel or through SSH, not both").to_string());
+            }
+            let server = ui.ssh.text().trim().to_string();
+            if server.is_empty() {
+                return Err(t("Type the SSH server: user@host, or user@host:port").to_string());
+            }
+            phai_data::net::parse_server(&server).map_err(|_| t("Type the SSH server: user@host, or user@host:port").to_string())?;
+            server
+        } else {
+            String::new()
+        };
         let (mut tunnel, mut tunnel_key) = (String::new(), String::new());
         if ui.via_tunnel.checked() {
             if kind != Kind::MySql {
@@ -88,8 +105,28 @@ impl ConnectDialog {
             database: ui.database.text(),
             tunnel,
             tunnel_key,
+            ssh_password: if ssh.is_empty() { String::new() } else { ui.ssh_password.text() },
+            ssh_key_file: if ssh.is_empty() { String::new() } else { ui.ssh_key_file.text().trim().to_string() },
+            ssh_host_key: if ssh.is_empty() { String::new() } else { self.ssh_host_key.clone() },
+            ssh,
             ..Default::default()
         })
+    }
+
+    /// The first time through an SSH server: its key, asked about as OpenSSH asks, and kept when
+    /// accepted (the connection then carries it; a different key later is refused).
+    fn learn_ssh_key(&mut self, ui: &ConnectDialogUi, c: &mut Connection) -> Result<(), String> {
+        if c.ssh.is_empty() || !c.ssh_host_key.is_empty() {
+            return Ok(());
+        }
+        let (key, kind) = c.ssh_check()?;
+        if !ui.confirm(&tf("The SSH server's key is {0} ({1}). Check it with the server's administrator (ssh-keygen -l on the server). Remember it and connect?", &[&key, &kind])) {
+            return Err(t("Not connected: the SSH server's key was not accepted").to_string());
+        }
+        ui.ssh_host_key.set_text(&format!("{key} ({kind})"));
+        self.ssh_host_key = key.clone();
+        c.ssh_host_key = key;
+        Ok(())
     }
 
     fn say(&self, ui: &ConnectDialogUi, text: &str) {
@@ -139,6 +176,29 @@ impl ConnectDialogEvents for ConnectDialog {
         self.say(ui, "");
     }
 
+    /// Through an SSH server or not: its fields usable.
+    fn ssh_clicked(&mut self, ui: &ConnectDialogUi) {
+        let on = ui.via_ssh.checked();
+        for c in [&ui.ssh, &ui.ssh_password, &ui.ssh_key_file] {
+            c.set_enabled(on);
+        }
+        ui.ssh_browse.set_enabled(on);
+        self.say(ui, "");
+    }
+
+    /// Another SSH server, user or key: its key is learnt again.
+    fn ssh_changed(&mut self, ui: &ConnectDialogUi) {
+        self.ssh_host_key.clear();
+        ui.ssh_host_key.set_text("");
+        self.say(ui, "");
+    }
+
+    fn ssh_browse_clicked(&mut self, ui: &ConnectDialogUi) {
+        if let Some(p) = ui.open_file("OpenSSH keys|id_*;*.pem;*.key|All files|*.*") {
+            ui.ssh_key_file.set_text(&p.to_string_lossy());
+        }
+    }
+
     /// phai-tunnel.php saved with a new key, which goes in the key's field.
     fn make_tunnel_clicked(&mut self, ui: &ConnectDialogUi) {
         if !ui.tunnel_key.text().trim().is_empty() && !ui.confirm(t("A new file has a new key: a file made before stops answering this program. Make a new one?")) {
@@ -169,7 +229,10 @@ impl ConnectDialogEvents for ConnectDialog {
             self.say(ui, t("No such file yet: OK makes a new, empty one"));
             return;
         }
-        let answer = self.connection(ui).and_then(|s| s.test());
+        let answer = self.connection(ui).and_then(|mut s| {
+            self.learn_ssh_key(ui, &mut s)?;
+            s.test()
+        });
         match answer {
             Ok(what) => self.say(ui, &tf("Connected: {0}", &[&what])),
             Err(e) => self.say(ui, &e),
@@ -180,7 +243,7 @@ impl ConnectDialogEvents for ConnectDialog {
         if Self::new_file(ui) && !ui.confirm(&tf("{0} is not there. Make a new, empty database file?", &[&ui.file.text().trim()])) {
             return;
         }
-        match self.connection(ui) {
+        match self.connection(ui).and_then(|mut s| self.learn_ssh_key(ui, &mut s).map(|_| s)) {
             Ok(s) => {
                 self.chosen = Some(s);
                 close_with(ui.hwnd, DialogResult::Ok);

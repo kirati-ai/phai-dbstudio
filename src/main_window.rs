@@ -1082,7 +1082,7 @@ impl MainWindowEvents for MainWindow {
     }
 
     fn add_connection(&mut self, ui: &MainWindowUi) {
-        if let (DialogResult::Ok, Some(ConnectDialog { chosen: Some(s) })) = ConnectDialogUi::show_dialog_for(ui.hwnd, ConnectDialog::default()) {
+        if let (DialogResult::Ok, Some(ConnectDialog { chosen: Some(s), .. })) = ConnectDialogUi::show_dialog_for(ui.hwnd, ConnectDialog::default()) {
             self.connections.push(s);
             self.remember(ui);
             self.fill(ui, None);

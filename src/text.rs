@@ -48,6 +48,15 @@ pub static THAI: &[(&str, &str)] = &[
     ("Server", "เซิร์ฟเวอร์"),
     ("File", "ไฟล์"),
     ("Browse...", "เลือก..."),
+    ("Through an SSH server", "ผ่านเซิร์ฟเวอร์ SSH"),
+    ("SSH server", "เซิร์ฟเวอร์ SSH"),
+    ("Key file", "ไฟล์คีย์"),
+    ("Server key", "คีย์ของเซิร์ฟเวอร์"),
+    ("Server tab: the host as the SSH server sees it, often 127.0.0.1", "แท็บเซิร์ฟเวอร์: เครื่องตามที่เซิร์ฟเวอร์ SSH เห็น มักเป็น 127.0.0.1"),
+    ("A connection goes through the PHP tunnel or through SSH, not both", "การเชื่อมต่อหนึ่งไปทาง PHP tunnel หรือทาง SSH อย่างใดอย่างหนึ่ง ไม่ใช่ทั้งสองทาง"),
+    ("Type the SSH server: user@host, or user@host:port", "พิมพ์เซิร์ฟเวอร์ SSH เป็น user@host หรือ user@host:port"),
+    ("The SSH server's key is {0} ({1}). Check it with the server's administrator (ssh-keygen -l on the server). Remember it and connect?", "คีย์ของเซิร์ฟเวอร์ SSH คือ {0} ({1}) ตรวจกับผู้ดูแลเซิร์ฟเวอร์ก่อน (ssh-keygen -l บนเซิร์ฟเวอร์) จำคีย์นี้ไว้และเชื่อมต่อหรือไม่?"),
+    ("Not connected: the SSH server's key was not accepted", "ไม่ได้เชื่อมต่อ: ไม่ได้ยอมรับคีย์ของเซิร์ฟเวอร์ SSH"),
     ("Encrypted", "เข้ารหัส"),
     ("Password", "รหัสผ่าน"),
     ("Kind", "ชนิด"),
@@ -537,7 +546,7 @@ pub static THAI: &[(&str, &str)] = &[
 ];
 
 /// Names, the same in Thai.
-pub static KEEP: &[&str] = &["Phai Database Studio", "MySQL / MariaDB", "PostgreSQL", "MySQL", "MariaDB", "PhaiSQL Server", "Percona Server", "TiDB", "CockroachDB", "YugabyteDB", "TimescaleDB", "SQL Server", "Firebird", "Redis / Valkey / Garnet", "MongoDB", "SQL", "Query", "SELECT *", "SELECT", "INSERT", "UPDATE", "DELETE", "<<", "https://example.com/phai-tunnel.php"];
+pub static KEEP: &[&str] = &["Phai Database Studio", "MySQL / MariaDB", "PostgreSQL", "MySQL", "MariaDB", "PhaiSQL Server", "Percona Server", "TiDB", "CockroachDB", "YugabyteDB", "TimescaleDB", "SQL Server", "Firebird", "Redis / Valkey / Garnet", "MongoDB", "SQL", "Query", "SELECT *", "SELECT", "INSERT", "UPDATE", "DELETE", "<<", "https://example.com/phai-tunnel.php", "user@host or user@host:22", "id_ed25519", "SSH"];
 
 /// Thai when started with `--thai`, else English.
 pub fn load() {

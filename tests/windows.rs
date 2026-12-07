@@ -89,6 +89,37 @@ fn a_server_through_the_php_tunnel() {
     let _ = std::fs::remove_dir_all(dir);
 }
 
+/// A MySQL server through an SSH server, from Add Connection on (selftest `ssh`): a
+/// phai-sql-server here with database `through_ssh`, reached through the SSH server named in
+/// PHAI_SSH_SERVER (user@host:port) with the key file PHAI_SSH_KEY; PHAI_SSH_DB_HOST is this
+/// computer as the SSH server sees it (127.0.0.1 when not set; 10.0.2.2 from a VirtualBox VM).
+/// Skipped, with a note, when no SSH server is named.
+#[test]
+fn a_server_through_ssh() {
+    let (Ok(server), Ok(key)) = (std::env::var("PHAI_SSH_SERVER"), std::env::var("PHAI_SSH_KEY")) else {
+        eprintln!("PHAI_SSH_SERVER / PHAI_SSH_KEY not set: skipped");
+        return;
+    };
+    let db_host = std::env::var("PHAI_SSH_DB_HOST").unwrap_or_else(|_| "127.0.0.1".into());
+    let (dir, db) = scratch("ssh");
+    let data = dir.join("server");
+    std::fs::create_dir_all(&data).unwrap();
+    phai_sql::server::set_password(&data, "admin", "ssh-pass-1").unwrap();
+    let mut cfg = phai_sql::server::Config::new(&data);
+    cfg.addr = "127.0.0.1:0".parse().unwrap();
+    let db_server = phai_sql::server::Server::bind(cfg).unwrap();
+    let db_port = db_server.local_addr().unwrap().port();
+    std::thread::spawn(move || db_server.run());
+    let c = phai_data::Connection { host: "127.0.0.1".into(), port: db_port, user: "admin".into(), password: "ssh-pass-1".into(), ..Default::default() };
+    c.create_database("through_ssh").unwrap();
+    let login = format!("{db_host}:{db_port}:admin:ssh-pass-1");
+    run_with(&dir, &db, &["--selftest", "ssh"], &[("PHAI_SSH_SERVER", &server), ("PHAI_SSH_KEY", &key), ("PHAI_SSH_DB", &login)]);
+    let saved = std::fs::read_to_string(dir.join("connections.txt")).unwrap();
+    assert!(saved.contains(&server) && saved.contains("SHA256:"), "{saved}");
+    assert!(!saved.contains("ssh-pass-1"), "the password kept encrypted");
+    let _ = std::fs::remove_dir_all(dir);
+}
+
 /// The Table Designer: a new table typed in and saved with Save, then closed with Close.
 #[test]
 fn the_table_designer_makes_a_table() {

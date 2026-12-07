@@ -1635,3 +1635,43 @@ request and answer sealed with the file's key, over HTTPS.
 - Cargo.lock gains phai-theme (Phai Studio's new crate, cached, nothing downloaded): committed, the
   program does not build against today's Studio without it.
 - Not tried by hand on screen, nor with a real hosting company's server yet.
+
+## 2026-12-07 night: a server through SSH
+
+The owner: "งั้นก็ทำเลย" (SSH as other tools have it, written in Phai's own phai-ssh rather than a
+crate from outside). The SSH client is phai-os's `crates/phai-ssh/src/client.rs` (phai-os 15e8344
+and the commit after it), used through phai-data's `net` (Phai Studio's HANDOFF of the same night),
+so **every kind of server** goes through it: MySQL and its kin, PostgreSQL and its kin, SQL Server,
+Firebird, Redis, MongoDB.
+- **Add Connection gains a third tab, SSH** (connect_dialog.phf, written by Studio's --gen; the
+  dialog keeps its size): **Through an SSH server**, then **SSH server** (`user@host` or
+  `user@host:port`), **Password**, **Key file** with **Browse...** (an OpenSSH ed25519 key without a
+  passphrase), and **Server key**, a read-only box (it scrolls and can be copied). Host and Port on
+  the Server tab are then where the SSH server finds the database, as the tab's line says.
+- **The server's key, as OpenSSH asks it:** the first Test connection (or OK) logs in to the SSH
+  server and asks "The SSH server's key is SHA256:... (ssh-ed25519). Check it with the server's
+  administrator ... Remember it and connect?". No: not connected, nothing kept. Yes: the key is
+  shown and kept with the connection; a different key later is refused with a sentence that says
+  what it may mean. Changing the SSH server, user, password or key file forgets it (asked again).
+  To accept a server installed again: remove the connection and add it again (there is no Edit
+  Connection yet).
+- With the PHP tunnel ticked too it is refused ("through the PHP tunnel or through SSH, not both").
+- Remembered in connections.txt with its SSH server, key file and server key; the SSH password
+  encrypted as the database password is. Named `MySQL · user@127.0.0.1:3306 via SSH host` in the
+  explorer.
+- Every new word has its Thai (src/text.rs); seen in pictures in English and Thai (the Thai labels
+  fit). The SSH client's own errors come in English, as the servers' do.
+- **Tests**: tests/windows.rs `a_server_through_ssh` (selftest `ssh`; skipped with a note without
+  PHAI_SSH_SERVER and PHAI_SSH_KEY): a phai-sql-server here with database `through_ssh`, reached
+  through the SSH server; the real dialog: the SSH fields greyed until ticked, with the PHP tunnel
+  refused, the key asked about - No leaves it unconnected and shows no key, Yes connects and shows
+  it - OK adds it, the explorer shows it "via SSH" with `through_ssh`, connections.txt keeps the
+  server and the key and not the password in clear. Run against OpenSSH 10.3 on Alpine-Phai (a
+  second sshd with forwarding on, reached by a NAT rule for the time; PHAI_SSH_DB_HOST=10.0.2.2,
+  this computer as the VM sees it). The selftest's words are the program's (`t(...)`), so it also
+  runs with --thai. PHAI_SELFTEST_SHOT keeps a picture of the tab. The whole suite: 77 tests pass (45
+  and the 32 window tests, SSH among them); "SSH" is in KEEP, a name the same in Thai.
+- Found on the way: a phai-sql-server refuses CREATE DATABASE as a prepared statement (MySQL takes
+  it); phai-sql's HANDOFF has it next. The program's own Create Database is not affected.
+- Not done: keys with a passphrase, RSA / ECDSA user keys, ssh-agent, Edit Connection (to forget a
+  key without removing the connection).
