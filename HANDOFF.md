@@ -1606,3 +1606,32 @@ clients, so a script goes in here exactly as it would through the server.
 - Not tried by hand in the window yet (the buttons were not clicked on screen); the windows
   test drives the main window as before.
 - Cargo.lock's change from before this work is still not committed.
+
+## 2026-12-07 night: a server through the web (PHP tunnel)
+
+The owner: "ทำตามที่เสนอเลย ERP ก่อน แล้วค่อย tunnel" (the proposal: SSH and a PHP file, as other
+tools have; PHP first, needing no download), then "ทำต่อเลยๆ". The tunnel itself is phai-data's
+(`phai_data::tunnel`, Phai Studio's HANDOFF of the same night): one PHP file on the web host, every
+request and answer sealed with the file's key, over HTTPS.
+- **Add Connection's Server tab** (connect_dialog.phf, written by Studio's --gen; the dialog is 96 px
+  taller): **Through the web (PHP tunnel)** - **Address** (`https://example.com/phai-tunnel.php`),
+  **Key**, and **Make the file...**, which saves phai-tunnel.php with a new key and puts the key in its
+  field (asked first when a key is there: a file made before stops answering). Ticking it turns the
+  host 127.0.0.1 into localhost (the website's own machine). MySQL kinds only (PostgreSQL and the rest
+  are refused in words); an address not https:// (but this computer) or a key that isn't the file's
+  64 hex digits is refused before anything is sent.
+- The connection is remembered with its tunnel (connections.txt, the key encrypted as the password is)
+  and named `MySQL · user@localhost:3306 via shop.example.com` in the explorer. Everything else works
+  as on a direct connection: the explorer, Query, Edit Rows (its save one transaction, as phai-data's
+  Tx does it), the CSV import (all or nothing).
+- Every new word has its Thai in src/text.rs. The tunnel's own errors (wrong key, 404, a firewall...)
+  come in English, as the servers' errors do.
+- **Tests**: tests/windows.rs `a_server_through_the_php_tunnel` (selftest `tunnel`): a phai-sql-server
+  with database `tunnelled`, PHP's web server serving the folder the program saves the file into; the
+  real dialog: the tunnel's fields greyed until ticked, the host made localhost, Make the file... writes
+  it and fills the key, PostgreSQL through it refused, Test connection answers through PHP, OK adds it,
+  the explorer shows it "via 127.0.0.1" with `tunnelled`, connections.txt keeps the address and not the
+  password in clear. The whole suite: 76 tests pass (45 and the 31 window tests), clippy clean.
+- Cargo.lock gains phai-theme (Phai Studio's new crate, cached, nothing downloaded): committed, the
+  program does not build against today's Studio without it.
+- Not tried by hand on screen, nor with a real hosting company's server yet.

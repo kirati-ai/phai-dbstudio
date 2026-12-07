@@ -42,6 +42,53 @@ fn sqlite_says(db: &Path) -> String {
     rusqlite::Connection::open(db).unwrap().query_row("PRAGMA integrity_check", [], |r| r.get(0)).unwrap()
 }
 
+/// PHP's own web server, stopped when dropped.
+struct Web(std::process::Child);
+
+impl Drop for Web {
+    fn drop(&mut self) {
+        let _ = self.0.kill();
+        let _ = self.0.wait();
+    }
+}
+
+/// A MySQL server through the PHP tunnel, from Add Connection on (selftest `tunnel`): a
+/// phai-sql-server here with database `tunnelled`, PHP's web server serving the folder the
+/// program saves phai-tunnel.php into. Skipped without PHP.
+#[test]
+fn a_server_through_the_php_tunnel() {
+    let php = std::env::var_os("PHAI_PHP").map(PathBuf::from).or_else(|| [r"D:\DesktopServer\php84\php.exe", r"D:\DesktopServer\php82\php.exe"].into_iter().map(PathBuf::from).find(|p| p.exists()));
+    let Some(php) = php else {
+        eprintln!("no php here: skipped");
+        return;
+    };
+    let (dir, db) = scratch("tunnel");
+    let data = dir.join("server");
+    std::fs::create_dir_all(&data).unwrap();
+    phai_sql::server::set_password(&data, "admin", "tunnel-pass-1").unwrap();
+    let mut cfg = phai_sql::server::Config::new(&data);
+    cfg.addr = "127.0.0.1:0".parse().unwrap();
+    let server = phai_sql::server::Server::bind(cfg).unwrap();
+    let db_port = server.local_addr().unwrap().port();
+    std::thread::spawn(move || server.run());
+    let c = phai_data::Connection { host: "127.0.0.1".into(), port: db_port, user: "admin".into(), password: "tunnel-pass-1".into(), ..Default::default() };
+    c.create_database("tunnelled").unwrap();
+    let web = dir.join("web");
+    std::fs::create_dir_all(&web).unwrap();
+    let port = std::net::TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().port();
+    let _web = Web(Command::new(&php).arg("-S").arg(format!("127.0.0.1:{port}")).arg("-t").arg(&web).stdout(std::process::Stdio::null()).stderr(std::process::Stdio::null()).spawn().unwrap());
+    let file = web.join("phai-tunnel.php");
+    let url = format!("http://127.0.0.1:{port}/phai-tunnel.php");
+    let login = format!("{db_port}:admin:tunnel-pass-1");
+    run_with(&dir, &db, &["--selftest", "tunnel"], &[("PHAI_FILE_ANSWERS", &file.display().to_string()), ("PHAI_TUNNEL_URL", &url), ("PHAI_TUNNEL_DB", &login)]);
+    let php_file = std::fs::read_to_string(&file).unwrap();
+    assert!(php_file.contains("define('PHAI_TUNNEL_KEY', '") && !php_file.contains("{{KEY}}"));
+    let saved = std::fs::read_to_string(dir.join("connections.txt")).unwrap();
+    assert!(saved.contains(&url), "{saved}");
+    assert!(!saved.contains("tunnel-pass-1"), "the password kept encrypted");
+    let _ = std::fs::remove_dir_all(dir);
+}
+
 /// The Table Designer: a new table typed in and saved with Save, then closed with Close.
 #[test]
 fn the_table_designer_makes_a_table() {

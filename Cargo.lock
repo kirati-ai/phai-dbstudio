@@ -1120,11 +1120,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "phai-theme"
+version = "0.2.24"
+
+[[package]]
 name = "phai-ui"
 version = "0.2.24"
 dependencies = [
  "phai-chart",
  "phai-counter",
+ "phai-theme",
  "phai-webview",
  "png",
  "webview2-com",

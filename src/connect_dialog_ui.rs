@@ -40,6 +40,11 @@ pub const TEXTS: &[&str] = &[
     "Port",
     "User",
     "Database",
+    "Through the web (PHP tunnel)",
+    "Address",
+    "https://example.com/phai-tunnel.php",
+    "Key",
+    "Make the file...",
     "Test connection",
     "OK",
     "Cancel",
@@ -50,8 +55,10 @@ const ID_FIELDS_CHANGED: i32 = 1001;
 const ID_BROWSE_CLICKED: i32 = 1002;
 const ID_ENCRYPTED_CLICKED: i32 = 1003;
 const ID_SERVER_KIND_CHANGED: i32 = 1004;
-const ID_TEST_CLICKED: i32 = 1005;
-const ID_OK_CLICKED: i32 = 1006;
+const ID_TUNNEL_CLICKED: i32 = 1005;
+const ID_MAKE_TUNNEL_CLICKED: i32 = 1006;
+const ID_TEST_CLICKED: i32 = 1007;
+const ID_OK_CLICKED: i32 = 1008;
 const ID_TOOLBAR: i32 = 1999;
 const CONTROL_KIND_TABS: i32 = 2000;
 const CONTROL_FILE_LABEL: i32 = 2001;
@@ -72,10 +79,16 @@ const CONTROL_PASSWORD_LABEL: i32 = 2015;
 const CONTROL_PASSWORD: i32 = 2016;
 const CONTROL_DATABASE_LABEL: i32 = 2017;
 const CONTROL_DATABASE: i32 = 2018;
-const CONTROL_RESULT: i32 = 2019;
-const CONTROL_TEST: i32 = 2020;
-const CONTROL_OK: i32 = 2021;
-const CONTROL_CANCEL: i32 = 2022;
+const CONTROL_VIA_TUNNEL: i32 = 2019;
+const CONTROL_TUNNEL_LABEL: i32 = 2020;
+const CONTROL_TUNNEL: i32 = 2021;
+const CONTROL_TUNNEL_KEY_LABEL: i32 = 2022;
+const CONTROL_TUNNEL_KEY: i32 = 2023;
+const CONTROL_MAKE_TUNNEL: i32 = 2024;
+const CONTROL_RESULT: i32 = 2025;
+const CONTROL_TEST: i32 = 2026;
+const CONTROL_OK: i32 = 2027;
+const CONTROL_CANCEL: i32 = 2028;
 
 /// The window and every control in it, by the ids the form gives them.
 pub struct ConnectDialogUi {
@@ -138,6 +151,24 @@ pub struct ConnectDialogUi {
     /// The TextBox `database` on this window: `ui.database.` lists what it can do.
     /// ไทย: TextBox ชื่อ database บนหน้าต่างนี้ - พิมพ์ ui.database. แล้วเลือกได้ว่ามันทำอะไรได้บ้าง
     pub database: phai_ui::ctl::TextBox,
+    /// The CheckBox `via_tunnel` on this window: `ui.via_tunnel.` lists what it can do.
+    /// ไทย: CheckBox ชื่อ via_tunnel บนหน้าต่างนี้ - พิมพ์ ui.via_tunnel. แล้วเลือกได้ว่ามันทำอะไรได้บ้าง
+    pub via_tunnel: phai_ui::ctl::CheckBox,
+    /// The Label `tunnel_label` on this window: `ui.tunnel_label.` lists what it can do.
+    /// ไทย: Label ชื่อ tunnel_label บนหน้าต่างนี้ - พิมพ์ ui.tunnel_label. แล้วเลือกได้ว่ามันทำอะไรได้บ้าง
+    pub tunnel_label: phai_ui::ctl::Label,
+    /// The TextBox `tunnel` on this window: `ui.tunnel.` lists what it can do.
+    /// ไทย: TextBox ชื่อ tunnel บนหน้าต่างนี้ - พิมพ์ ui.tunnel. แล้วเลือกได้ว่ามันทำอะไรได้บ้าง
+    pub tunnel: phai_ui::ctl::TextBox,
+    /// The Label `tunnel_key_label` on this window: `ui.tunnel_key_label.` lists what it can do.
+    /// ไทย: Label ชื่อ tunnel_key_label บนหน้าต่างนี้ - พิมพ์ ui.tunnel_key_label. แล้วเลือกได้ว่ามันทำอะไรได้บ้าง
+    pub tunnel_key_label: phai_ui::ctl::Label,
+    /// The TextBox `tunnel_key` on this window: `ui.tunnel_key.` lists what it can do.
+    /// ไทย: TextBox ชื่อ tunnel_key บนหน้าต่างนี้ - พิมพ์ ui.tunnel_key. แล้วเลือกได้ว่ามันทำอะไรได้บ้าง
+    pub tunnel_key: phai_ui::ctl::TextBox,
+    /// The Button `make_tunnel` on this window: `ui.make_tunnel.` lists what it can do.
+    /// ไทย: Button ชื่อ make_tunnel บนหน้าต่างนี้ - พิมพ์ ui.make_tunnel. แล้วเลือกได้ว่ามันทำอะไรได้บ้าง
+    pub make_tunnel: phai_ui::ctl::Button,
     /// The Label `result` on this window: `ui.result.` lists what it can do.
     /// ไทย: Label ชื่อ result บนหน้าต่างนี้ - พิมพ์ ui.result. แล้วเลือกได้ว่ามันทำอะไรได้บ้าง
     pub result: phai_ui::ctl::Label,
@@ -162,6 +193,8 @@ pub trait ConnectDialogEvents {
     fn browse_clicked(&mut self, ui: &ConnectDialogUi) {}
     fn encrypted_clicked(&mut self, ui: &ConnectDialogUi) {}
     fn server_kind_changed(&mut self, ui: &ConnectDialogUi) {}
+    fn tunnel_clicked(&mut self, ui: &ConnectDialogUi) {}
+    fn make_tunnel_clicked(&mut self, ui: &ConnectDialogUi) {}
     fn test_clicked(&mut self, ui: &ConnectDialogUi) {}
     fn ok_clicked(&mut self, ui: &ConnectDialogUi) {}
 }
@@ -244,7 +277,7 @@ impl ConnectDialogUi {
             phai_ui::form::set_icon(hwnd, include_bytes!(concat!(env!("CARGO_MANIFEST_DIR"), "/phai-dbstudio.ico")));
             let style = wm::GetWindowLongW(hwnd, wm::GWL_STYLE) as u32;
             let ex = wm::GetWindowLongW(hwnd, wm::GWL_EXSTYLE) as u32;
-            let mut r = RECT { left: 0, top: 0, right: win::px(hwnd, 420), bottom: win::px(hwnd, 290) };
+            let mut r = RECT { left: 0, top: 0, right: win::px(hwnd, 420), bottom: win::px(hwnd, 386) };
             let _ = windows::Win32::UI::HiDpi::AdjustWindowRectExForDpi(&mut r, wm::WINDOW_STYLE(style), false, wm::WINDOW_EX_STYLE(ex), win::dpi(hwnd) as u32);
             let _ = wm::SetWindowPos(hwnd, None, 0, 0, r.right - r.left, r.bottom - r.top, wm::SWP_NOMOVE | wm::SWP_NOZORDER | wm::SWP_NOACTIVATE);
             if mdi_frame.is_some() {
@@ -273,7 +306,7 @@ impl ConnectDialogUi {
         let font = win::font(hwnd, 0, false);
         let dpi = win::dpi(hwnd);
         #[allow(unused_mut)]
-        let mut layout = Layout::new((420, 290));
+        let mut layout = Layout::new((420, 386));
         let kind_tabs = controls::tabs(hwnd, CONTROL_KIND_TABS, font, &[t("Phai SQL file"), t("Server")]);
         win::set_css(kind_tabs, "", "kind_tabs");
         layout.add(kind_tabs, Item { bounds: Rect::new(12, 12, 396, 30), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
@@ -344,18 +377,46 @@ impl ConnectDialogUi {
         win::set_css(database, "", "database");
         win::show_on_page(database, false);
         layout.add(database, Item { bounds: Rect::new(110, 184, 286, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
+        let via_tunnel = win::checkbox(hwnd, t("Through the web (PHP tunnel)"), CONTROL_VIA_TUNNEL, font, false);
+        win::set_css(via_tunnel, "", "via_tunnel");
+        win::show_on_page(via_tunnel, false);
+        layout.add(via_tunnel, Item { bounds: Rect::new(110, 216, 286, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
+        let tunnel_label = win::label(hwnd, t("Address"), CONTROL_TUNNEL_LABEL, font);
+        win::set_css(tunnel_label, "", "tunnel_label");
+        win::show_on_page(tunnel_label, false);
+        layout.add(tunnel_label, Item { bounds: Rect::new(24, 248, 80, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
+        let tunnel = win::edit(hwnd, "", CONTROL_TUNNEL, font, false);
+        win::set_css(tunnel, "", "tunnel");
+        phai_ui::props::placeholder(tunnel, t("https://example.com/phai-tunnel.php"));
+        win::enable(tunnel, false);
+        win::show_on_page(tunnel, false);
+        layout.add(tunnel, Item { bounds: Rect::new(110, 246, 286, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
+        let tunnel_key_label = win::label(hwnd, t("Key"), CONTROL_TUNNEL_KEY_LABEL, font);
+        win::set_css(tunnel_key_label, "", "tunnel_key_label");
+        win::show_on_page(tunnel_key_label, false);
+        layout.add(tunnel_key_label, Item { bounds: Rect::new(24, 280, 80, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
+        let tunnel_key = win::edit(hwnd, "", CONTROL_TUNNEL_KEY, font, false);
+        win::set_css(tunnel_key, "", "tunnel_key");
+        win::enable(tunnel_key, false);
+        win::show_on_page(tunnel_key, false);
+        layout.add(tunnel_key, Item { bounds: Rect::new(110, 278, 196, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
+        let make_tunnel = win::button(hwnd, t("Make the file..."), CONTROL_MAKE_TUNNEL, font, false);
+        win::set_css(make_tunnel, "", "make_tunnel");
+        win::enable(make_tunnel, false);
+        win::show_on_page(make_tunnel, false);
+        layout.add(make_tunnel, Item { bounds: Rect::new(312, 277, 84, 25), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
         let result = win::label(hwnd, t(""), CONTROL_RESULT, font);
         win::set_css(result, "muted", "result");
-        layout.add(result, Item { bounds: Rect::new(12, 220, 396, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
+        layout.add(result, Item { bounds: Rect::new(12, 316, 396, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
         let test = win::button(hwnd, t("Test connection"), CONTROL_TEST, font, false);
         win::set_css(test, "", "test");
-        layout.add(test, Item { bounds: Rect::new(12, 252, 110, 25), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
+        layout.add(test, Item { bounds: Rect::new(12, 348, 110, 25), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
         let ok = win::button(hwnd, t("OK"), CONTROL_OK, font, false);
         win::set_css(ok, "primary", "ok");
-        layout.add(ok, Item { bounds: Rect::new(252, 252, 75, 25), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
+        layout.add(ok, Item { bounds: Rect::new(252, 348, 75, 25), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
         let cancel = win::button(hwnd, t("Cancel"), CONTROL_CANCEL, font, false);
         win::set_css(cancel, "", "cancel");
-        layout.add(cancel, Item { bounds: Rect::new(333, 252, 75, 25), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
+        layout.add(cancel, Item { bounds: Rect::new(333, 348, 75, 25), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
         ConnectDialogUi {
             hwnd,
             font,
@@ -378,6 +439,12 @@ impl ConnectDialogUi {
             password: phai_ui::ctl::TextBox(password),
             database_label: phai_ui::ctl::Label(database_label),
             database: phai_ui::ctl::TextBox(database),
+            via_tunnel: phai_ui::ctl::CheckBox(via_tunnel),
+            tunnel_label: phai_ui::ctl::Label(tunnel_label),
+            tunnel: phai_ui::ctl::TextBox(tunnel),
+            tunnel_key_label: phai_ui::ctl::Label(tunnel_key_label),
+            tunnel_key: phai_ui::ctl::TextBox(tunnel_key),
+            make_tunnel: phai_ui::ctl::Button(make_tunnel),
             result: phai_ui::ctl::Label(result),
             test: phai_ui::ctl::Button(test),
             ok: phai_ui::ctl::Button(ok),
@@ -547,6 +614,11 @@ impl ConnectDialogUi {
         win::set_text(self.user_label, t("User"));
         win::set_text(self.password_label, t("Password"));
         win::set_text(self.database_label, t("Database"));
+        win::set_text(self.via_tunnel, t("Through the web (PHP tunnel)"));
+        win::set_text(self.tunnel_label, t("Address"));
+        phai_ui::props::placeholder(self.tunnel.hwnd(), t("https://example.com/phai-tunnel.php"));
+        win::set_text(self.tunnel_key_label, t("Key"));
+        win::set_text(self.make_tunnel, t("Make the file..."));
         win::set_text(self.result, t(""));
         win::set_text(self.test, t("Test connection"));
         win::set_text(self.ok, t("OK"));
@@ -575,6 +647,12 @@ impl ConnectDialogUi {
             win::show_on_page(self.password, page == 1);
             win::show_on_page(self.database_label, page == 1);
             win::show_on_page(self.database, page == 1);
+            win::show_on_page(self.via_tunnel, page == 1);
+            win::show_on_page(self.tunnel_label, page == 1);
+            win::show_on_page(self.tunnel, page == 1);
+            win::show_on_page(self.tunnel_key_label, page == 1);
+            win::show_on_page(self.tunnel_key, page == 1);
+            win::show_on_page(self.make_tunnel, page == 1);
         });
     }
 }
@@ -598,6 +676,10 @@ extern "system" fn proc_<E: ConnectDialogEvents + 'static>(hwnd: HWND, msg: u32,
                 CONTROL_ENCRYPTED if code == 0 => events.encrypted_clicked(ui),
                 CONTROL_SERVER_KIND if code == 1 => events.server_kind_changed(ui), // CBN_SELCHANGE
                 CONTROL_HOST if code == 0x0300 => events.fields_changed(ui), // EN_CHANGE, win::VALUE_CHANGED
+                CONTROL_VIA_TUNNEL if code == 0 => events.tunnel_clicked(ui),
+                CONTROL_TUNNEL if code == 0x0300 => events.fields_changed(ui), // EN_CHANGE, win::VALUE_CHANGED
+                CONTROL_TUNNEL_KEY if code == 0x0300 => events.fields_changed(ui), // EN_CHANGE, win::VALUE_CHANGED
+                CONTROL_MAKE_TUNNEL if code == 0 => events.make_tunnel_clicked(ui),
                 CONTROL_TEST if code == 0 => events.test_clicked(ui),
                 CONTROL_OK if code == 0 => events.ok_clicked(ui),
                 CONTROL_CANCEL if code == 0 => { phai_ui::form::close_with(hwnd, phai_ui::form::DialogResult::Cancel); }

@@ -1,6 +1,8 @@
 //! ConnectDialog: Add Connection. The first tab is a phai-sql file (with its password when it is
-//! encrypted), the second a server; Test connection says whether it answers, and OK keeps it only
-//! when the fields are filled in. The window itself is in connect_dialog_ui.rs, which Phai Studio
+//! encrypted), the second a server - straight, or for MySQL and MariaDB through the web (a PHP
+//! tunnel: phai_data::tunnel; Make the file... writes phai-tunnel.php with a new key, to upload
+//! beside a website); Test connection says whether it answers, and OK keeps it only when the
+//! fields are filled in. The window itself is in connect_dialog_ui.rs, which Phai Studio
 //! writes from connect_dialog.phf.
 
 use crate::connect_dialog_ui::{ConnectDialogEvents, ConnectDialogUi};
@@ -61,6 +63,22 @@ impl ConnectDialog {
             return Err(t("Type the server's host").to_string());
         }
         let (_, kind, _) = product(ui);
+        let (mut tunnel, mut tunnel_key) = (String::new(), String::new());
+        if ui.via_tunnel.checked() {
+            if kind != Kind::MySql {
+                return Err(t("The PHP tunnel reaches MySQL and MariaDB only").to_string());
+            }
+            tunnel = ui.tunnel.text().trim().to_string();
+            if tunnel.is_empty() {
+                return Err(t("Type the address of phai-tunnel.php on the website").to_string());
+            }
+            phai_data::tunnel::parse_url(&tunnel)?;
+            tunnel_key = ui.tunnel_key.text().trim().to_ascii_lowercase();
+            if tunnel_key.is_empty() {
+                return Err(t("Make the file first, or type the key written in it").to_string());
+            }
+            phai_data::tunnel::php_file(&tunnel_key)?;
+        }
         Ok(Connection {
             kind,
             host: host.trim().into(),
@@ -68,6 +86,8 @@ impl ConnectDialog {
             user: ui.user.text(),
             password: ui.password.text(),
             database: ui.database.text(),
+            tunnel,
+            tunnel_key,
             ..Default::default()
         })
     }
@@ -103,6 +123,36 @@ impl ConnectDialogEvents for ConnectDialog {
 
     fn encrypted_clicked(&mut self, ui: &ConnectDialogUi) {
         ui.key.set_enabled(ui.encrypted.checked());
+    }
+
+    /// Through the web or not: the tunnel's fields usable; a host on the website's own machine
+    /// is most often `localhost` there.
+    fn tunnel_clicked(&mut self, ui: &ConnectDialogUi) {
+        let on = ui.via_tunnel.checked();
+        for c in [&ui.tunnel, &ui.tunnel_key] {
+            c.set_enabled(on);
+        }
+        ui.make_tunnel.set_enabled(on);
+        if on && ui.host.text().trim() == "127.0.0.1" {
+            ui.host.set_text("localhost");
+        }
+        self.say(ui, "");
+    }
+
+    /// phai-tunnel.php saved with a new key, which goes in the key's field.
+    fn make_tunnel_clicked(&mut self, ui: &ConnectDialogUi) {
+        if !ui.tunnel_key.text().trim().is_empty() && !ui.confirm(t("A new file has a new key: a file made before stops answering this program. Make a new one?")) {
+            return;
+        }
+        let Some(p) = ui.save_file("PHP files|*.php", phai_data::tunnel::FILE_NAME) else { return };
+        let key = phai_data::tunnel::new_key();
+        match phai_data::tunnel::php_file(&key).and_then(|php| std::fs::write(&p, php).map_err(|e| e.to_string())) {
+            Ok(()) => {
+                ui.tunnel_key.set_text(&key);
+                self.say(ui, &tf("Saved {0}: upload it beside the website, then type its address", &[&p.display()]));
+            }
+            Err(e) => self.say(ui, &e),
+        }
     }
 
     /// Another kind of server: its usual port, unless one was typed.

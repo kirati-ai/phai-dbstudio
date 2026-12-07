@@ -4,7 +4,7 @@ format = 1
 [form]
 name = "ConnectDialog"
 title = "Add Connection"
-size = [420, 290]
+size = [420, 386]
 theme = "../theme.css"
 icon = "phai-dbstudio.ico"
 start = "center"
@@ -154,23 +154,71 @@ bounds = [110, 184, 286, 23]
 page = 1
 
 [[control]]
+kind = "checkbox"
+id = "via_tunnel"
+text = "Through the web (PHP tunnel)"
+bounds = [110, 216, 286, 23]
+page = 1
+on_click = "tunnel_clicked"
+
+[[control]]
+kind = "label"
+id = "tunnel_label"
+text = "Address"
+bounds = [24, 248, 80, 23]
+page = 1
+
+[[control]]
+kind = "edit"
+id = "tunnel"
+bounds = [110, 246, 286, 23]
+placeholder = "https://example.com/phai-tunnel.php"
+enabled = false
+page = 1
+on_change = "fields_changed"
+
+[[control]]
+kind = "label"
+id = "tunnel_key_label"
+text = "Key"
+bounds = [24, 280, 80, 23]
+page = 1
+
+[[control]]
+kind = "edit"
+id = "tunnel_key"
+bounds = [110, 278, 196, 23]
+enabled = false
+page = 1
+on_change = "fields_changed"
+
+[[control]]
+kind = "button"
+id = "make_tunnel"
+text = "Make the file..."
+bounds = [312, 277, 84, 25]
+enabled = false
+page = 1
+on_click = "make_tunnel_clicked"
+
+[[control]]
 kind = "label"
 id = "result"
-bounds = [12, 220, 396, 23]
+bounds = [12, 316, 396, 23]
 class = "muted"
 
 [[control]]
 kind = "button"
 id = "test"
 text = "Test connection"
-bounds = [12, 252, 110, 25]
+bounds = [12, 348, 110, 25]
 on_click = "test_clicked"
 
 [[control]]
 kind = "button"
 id = "ok"
 text = "OK"
-bounds = [252, 252, 75, 25]
+bounds = [252, 348, 75, 25]
 class = "primary"
 on_click = "ok_clicked"
 
@@ -178,5 +226,5 @@ on_click = "ok_clicked"
 kind = "button"
 id = "cancel"
 text = "Cancel"
-bounds = [333, 252, 75, 25]
+bounds = [333, 348, 75, 25]
 dialog_result = "cancel"

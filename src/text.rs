@@ -34,6 +34,14 @@ pub static THAI: &[(&str, &str)] = &[
     ("Choose a file", "เลือกไฟล์"),
     ("An encrypted file needs its password", "ไฟล์ที่เข้ารหัสต้องใส่รหัสผ่าน"),
     ("Type the server's host", "พิมพ์ชื่อเครื่องหรือที่อยู่ของเซิร์ฟเวอร์"),
+    ("Through the web (PHP tunnel)", "ผ่านเว็บ (PHP tunnel)"),
+    ("Address", "ที่อยู่"),
+    ("Make the file...", "สร้างไฟล์..."),
+    ("The PHP tunnel reaches MySQL and MariaDB only", "PHP tunnel ต่อได้เฉพาะ MySQL และ MariaDB"),
+    ("Type the address of phai-tunnel.php on the website", "พิมพ์ที่อยู่ของ phai-tunnel.php บนเว็บไซต์"),
+    ("Make the file first, or type the key written in it", "สร้างไฟล์ก่อน หรือพิมพ์คีย์ที่เขียนอยู่ในไฟล์"),
+    ("A new file has a new key: a file made before stops answering this program. Make a new one?", "ไฟล์ใหม่มีคีย์ใหม่ ไฟล์ที่สร้างไว้ก่อนจะใช้กับโปรแกรมนี้ไม่ได้อีก สร้างใหม่หรือไม่?"),
+    ("Saved {0}: upload it beside the website, then type its address", "บันทึก {0} แล้ว: อัปโหลดไฟล์ไปไว้กับเว็บไซต์ แล้วพิมพ์ที่อยู่ของไฟล์"),
     ("Connected: {0}", "เชื่อมต่อได้: {0}"),
     ("Add Connection", "เพิ่มการเชื่อมต่อ"),
     ("Phai SQL file", "ไฟล์ Phai SQL"),
@@ -529,7 +537,7 @@ pub static THAI: &[(&str, &str)] = &[
 ];
 
 /// Names, the same in Thai.
-pub static KEEP: &[&str] = &["Phai Database Studio", "MySQL / MariaDB", "PostgreSQL", "MySQL", "MariaDB", "PhaiSQL Server", "Percona Server", "TiDB", "CockroachDB", "YugabyteDB", "TimescaleDB", "SQL Server", "Firebird", "Redis / Valkey / Garnet", "MongoDB", "SQL", "Query", "SELECT *", "SELECT", "INSERT", "UPDATE", "DELETE", "<<"];
+pub static KEEP: &[&str] = &["Phai Database Studio", "MySQL / MariaDB", "PostgreSQL", "MySQL", "MariaDB", "PhaiSQL Server", "Percona Server", "TiDB", "CockroachDB", "YugabyteDB", "TimescaleDB", "SQL Server", "Firebird", "Redis / Valkey / Garnet", "MongoDB", "SQL", "Query", "SELECT *", "SELECT", "INSERT", "UPDATE", "DELETE", "<<", "https://example.com/phai-tunnel.php"];
 
 /// Thai when started with `--thai`, else English.
 pub fn load() {

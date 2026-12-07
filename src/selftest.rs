@@ -47,6 +47,10 @@
 //!
 //! Keys are pressed as a person's come through the program's message loop: phai-ui's
 //! keys::translate, the Ctrl, Shift and Alt held for this thread alone (SetKeyboardState).
+//! - `tunnel` (PHAI_FILE_ANSWERS, PHAI_TUNNEL_URL, PHAI_TUNNEL_DB=port:user:password): File > Add
+//!   Connection, the Server tab, Through the web: Make the file... writes phai-tunnel.php and
+//!   fills the key; PostgreSQL through it refused; Test connection answers through PHP; OK adds
+//!   it, named "via" the tunnel's host, its databases listed.
 //! - `keys` (`--keys`): Set Up Key Slots, a person typed, the recovery key kept (written to the
 //!   `--selftest-out` file), the slots listed; a second person added; Close.
 
@@ -76,6 +80,7 @@ pub fn start() {
             "split_drag" => split_drag(),
             "empty" => empty(),
             "disconnect" => disconnect(),
+            "tunnel" => tunnel(),
             "server_explorer" => server_explorer(),
             "field" => field(),
             "field_drop" => field_drop(),
@@ -479,6 +484,53 @@ fn disconnect() -> Result<(), String> {
     wait_until("its databases and tables back", || (tree_nodes(tree).len() == all.len()).then_some(()))?;
     if crate::saved::setting("closed").is_some_and(|c| !c.is_empty()) {
         return Err("still remembered as disconnected".into());
+    }
+    Ok(())
+}
+
+/// The PHP tunnel from Add Connection to the explorer (the module's words say what is done).
+fn tunnel() -> Result<(), String> {
+    let url = std::env::var("PHAI_TUNNEL_URL").map_err(|_| "PHAI_TUNNEL_URL not set")?;
+    let login = std::env::var("PHAI_TUNNEL_DB").map_err(|_| "PHAI_TUNNEL_DB not set")?;
+    let mut f = login.splitn(3, ':');
+    let (port, user, password) = (f.next().and_then(|p| p.parse::<i32>().ok()).ok_or("PHAI_TUNNEL_DB's port")?, f.next().unwrap_or(""), f.next().unwrap_or(""));
+    let w = main_window()?;
+    menu(w, "Add Connection...")?;
+    let d = window("Add Connection")?;
+    phai_ui::ctl::TabControl(ctl(d, "kind_tabs")?).select_tab(1);
+    if enabled(d, "tunnel")? || enabled(d, "make_tunnel")? {
+        return Err("the tunnel's fields usable before Through the web is ticked".into());
+    }
+    tick(d, "via_tunnel", true)?;
+    click(d, "via_tunnel")?;
+    wait_until("the tunnel's fields usable", || enabled(d, "make_tunnel").ok().filter(|&on| on).map(|_| ()))?;
+    if text(d, "host")? != "localhost" {
+        return Err(format!("the host is {:?}, not the website's localhost", text(d, "host")?));
+    }
+    click(d, "make_tunnel")?;
+    let key = wait_until("the new file's key", || text(d, "tunnel_key").ok().filter(|k| k.len() == 64))?;
+    type_into(d, "tunnel", &url)?;
+    // Through the web reaches MySQL and MariaDB only.
+    phai_ui::ctl::ComboBox(ctl(d, "server_kind")?).set_selected_index(Some(5));
+    click(d, "test")?;
+    wait_text(d, "result", "MySQL and MariaDB only")?;
+    phai_ui::ctl::ComboBox(ctl(d, "server_kind")?).set_selected_index(Some(2));
+    type_into(d, "host", "127.0.0.1")?;
+    phai_ui::ctl::NumericUpDown(ctl(d, "port")?).set_value(port);
+    type_into(d, "user", user)?;
+    type_into(d, "password", password)?;
+    click(d, "test")?;
+    wait_text(d, "result", "Connected")?;
+    click(d, "ok")?;
+    gone("Add Connection")?;
+    let tree = ctl(w, "explorer")?;
+    let t = phai_ui::ctl::TreeView(tree);
+    let node = wait_until("the connection in the explorer", || tree_nodes(tree).into_iter().find(|(n, _)| t.node_text(*n).contains("via 127.0.0.1")))?;
+    let dbs = || t.children(node.0).iter().map(|c| t.node_text(*c)).collect::<Vec<String>>();
+    wait_until("its databases", || dbs().iter().any(|d| d == "tunnelled").then_some(())).map_err(|e| format!("{e}: {:?}", dbs()))?;
+    let saved = crate::saved::load();
+    if !saved.iter().any(|c| c.tunnel == url && c.tunnel_key == key) {
+        return Err("not remembered with its tunnel".into());
     }
     Ok(())
 }
