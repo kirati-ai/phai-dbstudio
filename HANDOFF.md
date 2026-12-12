@@ -1675,3 +1675,43 @@ Firebird, Redis, MongoDB.
   it); phai-sql's HANDOFF has it next. The program's own Create Database is not affected.
 - Not done: keys with a passphrase, RSA / ECDSA user keys, ssh-agent, Edit Connection (to forget a
   key without removing the connection).
+
+## 2026-12-12: Add Connection holds you to the server chosen (phai-sql's session, stopped partway: the weekly limit)
+
+The owner, trying Phai DB Studio against Phai SQL on 3307: "disconnect แล้วก็หายไปด้วยเลยนะ ... ถ้า สิ่งที่ระบุไว้ใน หน้าต่างไม่ตรง
+ก้ connect ไม่ได้นะ ไม่ต้องเลือกตัวใกล้เคียงมา", "ช่อง port มันแคบไปนะ", "ช่วงที่รอ load ให้เปลี่ยน cursor เป็น wait", "ถ้า ไม่ test
+connect จะ connect ไม่ได้ และปุ่ม ok ก็ไม่ต้องให้คลิกได้". **Built, tried by the owner, NOT committed** (stopped on the owner's word).
+
+Done (uncommitted, in this folder):
+- connect_dialog.phf: Port box 80 wide (was 50; host narrowed), "Make the file..." no longer clipped; a **Recent** combo at
+  the top (every control moved down 34, form 420x420); "PhaiSQL Server" is now **"Phai SQL"**; user no longer "root"
+  (nothing guessed); port, user, password, database, key, ssh_host_key send `fields_changed`; **OK starts disabled**.
+  connect_dialog_ui.rs written by `phai-studio --gen .` (not by hand).
+- connect_dialog.rs: PRODUCTS comes from phai-data. The product chosen is kept in Connection.product. Choosing Phai SQL
+  fills host/port from `phai_sql::server::running()` (the note its server writes) or says none runs. Test connection
+  asks the server what it is (`is_what_was_chosen`) and refuses a near one ("127.0.0.1:3307 is Phai SQL, not Percona
+  Server..."). **OK is enabled only while the fields equal the connection Test found working** (`tested`,
+  `ok_only_when_tested`, called from `say`, which every change handler calls); ok_clicked checks again (Enter).
+  `ConnectDialog::with_recent`, `not_what_was_chosen`, test `only_the_server_chosen` (Phai SQL in-process, and a real
+  MySQL 8.0 on 3310 when one runs: passed both halves).
+- main_window.rs: `fill` checks each server once per run (`verified`) before reading it; a wrong one gets a short node
+  ("It is X, not Y") and the whole sentence in the status bar. **Disconnect takes the connection out of the explorer**
+  (kept in connections.txt and `closed`), File > Connect opens Add Connection whose Recent lists them; all hidden: the
+  explorer says "N disconnected: Connect offers them in Recent". Adding one with the same kind/host/port/user/database/
+  tunnel/ssh replaces the kept one (the owner had two admin@3307 and three root ones).
+- Wait cursor (`let _busy = phai_ui::props::busy();`) at the top of fill, read_now, show_chosen, show_page,
+  run_sql_into, plan_into, design, rows, query, slots, database_diagram (main_window), run, plan (query_window), load,
+  save_rows (table_data), server_kind_changed and test_clicked.
+- source::label is now phai-data's `Connection::label()` ("Phai SQL · admin@127.0.0.1:3307"; was "... (MySQL)").
+  Settings' `closed` list holds old-style labels that no longer match: those connections show again once.
+- text.rs: Thai for the new sentences; "Phai SQL" in KEEP.
+
+Tests: `cargo test --release` 46/46 unit tests pass. **windows.rs: `a_connection_disconnected_and_connected_again`
+FAILS**: it expects a disconnected connection to stay in the explorer as "(disconnected)"; rewrite it for the new way
+(gone from the explorer, back through Connect > Recent). The rest of windows.rs had not finished when stopped.
+
+Next, in order: fix that window test and run windows.rs whole; Studio's check; commit these files by name (with
+phai-data's and phai-ui's changes in phai-studio first, since this needs them); the owner's saved connections 1-3
+(root@3306, root@3307, root@localhost:3306) have no product: they are taken as MySQL, right for 3306, wrong for
+3307 (it will say "It is Phai SQL, not MySQL"; remove it). Not done: an Edit Connection; Recent offers only
+disconnected ones, not every kept one.
