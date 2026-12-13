@@ -1715,3 +1715,12 @@ phai-data's and phai-ui's changes in phai-studio first, since this needs them); 
 (root@3306, root@3307, root@localhost:3306) have no product: they are taken as MySQL, right for 3306, wrong for
 3307 (it will say "It is Phai SQL, not MySQL"; remove it). Not done: an Edit Connection; Recent offers only
 disconnected ones, not every kept one.
+
+## 2026-12-13: phai-data's Result1 says each column's kind (Phai Studio's session)
+
+Studio's session (phs convert ก4.3, PDO for a site converted from PHP) gave phai-data's `Result1` a field `kinds`:
+each column's kind (Text, Int, Float, Bytes) where the database said it (MySQL's prepared statements, Phai SQL
+files; empty elsewhere: every value its text, as before). `src/engine.rs` builds a Result1, so its one literal got
+`..Default::default()` (commit "engine.rs: Result1's new kinds"); nothing else here changed, and the work of the
+session that is under way here (connect_dialog, main_window...) was left as it was. The grid could use `kinds` to
+right-align numbers.

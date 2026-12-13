@@ -123,7 +123,7 @@ impl Session {
                 true
             })
             .map_err(|e| e.to_string())?;
-        Ok((Result1 { columns, rows, affected: 0 }, cut))
+        Ok((Result1 { columns, rows, affected: 0, ..Default::default() }, cut))
     }
 }
 
