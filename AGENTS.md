@@ -138,6 +138,13 @@ everything is Rust, made through Phai Studio. No new C# or .NET work.
   "open source". Website copy never names other products to compare.
 - **Other people may be working in sibling repositories, or in this one, at the same time**: `git add` files by
   name, never `-A`; leave alone files someone else has changed and not committed.
+- **A blueprint is the design only.** It says what is built, its parts, how they fit, the phases and what
+  "done" means, in the present tense: no names, dates or quoted orders. An order that changes the design rewrites
+  that section (never added below the old text), and the order itself, with its date and reason, goes in the
+  repository's `docs/decisions.md` (added to only, each entry naming the section it changed); progress goes in HANDOFF.
+  A matter several projects share is written once, in the blueprint of the project that owns it, and the others link
+  to it instead of restating it. When two blueprints disagree, follow neither: ask the owner, then rewrite the side
+  that lost.
 - **Write down what you did**, as the repository's HANDOFF does, so the next person or AI can carry on.
 
 ## The Phai repositories
