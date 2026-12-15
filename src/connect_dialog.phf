@@ -4,7 +4,7 @@ format = 1
 [form]
 name = "ConnectDialog"
 title = "Add Connection"
-size = [420, 386]
+size = [420, 420]
 theme = "../theme.css"
 icon = "phai-dbstudio.ico"
 start = "center"
@@ -15,9 +15,21 @@ maximize_box = false
 minimize_box = false
 
 [[control]]
+kind = "label"
+id = "recent_label"
+text = "Recent"
+bounds = [12, 14, 80, 23]
+
+[[control]]
+kind = "combo"
+id = "recent"
+bounds = [98, 12, 310, 23]
+on_change = "recent_changed"
+
+[[control]]
 kind = "tabs"
 id = "kind_tabs"
-bounds = [12, 12, 396, 30]
+bounds = [12, 46, 396, 30]
 tabs = ["Phai SQL file", "Server", "SSH"]
 on_change = "kind_changed"
 
@@ -25,13 +37,13 @@ on_change = "kind_changed"
 kind = "label"
 id = "file_label"
 text = "File"
-bounds = [24, 58, 80, 23]
+bounds = [24, 92, 80, 23]
 page = 0
 
 [[control]]
 kind = "edit"
 id = "file"
-bounds = [110, 56, 210, 23]
+bounds = [110, 90, 210, 23]
 page = 0
 on_change = "fields_changed"
 
@@ -39,7 +51,7 @@ on_change = "fields_changed"
 kind = "button"
 id = "browse"
 text = "Browse..."
-bounds = [326, 55, 70, 25]
+bounds = [326, 89, 70, 25]
 page = 0
 on_click = "browse_clicked"
 
@@ -47,7 +59,7 @@ on_click = "browse_clicked"
 kind = "checkbox"
 id = "encrypted"
 text = "Encrypted"
-bounds = [110, 88, 200, 23]
+bounds = [110, 122, 200, 23]
 page = 0
 on_click = "encrypted_clicked"
 
@@ -55,29 +67,30 @@ on_click = "encrypted_clicked"
 kind = "label"
 id = "key_label"
 text = "Password"
-bounds = [24, 120, 80, 23]
+bounds = [24, 154, 80, 23]
 page = 0
 
 [[control]]
 kind = "edit"
 id = "key"
-bounds = [110, 118, 286, 23]
+bounds = [110, 152, 286, 23]
 enabled = false
 password = true
 page = 0
+on_change = "fields_changed"
 
 [[control]]
 kind = "label"
 id = "server_kind_label"
 text = "Kind"
-bounds = [24, 58, 80, 23]
+bounds = [24, 92, 80, 23]
 page = 1
 
 [[control]]
 kind = "combo"
 id = "server_kind"
-bounds = [110, 56, 286, 23]
-items = ["MySQL", "MariaDB", "PhaiSQL Server", "Percona Server", "TiDB", "PostgreSQL", "CockroachDB", "YugabyteDB", "TimescaleDB", "SQL Server", "Firebird", "Redis / Valkey / Garnet", "MongoDB"]
+bounds = [110, 90, 286, 23]
+items = ["MySQL", "MariaDB", "Phai SQL", "Percona Server", "TiDB", "PostgreSQL", "CockroachDB", "YugabyteDB", "TimescaleDB", "SQL Server", "Firebird", "Redis / Valkey / Garnet", "MongoDB"]
 page = 1
 on_change = "server_kind_changed"
 
@@ -85,14 +98,14 @@ on_change = "server_kind_changed"
 kind = "label"
 id = "host_label"
 text = "Host"
-bounds = [24, 90, 80, 23]
+bounds = [24, 124, 80, 23]
 page = 1
 
 [[control]]
 kind = "edit"
 id = "host"
 text = "127.0.0.1"
-bounds = [110, 88, 196, 23]
+bounds = [110, 122, 160, 23]
 page = 1
 on_change = "fields_changed"
 
@@ -100,64 +113,67 @@ on_change = "fields_changed"
 kind = "label"
 id = "port_label"
 text = "Port"
-bounds = [314, 90, 30, 23]
+bounds = [278, 124, 36, 23]
 page = 1
 
 [[control]]
 kind = "number"
 id = "port"
-bounds = [346, 88, 50, 23]
+bounds = [316, 122, 80, 23]
 min = 1
 max = 65535
 value = 3306
 page = 1
+on_change = "fields_changed"
 
 [[control]]
 kind = "label"
 id = "user_label"
 text = "User"
-bounds = [24, 122, 80, 23]
+bounds = [24, 156, 80, 23]
 page = 1
 
 [[control]]
 kind = "edit"
 id = "user"
-text = "root"
-bounds = [110, 120, 286, 23]
+bounds = [110, 154, 286, 23]
 page = 1
+on_change = "fields_changed"
 
 [[control]]
 kind = "label"
 id = "password_label"
 text = "Password"
-bounds = [24, 154, 80, 23]
+bounds = [24, 188, 80, 23]
 page = 1
 
 [[control]]
 kind = "edit"
 id = "password"
-bounds = [110, 152, 286, 23]
+bounds = [110, 186, 286, 23]
 password = true
 page = 1
+on_change = "fields_changed"
 
 [[control]]
 kind = "label"
 id = "database_label"
 text = "Database"
-bounds = [24, 186, 80, 23]
+bounds = [24, 220, 80, 23]
 page = 1
 
 [[control]]
 kind = "edit"
 id = "database"
-bounds = [110, 184, 286, 23]
+bounds = [110, 218, 286, 23]
 page = 1
+on_change = "fields_changed"
 
 [[control]]
 kind = "checkbox"
 id = "via_tunnel"
 text = "Through the web (PHP tunnel)"
-bounds = [110, 216, 286, 23]
+bounds = [110, 250, 286, 23]
 page = 1
 on_click = "tunnel_clicked"
 
@@ -165,13 +181,13 @@ on_click = "tunnel_clicked"
 kind = "label"
 id = "tunnel_label"
 text = "Address"
-bounds = [24, 248, 80, 23]
+bounds = [24, 282, 80, 23]
 page = 1
 
 [[control]]
 kind = "edit"
 id = "tunnel"
-bounds = [110, 246, 286, 23]
+bounds = [110, 280, 286, 23]
 placeholder = "https://example.com/phai-tunnel.php"
 enabled = false
 page = 1
@@ -181,13 +197,13 @@ on_change = "fields_changed"
 kind = "label"
 id = "tunnel_key_label"
 text = "Key"
-bounds = [24, 280, 80, 23]
+bounds = [24, 314, 80, 23]
 page = 1
 
 [[control]]
 kind = "edit"
 id = "tunnel_key"
-bounds = [110, 278, 196, 23]
+bounds = [110, 312, 152, 23]
 enabled = false
 page = 1
 on_change = "fields_changed"
@@ -196,7 +212,7 @@ on_change = "fields_changed"
 kind = "button"
 id = "make_tunnel"
 text = "Make the file..."
-bounds = [312, 277, 84, 25]
+bounds = [268, 311, 128, 25]
 enabled = false
 page = 1
 on_click = "make_tunnel_clicked"
@@ -205,7 +221,7 @@ on_click = "make_tunnel_clicked"
 kind = "checkbox"
 id = "via_ssh"
 text = "Through an SSH server"
-bounds = [110, 56, 286, 23]
+bounds = [110, 90, 286, 23]
 page = 2
 on_click = "ssh_clicked"
 
@@ -213,13 +229,13 @@ on_click = "ssh_clicked"
 kind = "label"
 id = "ssh_label"
 text = "SSH server"
-bounds = [24, 90, 80, 23]
+bounds = [24, 124, 80, 23]
 page = 2
 
 [[control]]
 kind = "edit"
 id = "ssh"
-bounds = [110, 88, 286, 23]
+bounds = [110, 122, 286, 23]
 placeholder = "user@host or user@host:22"
 enabled = false
 page = 2
@@ -229,13 +245,13 @@ on_change = "ssh_changed"
 kind = "label"
 id = "ssh_password_label"
 text = "Password"
-bounds = [24, 122, 80, 23]
+bounds = [24, 156, 80, 23]
 page = 2
 
 [[control]]
 kind = "edit"
 id = "ssh_password"
-bounds = [110, 120, 286, 23]
+bounds = [110, 154, 286, 23]
 password = true
 enabled = false
 page = 2
@@ -245,13 +261,13 @@ on_change = "ssh_changed"
 kind = "label"
 id = "ssh_key_label"
 text = "Key file"
-bounds = [24, 154, 80, 23]
+bounds = [24, 188, 80, 23]
 page = 2
 
 [[control]]
 kind = "edit"
 id = "ssh_key_file"
-bounds = [110, 152, 210, 23]
+bounds = [110, 186, 210, 23]
 placeholder = "id_ed25519"
 enabled = false
 page = 2
@@ -261,7 +277,7 @@ on_change = "ssh_changed"
 kind = "button"
 id = "ssh_browse"
 text = "Browse..."
-bounds = [326, 151, 70, 25]
+bounds = [326, 185, 70, 25]
 enabled = false
 page = 2
 on_click = "ssh_browse_clicked"
@@ -270,42 +286,44 @@ on_click = "ssh_browse_clicked"
 kind = "label"
 id = "ssh_host_key_label"
 text = "Server key"
-bounds = [24, 186, 80, 23]
+bounds = [24, 220, 80, 23]
 page = 2
 
 [[control]]
 kind = "edit"
 id = "ssh_host_key"
-bounds = [110, 184, 286, 23]
+bounds = [110, 218, 286, 23]
 read_only = true
 page = 2
+on_change = "fields_changed"
 
 [[control]]
 kind = "label"
 id = "ssh_hint"
 text = "Server tab: the host as the SSH server sees it, often 127.0.0.1"
-bounds = [24, 222, 372, 23]
+bounds = [24, 256, 372, 23]
 class = "muted"
 page = 2
 
 [[control]]
 kind = "label"
 id = "result"
-bounds = [12, 316, 396, 23]
+bounds = [12, 350, 396, 23]
 class = "muted"
 
 [[control]]
 kind = "button"
 id = "test"
 text = "Test connection"
-bounds = [12, 348, 110, 25]
+bounds = [12, 382, 110, 25]
 on_click = "test_clicked"
 
 [[control]]
 kind = "button"
 id = "ok"
+enabled = false
 text = "OK"
-bounds = [252, 348, 75, 25]
+bounds = [252, 382, 75, 25]
 class = "primary"
 on_click = "ok_clicked"
 
@@ -313,5 +331,5 @@ on_click = "ok_clicked"
 kind = "button"
 id = "cancel"
 text = "Cancel"
-bounds = [333, 348, 75, 25]
+bounds = [333, 382, 75, 25]
 dialog_result = "cancel"

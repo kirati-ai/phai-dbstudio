@@ -16,6 +16,7 @@ use windows::Win32::UI::WindowsAndMessaging as wm;
 /// Every English sentence this window shows - for the project's Thai table and its test.
 pub const TEXTS: &[&str] = &[
     "Add Connection",
+    "Recent",
     "Phai SQL file",
     "Server",
     "SSH",
@@ -26,7 +27,7 @@ pub const TEXTS: &[&str] = &[
     "Kind",
     "MySQL",
     "MariaDB",
-    "PhaiSQL Server",
+    "Phai SQL",
     "Percona Server",
     "TiDB",
     "PostgreSQL",
@@ -58,64 +59,73 @@ pub const TEXTS: &[&str] = &[
     "Cancel",
 ];
 
-const ID_KIND_CHANGED: i32 = 1000;
-const ID_FIELDS_CHANGED: i32 = 1001;
-const ID_BROWSE_CLICKED: i32 = 1002;
-const ID_ENCRYPTED_CLICKED: i32 = 1003;
-const ID_SERVER_KIND_CHANGED: i32 = 1004;
-const ID_TUNNEL_CLICKED: i32 = 1005;
-const ID_MAKE_TUNNEL_CLICKED: i32 = 1006;
-const ID_SSH_CLICKED: i32 = 1007;
-const ID_SSH_CHANGED: i32 = 1008;
-const ID_SSH_BROWSE_CLICKED: i32 = 1009;
-const ID_TEST_CLICKED: i32 = 1010;
-const ID_OK_CLICKED: i32 = 1011;
+const ID_RECENT_CHANGED: i32 = 1000;
+const ID_KIND_CHANGED: i32 = 1001;
+const ID_FIELDS_CHANGED: i32 = 1002;
+const ID_BROWSE_CLICKED: i32 = 1003;
+const ID_ENCRYPTED_CLICKED: i32 = 1004;
+const ID_SERVER_KIND_CHANGED: i32 = 1005;
+const ID_TUNNEL_CLICKED: i32 = 1006;
+const ID_MAKE_TUNNEL_CLICKED: i32 = 1007;
+const ID_SSH_CLICKED: i32 = 1008;
+const ID_SSH_CHANGED: i32 = 1009;
+const ID_SSH_BROWSE_CLICKED: i32 = 1010;
+const ID_TEST_CLICKED: i32 = 1011;
+const ID_OK_CLICKED: i32 = 1012;
 const ID_TOOLBAR: i32 = 1999;
-const CONTROL_KIND_TABS: i32 = 2000;
-const CONTROL_FILE_LABEL: i32 = 2001;
-const CONTROL_FILE: i32 = 2002;
-const CONTROL_BROWSE: i32 = 2003;
-const CONTROL_ENCRYPTED: i32 = 2004;
-const CONTROL_KEY_LABEL: i32 = 2005;
-const CONTROL_KEY: i32 = 2006;
-const CONTROL_SERVER_KIND_LABEL: i32 = 2007;
-const CONTROL_SERVER_KIND: i32 = 2008;
-const CONTROL_HOST_LABEL: i32 = 2009;
-const CONTROL_HOST: i32 = 2010;
-const CONTROL_PORT_LABEL: i32 = 2011;
-const CONTROL_PORT: i32 = 2012;
-const CONTROL_USER_LABEL: i32 = 2013;
-const CONTROL_USER: i32 = 2014;
-const CONTROL_PASSWORD_LABEL: i32 = 2015;
-const CONTROL_PASSWORD: i32 = 2016;
-const CONTROL_DATABASE_LABEL: i32 = 2017;
-const CONTROL_DATABASE: i32 = 2018;
-const CONTROL_VIA_TUNNEL: i32 = 2019;
-const CONTROL_TUNNEL_LABEL: i32 = 2020;
-const CONTROL_TUNNEL: i32 = 2021;
-const CONTROL_TUNNEL_KEY_LABEL: i32 = 2022;
-const CONTROL_TUNNEL_KEY: i32 = 2023;
-const CONTROL_MAKE_TUNNEL: i32 = 2024;
-const CONTROL_VIA_SSH: i32 = 2025;
-const CONTROL_SSH_LABEL: i32 = 2026;
-const CONTROL_SSH: i32 = 2027;
-const CONTROL_SSH_PASSWORD_LABEL: i32 = 2028;
-const CONTROL_SSH_PASSWORD: i32 = 2029;
-const CONTROL_SSH_KEY_LABEL: i32 = 2030;
-const CONTROL_SSH_KEY_FILE: i32 = 2031;
-const CONTROL_SSH_BROWSE: i32 = 2032;
-const CONTROL_SSH_HOST_KEY_LABEL: i32 = 2033;
-const CONTROL_SSH_HOST_KEY: i32 = 2034;
-const CONTROL_SSH_HINT: i32 = 2035;
-const CONTROL_RESULT: i32 = 2036;
-const CONTROL_TEST: i32 = 2037;
-const CONTROL_OK: i32 = 2038;
-const CONTROL_CANCEL: i32 = 2039;
+const CONTROL_RECENT_LABEL: i32 = 2000;
+const CONTROL_RECENT: i32 = 2001;
+const CONTROL_KIND_TABS: i32 = 2002;
+const CONTROL_FILE_LABEL: i32 = 2003;
+const CONTROL_FILE: i32 = 2004;
+const CONTROL_BROWSE: i32 = 2005;
+const CONTROL_ENCRYPTED: i32 = 2006;
+const CONTROL_KEY_LABEL: i32 = 2007;
+const CONTROL_KEY: i32 = 2008;
+const CONTROL_SERVER_KIND_LABEL: i32 = 2009;
+const CONTROL_SERVER_KIND: i32 = 2010;
+const CONTROL_HOST_LABEL: i32 = 2011;
+const CONTROL_HOST: i32 = 2012;
+const CONTROL_PORT_LABEL: i32 = 2013;
+const CONTROL_PORT: i32 = 2014;
+const CONTROL_USER_LABEL: i32 = 2015;
+const CONTROL_USER: i32 = 2016;
+const CONTROL_PASSWORD_LABEL: i32 = 2017;
+const CONTROL_PASSWORD: i32 = 2018;
+const CONTROL_DATABASE_LABEL: i32 = 2019;
+const CONTROL_DATABASE: i32 = 2020;
+const CONTROL_VIA_TUNNEL: i32 = 2021;
+const CONTROL_TUNNEL_LABEL: i32 = 2022;
+const CONTROL_TUNNEL: i32 = 2023;
+const CONTROL_TUNNEL_KEY_LABEL: i32 = 2024;
+const CONTROL_TUNNEL_KEY: i32 = 2025;
+const CONTROL_MAKE_TUNNEL: i32 = 2026;
+const CONTROL_VIA_SSH: i32 = 2027;
+const CONTROL_SSH_LABEL: i32 = 2028;
+const CONTROL_SSH: i32 = 2029;
+const CONTROL_SSH_PASSWORD_LABEL: i32 = 2030;
+const CONTROL_SSH_PASSWORD: i32 = 2031;
+const CONTROL_SSH_KEY_LABEL: i32 = 2032;
+const CONTROL_SSH_KEY_FILE: i32 = 2033;
+const CONTROL_SSH_BROWSE: i32 = 2034;
+const CONTROL_SSH_HOST_KEY_LABEL: i32 = 2035;
+const CONTROL_SSH_HOST_KEY: i32 = 2036;
+const CONTROL_SSH_HINT: i32 = 2037;
+const CONTROL_RESULT: i32 = 2038;
+const CONTROL_TEST: i32 = 2039;
+const CONTROL_OK: i32 = 2040;
+const CONTROL_CANCEL: i32 = 2041;
 
 /// The window and every control in it, by the ids the form gives them.
 pub struct ConnectDialogUi {
     pub hwnd: HWND,
     pub font: HFONT,
+    /// The Label `recent_label` on this window: `ui.recent_label.` lists what it can do.
+    /// ไทย: Label ชื่อ recent_label บนหน้าต่างนี้ - พิมพ์ ui.recent_label. แล้วเลือกได้ว่ามันทำอะไรได้บ้าง
+    pub recent_label: phai_ui::ctl::Label,
+    /// The ComboBox `recent` on this window: `ui.recent.` lists what it can do.
+    /// ไทย: ComboBox ชื่อ recent บนหน้าต่างนี้ - พิมพ์ ui.recent. แล้วเลือกได้ว่ามันทำอะไรได้บ้าง
+    pub recent: phai_ui::ctl::ComboBox,
     /// The TabControl `kind_tabs` on this window: `ui.kind_tabs.` lists what it can do.
     /// ไทย: TabControl ชื่อ kind_tabs บนหน้าต่างนี้ - พิมพ์ ui.kind_tabs. แล้วเลือกได้ว่ามันทำอะไรได้บ้าง
     pub kind_tabs: phai_ui::ctl::TabControl,
@@ -243,6 +253,7 @@ pub struct ConnectDialogUi {
 pub trait ConnectDialogEvents {
     /// The window is made and about to show.
     fn loaded(&mut self, ui: &ConnectDialogUi) {}
+    fn recent_changed(&mut self, ui: &ConnectDialogUi) {}
     fn kind_changed(&mut self, ui: &ConnectDialogUi) {}
     fn fields_changed(&mut self, ui: &ConnectDialogUi) {}
     fn browse_clicked(&mut self, ui: &ConnectDialogUi) {}
@@ -335,7 +346,7 @@ impl ConnectDialogUi {
             phai_ui::form::set_icon(hwnd, include_bytes!(concat!(env!("CARGO_MANIFEST_DIR"), "/phai-dbstudio.ico")));
             let style = wm::GetWindowLongW(hwnd, wm::GWL_STYLE) as u32;
             let ex = wm::GetWindowLongW(hwnd, wm::GWL_EXSTYLE) as u32;
-            let mut r = RECT { left: 0, top: 0, right: win::px(hwnd, 420), bottom: win::px(hwnd, 386) };
+            let mut r = RECT { left: 0, top: 0, right: win::px(hwnd, 420), bottom: win::px(hwnd, 420) };
             let _ = windows::Win32::UI::HiDpi::AdjustWindowRectExForDpi(&mut r, wm::WINDOW_STYLE(style), false, wm::WINDOW_EX_STYLE(ex), win::dpi(hwnd) as u32);
             let _ = wm::SetWindowPos(hwnd, None, 0, 0, r.right - r.left, r.bottom - r.top, wm::SWP_NOMOVE | wm::SWP_NOZORDER | wm::SWP_NOACTIVATE);
             if mdi_frame.is_some() {
@@ -364,171 +375,180 @@ impl ConnectDialogUi {
         let font = win::font(hwnd, 0, false);
         let dpi = win::dpi(hwnd);
         #[allow(unused_mut)]
-        let mut layout = Layout::new((420, 386));
+        let mut layout = Layout::new((420, 420));
+        let recent_label = win::label(hwnd, t("Recent"), CONTROL_RECENT_LABEL, font);
+        win::set_css(recent_label, "", "recent_label");
+        layout.add(recent_label, Item { bounds: Rect::new(12, 14, 80, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
+        let recent = win::combo_with(hwnd, CONTROL_RECENT, font, &[], false);
+        win::set_css(recent, "", "recent");
+        layout.add(recent, Item { bounds: Rect::new(98, 12, 310, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
         let kind_tabs = controls::tabs(hwnd, CONTROL_KIND_TABS, font, &[t("Phai SQL file"), t("Server"), t("SSH")]);
         win::set_css(kind_tabs, "", "kind_tabs");
-        layout.add(kind_tabs, Item { bounds: Rect::new(12, 12, 396, 30), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
+        layout.add(kind_tabs, Item { bounds: Rect::new(12, 46, 396, 30), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
         let file_label = win::label(hwnd, t("File"), CONTROL_FILE_LABEL, font);
         win::set_css(file_label, "", "file_label");
-        layout.add(file_label, Item { bounds: Rect::new(24, 58, 80, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
+        layout.add(file_label, Item { bounds: Rect::new(24, 92, 80, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
         let file = win::edit(hwnd, "", CONTROL_FILE, font, false);
         win::set_css(file, "", "file");
-        layout.add(file, Item { bounds: Rect::new(110, 56, 210, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
+        layout.add(file, Item { bounds: Rect::new(110, 90, 210, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
         let browse = win::button(hwnd, t("Browse..."), CONTROL_BROWSE, font, false);
         win::set_css(browse, "", "browse");
-        layout.add(browse, Item { bounds: Rect::new(326, 55, 70, 25), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
+        layout.add(browse, Item { bounds: Rect::new(326, 89, 70, 25), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
         let encrypted = win::checkbox(hwnd, t("Encrypted"), CONTROL_ENCRYPTED, font, false);
         win::set_css(encrypted, "", "encrypted");
-        layout.add(encrypted, Item { bounds: Rect::new(110, 88, 200, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
+        layout.add(encrypted, Item { bounds: Rect::new(110, 122, 200, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
         let key_label = win::label(hwnd, t("Password"), CONTROL_KEY_LABEL, font);
         win::set_css(key_label, "", "key_label");
-        layout.add(key_label, Item { bounds: Rect::new(24, 120, 80, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
+        layout.add(key_label, Item { bounds: Rect::new(24, 154, 80, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
         let key = win::edit(hwnd, "", CONTROL_KEY, font, true);
         win::set_css(key, "", "key");
         win::enable(key, false);
-        layout.add(key, Item { bounds: Rect::new(110, 118, 286, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
+        layout.add(key, Item { bounds: Rect::new(110, 152, 286, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
         let server_kind_label = win::label(hwnd, t("Kind"), CONTROL_SERVER_KIND_LABEL, font);
         win::set_css(server_kind_label, "", "server_kind_label");
         win::show_on_page(server_kind_label, false);
-        layout.add(server_kind_label, Item { bounds: Rect::new(24, 58, 80, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
-        let server_kind = win::combo_with(hwnd, CONTROL_SERVER_KIND, font, &[t("MySQL"), t("MariaDB"), t("PhaiSQL Server"), t("Percona Server"), t("TiDB"), t("PostgreSQL"), t("CockroachDB"), t("YugabyteDB"), t("TimescaleDB"), t("SQL Server"), t("Firebird"), t("Redis / Valkey / Garnet"), t("MongoDB")], false);
+        layout.add(server_kind_label, Item { bounds: Rect::new(24, 92, 80, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
+        let server_kind = win::combo_with(hwnd, CONTROL_SERVER_KIND, font, &[t("MySQL"), t("MariaDB"), t("Phai SQL"), t("Percona Server"), t("TiDB"), t("PostgreSQL"), t("CockroachDB"), t("YugabyteDB"), t("TimescaleDB"), t("SQL Server"), t("Firebird"), t("Redis / Valkey / Garnet"), t("MongoDB")], false);
         win::set_css(server_kind, "", "server_kind");
         win::show_on_page(server_kind, false);
-        layout.add(server_kind, Item { bounds: Rect::new(110, 56, 286, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
+        layout.add(server_kind, Item { bounds: Rect::new(110, 90, 286, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
         let host_label = win::label(hwnd, t("Host"), CONTROL_HOST_LABEL, font);
         win::set_css(host_label, "", "host_label");
         win::show_on_page(host_label, false);
-        layout.add(host_label, Item { bounds: Rect::new(24, 90, 80, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
+        layout.add(host_label, Item { bounds: Rect::new(24, 124, 80, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
         let host = win::edit(hwnd, "127.0.0.1", CONTROL_HOST, font, false);
         win::set_css(host, "", "host");
         win::show_on_page(host, false);
-        layout.add(host, Item { bounds: Rect::new(110, 88, 196, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
+        layout.add(host, Item { bounds: Rect::new(110, 122, 160, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
         let port_label = win::label(hwnd, t("Port"), CONTROL_PORT_LABEL, font);
         win::set_css(port_label, "", "port_label");
         win::show_on_page(port_label, false);
-        layout.add(port_label, Item { bounds: Rect::new(314, 90, 30, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
+        layout.add(port_label, Item { bounds: Rect::new(278, 124, 36, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
         let port = win::number(hwnd, CONTROL_PORT, font, 1, 65535, 3306);
         win::set_css(port, "", "port");
         win::show_on_page(port, false);
-        layout.add(port, Item { bounds: Rect::new(346, 88, 50, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
+        layout.add(port, Item { bounds: Rect::new(316, 122, 80, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
         let user_label = win::label(hwnd, t("User"), CONTROL_USER_LABEL, font);
         win::set_css(user_label, "", "user_label");
         win::show_on_page(user_label, false);
-        layout.add(user_label, Item { bounds: Rect::new(24, 122, 80, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
-        let user = win::edit(hwnd, "root", CONTROL_USER, font, false);
+        layout.add(user_label, Item { bounds: Rect::new(24, 156, 80, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
+        let user = win::edit(hwnd, "", CONTROL_USER, font, false);
         win::set_css(user, "", "user");
         win::show_on_page(user, false);
-        layout.add(user, Item { bounds: Rect::new(110, 120, 286, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
+        layout.add(user, Item { bounds: Rect::new(110, 154, 286, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
         let password_label = win::label(hwnd, t("Password"), CONTROL_PASSWORD_LABEL, font);
         win::set_css(password_label, "", "password_label");
         win::show_on_page(password_label, false);
-        layout.add(password_label, Item { bounds: Rect::new(24, 154, 80, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
+        layout.add(password_label, Item { bounds: Rect::new(24, 188, 80, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
         let password = win::edit(hwnd, "", CONTROL_PASSWORD, font, true);
         win::set_css(password, "", "password");
         win::show_on_page(password, false);
-        layout.add(password, Item { bounds: Rect::new(110, 152, 286, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
+        layout.add(password, Item { bounds: Rect::new(110, 186, 286, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
         let database_label = win::label(hwnd, t("Database"), CONTROL_DATABASE_LABEL, font);
         win::set_css(database_label, "", "database_label");
         win::show_on_page(database_label, false);
-        layout.add(database_label, Item { bounds: Rect::new(24, 186, 80, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
+        layout.add(database_label, Item { bounds: Rect::new(24, 220, 80, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
         let database = win::edit(hwnd, "", CONTROL_DATABASE, font, false);
         win::set_css(database, "", "database");
         win::show_on_page(database, false);
-        layout.add(database, Item { bounds: Rect::new(110, 184, 286, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
+        layout.add(database, Item { bounds: Rect::new(110, 218, 286, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
         let via_tunnel = win::checkbox(hwnd, t("Through the web (PHP tunnel)"), CONTROL_VIA_TUNNEL, font, false);
         win::set_css(via_tunnel, "", "via_tunnel");
         win::show_on_page(via_tunnel, false);
-        layout.add(via_tunnel, Item { bounds: Rect::new(110, 216, 286, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
+        layout.add(via_tunnel, Item { bounds: Rect::new(110, 250, 286, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
         let tunnel_label = win::label(hwnd, t("Address"), CONTROL_TUNNEL_LABEL, font);
         win::set_css(tunnel_label, "", "tunnel_label");
         win::show_on_page(tunnel_label, false);
-        layout.add(tunnel_label, Item { bounds: Rect::new(24, 248, 80, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
+        layout.add(tunnel_label, Item { bounds: Rect::new(24, 282, 80, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
         let tunnel = win::edit(hwnd, "", CONTROL_TUNNEL, font, false);
         win::set_css(tunnel, "", "tunnel");
         phai_ui::props::placeholder(tunnel, t("https://example.com/phai-tunnel.php"));
         win::enable(tunnel, false);
         win::show_on_page(tunnel, false);
-        layout.add(tunnel, Item { bounds: Rect::new(110, 246, 286, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
+        layout.add(tunnel, Item { bounds: Rect::new(110, 280, 286, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
         let tunnel_key_label = win::label(hwnd, t("Key"), CONTROL_TUNNEL_KEY_LABEL, font);
         win::set_css(tunnel_key_label, "", "tunnel_key_label");
         win::show_on_page(tunnel_key_label, false);
-        layout.add(tunnel_key_label, Item { bounds: Rect::new(24, 280, 80, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
+        layout.add(tunnel_key_label, Item { bounds: Rect::new(24, 314, 80, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
         let tunnel_key = win::edit(hwnd, "", CONTROL_TUNNEL_KEY, font, false);
         win::set_css(tunnel_key, "", "tunnel_key");
         win::enable(tunnel_key, false);
         win::show_on_page(tunnel_key, false);
-        layout.add(tunnel_key, Item { bounds: Rect::new(110, 278, 196, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
+        layout.add(tunnel_key, Item { bounds: Rect::new(110, 312, 152, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
         let make_tunnel = win::button(hwnd, t("Make the file..."), CONTROL_MAKE_TUNNEL, font, false);
         win::set_css(make_tunnel, "", "make_tunnel");
         win::enable(make_tunnel, false);
         win::show_on_page(make_tunnel, false);
-        layout.add(make_tunnel, Item { bounds: Rect::new(312, 277, 84, 25), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
+        layout.add(make_tunnel, Item { bounds: Rect::new(268, 311, 128, 25), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
         let via_ssh = win::checkbox(hwnd, t("Through an SSH server"), CONTROL_VIA_SSH, font, false);
         win::set_css(via_ssh, "", "via_ssh");
         win::show_on_page(via_ssh, false);
-        layout.add(via_ssh, Item { bounds: Rect::new(110, 56, 286, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
+        layout.add(via_ssh, Item { bounds: Rect::new(110, 90, 286, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
         let ssh_label = win::label(hwnd, t("SSH server"), CONTROL_SSH_LABEL, font);
         win::set_css(ssh_label, "", "ssh_label");
         win::show_on_page(ssh_label, false);
-        layout.add(ssh_label, Item { bounds: Rect::new(24, 90, 80, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
+        layout.add(ssh_label, Item { bounds: Rect::new(24, 124, 80, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
         let ssh = win::edit(hwnd, "", CONTROL_SSH, font, false);
         win::set_css(ssh, "", "ssh");
         phai_ui::props::placeholder(ssh, t("user@host or user@host:22"));
         win::enable(ssh, false);
         win::show_on_page(ssh, false);
-        layout.add(ssh, Item { bounds: Rect::new(110, 88, 286, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
+        layout.add(ssh, Item { bounds: Rect::new(110, 122, 286, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
         let ssh_password_label = win::label(hwnd, t("Password"), CONTROL_SSH_PASSWORD_LABEL, font);
         win::set_css(ssh_password_label, "", "ssh_password_label");
         win::show_on_page(ssh_password_label, false);
-        layout.add(ssh_password_label, Item { bounds: Rect::new(24, 122, 80, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
+        layout.add(ssh_password_label, Item { bounds: Rect::new(24, 156, 80, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
         let ssh_password = win::edit(hwnd, "", CONTROL_SSH_PASSWORD, font, true);
         win::set_css(ssh_password, "", "ssh_password");
         win::enable(ssh_password, false);
         win::show_on_page(ssh_password, false);
-        layout.add(ssh_password, Item { bounds: Rect::new(110, 120, 286, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
+        layout.add(ssh_password, Item { bounds: Rect::new(110, 154, 286, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
         let ssh_key_label = win::label(hwnd, t("Key file"), CONTROL_SSH_KEY_LABEL, font);
         win::set_css(ssh_key_label, "", "ssh_key_label");
         win::show_on_page(ssh_key_label, false);
-        layout.add(ssh_key_label, Item { bounds: Rect::new(24, 154, 80, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
+        layout.add(ssh_key_label, Item { bounds: Rect::new(24, 188, 80, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
         let ssh_key_file = win::edit(hwnd, "", CONTROL_SSH_KEY_FILE, font, false);
         win::set_css(ssh_key_file, "", "ssh_key_file");
         phai_ui::props::placeholder(ssh_key_file, t("id_ed25519"));
         win::enable(ssh_key_file, false);
         win::show_on_page(ssh_key_file, false);
-        layout.add(ssh_key_file, Item { bounds: Rect::new(110, 152, 210, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
+        layout.add(ssh_key_file, Item { bounds: Rect::new(110, 186, 210, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
         let ssh_browse = win::button(hwnd, t("Browse..."), CONTROL_SSH_BROWSE, font, false);
         win::set_css(ssh_browse, "", "ssh_browse");
         win::enable(ssh_browse, false);
         win::show_on_page(ssh_browse, false);
-        layout.add(ssh_browse, Item { bounds: Rect::new(326, 151, 70, 25), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
+        layout.add(ssh_browse, Item { bounds: Rect::new(326, 185, 70, 25), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
         let ssh_host_key_label = win::label(hwnd, t("Server key"), CONTROL_SSH_HOST_KEY_LABEL, font);
         win::set_css(ssh_host_key_label, "", "ssh_host_key_label");
         win::show_on_page(ssh_host_key_label, false);
-        layout.add(ssh_host_key_label, Item { bounds: Rect::new(24, 186, 80, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
+        layout.add(ssh_host_key_label, Item { bounds: Rect::new(24, 220, 80, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
         let ssh_host_key = win::edit(hwnd, "", CONTROL_SSH_HOST_KEY, font, false);
         win::set_css(ssh_host_key, "", "ssh_host_key");
         phai_ui::props::read_only(ssh_host_key, true);
         win::show_on_page(ssh_host_key, false);
-        layout.add(ssh_host_key, Item { bounds: Rect::new(110, 184, 286, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
+        layout.add(ssh_host_key, Item { bounds: Rect::new(110, 218, 286, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
         let ssh_hint = win::label(hwnd, t("Server tab: the host as the SSH server sees it, often 127.0.0.1"), CONTROL_SSH_HINT, font);
         win::set_css(ssh_hint, "muted", "ssh_hint");
         win::show_on_page(ssh_hint, false);
-        layout.add(ssh_hint, Item { bounds: Rect::new(24, 222, 372, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
+        layout.add(ssh_hint, Item { bounds: Rect::new(24, 256, 372, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
         let result = win::label(hwnd, t(""), CONTROL_RESULT, font);
         win::set_css(result, "muted", "result");
-        layout.add(result, Item { bounds: Rect::new(12, 316, 396, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
+        layout.add(result, Item { bounds: Rect::new(12, 350, 396, 23), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
         let test = win::button(hwnd, t("Test connection"), CONTROL_TEST, font, false);
         win::set_css(test, "", "test");
-        layout.add(test, Item { bounds: Rect::new(12, 348, 110, 25), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
+        layout.add(test, Item { bounds: Rect::new(12, 382, 110, 25), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
         let ok = win::button(hwnd, t("OK"), CONTROL_OK, font, false);
         win::set_css(ok, "primary", "ok");
-        layout.add(ok, Item { bounds: Rect::new(252, 348, 75, 25), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
+        win::enable(ok, false);
+        layout.add(ok, Item { bounds: Rect::new(252, 382, 75, 25), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
         let cancel = win::button(hwnd, t("Cancel"), CONTROL_CANCEL, font, false);
         win::set_css(cancel, "", "cancel");
-        layout.add(cancel, Item { bounds: Rect::new(333, 348, 75, 25), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
+        layout.add(cancel, Item { bounds: Rect::new(333, 382, 75, 25), dock: Dock::None, anchor: Anchor { left: true, top: true, right: false, bottom: false } });
         ConnectDialogUi {
             hwnd,
             font,
+            recent_label: phai_ui::ctl::Label(recent_label),
+            recent: phai_ui::ctl::ComboBox(recent),
             kind_tabs: phai_ui::ctl::TabControl(kind_tabs),
             file_label: phai_ui::ctl::Label(file_label),
             file: phai_ui::ctl::TextBox(file),
@@ -723,6 +743,7 @@ impl ConnectDialogUi {
     /// Every word again in the language now chosen - after `phai_ui::text::set_thai`.
     pub fn relabel(&self) {
         win::set_text(self.hwnd, t("Add Connection"));
+        win::set_text(self.recent_label, t("Recent"));
         controls::tabs_relabel(self.kind_tabs.hwnd(), &[t("Phai SQL file"), t("Server"), t("SSH")]);
         win::set_text(self.file_label, t("File"));
         win::set_text(self.browse, t("Browse..."));
@@ -810,12 +831,18 @@ extern "system" fn proc_<E: ConnectDialogEvents + 'static>(hwnd: HWND, msg: u32,
             match id {
                 1 => phai_ui::form::click(ui.ok.hwnd()), // Enter: AcceptButton
                 2 => phai_ui::form::click(ui.cancel.hwnd()), // Escape: CancelButton
+                CONTROL_RECENT if code == 1 => events.recent_changed(ui), // CBN_SELCHANGE
                 CONTROL_KIND_TABS => { ui.show_page(code as usize); events.kind_changed(ui); }
                 CONTROL_FILE if code == 0x0300 => events.fields_changed(ui), // EN_CHANGE, win::VALUE_CHANGED
                 CONTROL_BROWSE if code == 0 => events.browse_clicked(ui),
                 CONTROL_ENCRYPTED if code == 0 => events.encrypted_clicked(ui),
+                CONTROL_KEY if code == 0x0300 => events.fields_changed(ui), // EN_CHANGE, win::VALUE_CHANGED
                 CONTROL_SERVER_KIND if code == 1 => events.server_kind_changed(ui), // CBN_SELCHANGE
                 CONTROL_HOST if code == 0x0300 => events.fields_changed(ui), // EN_CHANGE, win::VALUE_CHANGED
+                CONTROL_PORT if code == 0x0300 => events.fields_changed(ui), // EN_CHANGE, win::VALUE_CHANGED
+                CONTROL_USER if code == 0x0300 => events.fields_changed(ui), // EN_CHANGE, win::VALUE_CHANGED
+                CONTROL_PASSWORD if code == 0x0300 => events.fields_changed(ui), // EN_CHANGE, win::VALUE_CHANGED
+                CONTROL_DATABASE if code == 0x0300 => events.fields_changed(ui), // EN_CHANGE, win::VALUE_CHANGED
                 CONTROL_VIA_TUNNEL if code == 0 => events.tunnel_clicked(ui),
                 CONTROL_TUNNEL if code == 0x0300 => events.fields_changed(ui), // EN_CHANGE, win::VALUE_CHANGED
                 CONTROL_TUNNEL_KEY if code == 0x0300 => events.fields_changed(ui), // EN_CHANGE, win::VALUE_CHANGED
@@ -825,6 +852,7 @@ extern "system" fn proc_<E: ConnectDialogEvents + 'static>(hwnd: HWND, msg: u32,
                 CONTROL_SSH_PASSWORD if code == 0x0300 => events.ssh_changed(ui), // EN_CHANGE, win::VALUE_CHANGED
                 CONTROL_SSH_KEY_FILE if code == 0x0300 => events.ssh_changed(ui), // EN_CHANGE, win::VALUE_CHANGED
                 CONTROL_SSH_BROWSE if code == 0 => events.ssh_browse_clicked(ui),
+                CONTROL_SSH_HOST_KEY if code == 0x0300 => events.fields_changed(ui), // EN_CHANGE, win::VALUE_CHANGED
                 CONTROL_TEST if code == 0 => events.test_clicked(ui),
                 CONTROL_OK if code == 0 => events.ok_clicked(ui),
                 CONTROL_CANCEL if code == 0 => { phai_ui::form::close_with(hwnd, phai_ui::form::DialogResult::Cancel); }

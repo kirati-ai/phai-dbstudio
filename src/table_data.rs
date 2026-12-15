@@ -52,6 +52,7 @@ impl TableData {
 
     /// The rows read again; what was typed and not saved is gone.
     fn load(&mut self, ui: &TableDataUi) {
+        let _busy = phai_ui::props::busy();
         let top = crate::options::get().edit_top;
         match self.b().load_top(top) {
             Ok(rows) => {
@@ -82,6 +83,7 @@ impl TableData {
 
     /// The grid's rows written back; true when they were (or nothing needed writing).
     fn save_rows(&mut self, ui: &TableDataUi) -> bool {
+        let _busy = phai_ui::props::busy();
         if self.view {
             return true;
         }

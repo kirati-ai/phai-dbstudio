@@ -43,6 +43,13 @@ pub static THAI: &[(&str, &str)] = &[
     ("A new file has a new key: a file made before stops answering this program. Make a new one?", "ไฟล์ใหม่มีคีย์ใหม่ ไฟล์ที่สร้างไว้ก่อนจะใช้กับโปรแกรมนี้ไม่ได้อีก สร้างใหม่หรือไม่?"),
     ("Saved {0}: upload it beside the website, then type its address", "บันทึก {0} แล้ว: อัปโหลดไฟล์ไปไว้กับเว็บไซต์ แล้วพิมพ์ที่อยู่ของไฟล์"),
     ("Connected: {0}", "เชื่อมต่อได้: {0}"),
+    ("Recent", "ล่าสุด"),
+    ("Test the connection first", "กด ทดสอบการเชื่อมต่อ ก่อน"),
+    ("{0} disconnected: Connect offers them in Recent", "ตัดการเชื่อมต่อไว้ {0} รายการ: กด Connect แล้วเลือกจาก ล่าสุด"),
+    ("It is {0}, not {1}", "เป็น {0} ไม่ใช่ {1}"),
+    ("Phai SQL runs on this computer at {0} ({1})", "Phai SQL ทำงานอยู่บนเครื่องนี้ที่ {0} ({1})"),
+    ("No Phai SQL server runs on this computer: type where it is", "ไม่พบ Phai SQL ทำงานอยู่บนเครื่องนี้ พิมพ์ที่อยู่ของเซิร์ฟเวอร์เอง"),
+    ("{0}:{1} is {2}, not {3}: choose {2} as the kind, or the address of a {3} server", "{0}:{1} เป็น {2} ไม่ใช่ {3} จึงไม่เชื่อมต่อ: เลือกชนิดเป็น {2} หรือใส่ที่อยู่ของเซิร์ฟเวอร์ {3}"),
     ("Add Connection", "เพิ่มการเชื่อมต่อ"),
     ("Phai SQL file", "ไฟล์ Phai SQL"),
     ("Server", "เซิร์ฟเวอร์"),
@@ -546,7 +553,7 @@ pub static THAI: &[(&str, &str)] = &[
 ];
 
 /// Names, the same in Thai.
-pub static KEEP: &[&str] = &["Phai Database Studio", "MySQL / MariaDB", "PostgreSQL", "MySQL", "MariaDB", "PhaiSQL Server", "Percona Server", "TiDB", "CockroachDB", "YugabyteDB", "TimescaleDB", "SQL Server", "Firebird", "Redis / Valkey / Garnet", "MongoDB", "SQL", "Query", "SELECT *", "SELECT", "INSERT", "UPDATE", "DELETE", "<<", "https://example.com/phai-tunnel.php", "user@host or user@host:22", "id_ed25519", "SSH"];
+pub static KEEP: &[&str] = &["Phai Database Studio", "MySQL / MariaDB", "PostgreSQL", "MySQL", "MariaDB", "Phai SQL", "Percona Server", "TiDB", "CockroachDB", "YugabyteDB", "TimescaleDB", "SQL Server", "Firebird", "Redis / Valkey / Garnet", "MongoDB", "SQL", "Query", "SELECT *", "SELECT", "INSERT", "UPDATE", "DELETE", "<<", "https://example.com/phai-tunnel.php", "user@host or user@host:22", "id_ed25519", "SSH"];
 
 /// Thai when started with `--thai`, else English.
 pub fn load() {

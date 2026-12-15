@@ -117,6 +117,7 @@ impl QueryWindowEvents for QueryWindow {
 
     /// The SQL run, waiting with a Cancel; its result shown.
     fn run(&mut self, ui: &QueryWindowUi) {
+        let _busy = phai_ui::props::busy();
         let sql = ui.sql.text();
         if sql.trim().is_empty() {
             return;
@@ -156,6 +157,7 @@ impl QueryWindowEvents for QueryWindow {
 
     /// Display Plan (Ctrl+L): the plan the database chooses for the query, without running it.
     fn plan(&mut self, ui: &QueryWindowUi) {
+        let _busy = phai_ui::props::busy();
         let sql = ui.sql.text();
         if sql.trim().is_empty() {
             return;

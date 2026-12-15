@@ -1,5 +1,12 @@
 # Phai Database Studio: the handoff
 
+## 2026-12-15: งานที่ค้างถูก commit ตามคำเจ้านาย (โดย session ของ Studio)
+
+Connect dialog ใหม่, ตรวจว่าเซิร์ฟเวอร์คือตัวที่เลือกก่อนอ่าน (`verified`, `is_what_was_chosen`), การเชื่อมต่อที่ตัดแล้วออกจาก explorer
+(Connect เสนอใน Recent) ของ session ก่อน commit ไว้ build ผ่าน test ผ่าน 77 จาก 78. **ที่ยังไม่ผ่าน:** `tests/windows.rs`
+`a_connection_disconnected_and_connected_again` เพราะ selftest `disconnect` (src/selftest.rs) ยังรอเห็นโหนด "(disconnected)" ตามแบบเก่า
+ต้องแก้ selftest ให้ตรงแบบใหม่: หลัง Disconnect ไม่มีโหนดนั้นใน explorer แล้วต่อกลับผ่าน Recent ของ Connect
+
 What was done, as SSMS and phpMyAdmin do it, what is not done yet, and the tests: a section each,
 the newest last. Until 2026-12-01 the program lived in phai-sql (`phai-sql/phai-dbstudio/`) and
 these sections were in phai-sql's HANDOFF.md, among the engine's; the ones about the program were

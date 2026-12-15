@@ -10,11 +10,11 @@ pub fn file(path: &str, password: Option<&str>) -> Connection {
     Connection { kind: Kind::Sqlite, host: path.to_string(), password: password.unwrap_or_default().to_string(), ..Default::default() }
 }
 
-/// How the explorer names a connection: the file's name (a lock when it is encrypted), or
-/// `user@host:port (MySQL)`.
+/// How the explorer names a connection: the file's name (a lock when it is encrypted), or the
+/// server as chosen, `Phai SQL · admin@127.0.0.1:3307`.
 pub fn label(c: &Connection) -> String {
     if c.kind != Kind::Sqlite {
-        return format!("{} ({})", c.label(), c.kind.name());
+        return c.label();
     }
     let p = std::path::Path::new(&c.host);
     let name = p.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_else(|| c.host.clone());

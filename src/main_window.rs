@@ -148,6 +148,9 @@ pub struct MainWindow {
     /// from them until they are connected again. Remembered in settings.txt (`closed`), so a
     /// large server left disconnected is not read as the program starts.
     closed: std::collections::HashSet<String>,
+    /// The connections whose server was found to be the one chosen (by label), this run: asked
+    /// once, as each is first read (`fill`); a server that is not is not read at all.
+    verified: std::collections::HashSet<String>,
     /// A server's nodes not read yet, by node: a database's tables, a table's fields, indexes and
     /// triggers - read as the node is opened (explorer_before_expand), as SSMS does. Its
     /// "Loading..." child shows the node's arrow until then.
@@ -198,6 +201,7 @@ impl MainWindow {
     /// The explorer made again from `connections`, drawn once when it is all there; `select`
     /// chosen again when it is still there.
     fn fill(&mut self, ui: &MainWindowUi, select: Option<&Item>) {
+        let _busy = phai_ui::props::busy();
         // Tables may have come or gone: the SQL boxes' words are read again when next wanted.
         self.words.clear();
         ui.explorer.suspend_layout();
@@ -209,14 +213,30 @@ impl MainWindow {
             // The pictures, in the form's `icons` order: a file, a server, a database, a table, a
             // view, a field, a key, a folder, an index, a trigger.
             let label = crate::source::label(s);
-            // Disconnected: its name alone, nothing asked of it.
+            // Disconnected: out of the explorer, as SSMS's; Connect offers it in Recent.
             if self.closed.contains(&label) {
-                let top = ui.explorer.nodes_add_with_icon(&format!("{label}  ({})", t("disconnected")), if s.kind == Kind::Sqlite { 0 } else { 1 });
-                self.nodes.push((top.0, Item::Connection(i)));
                 continue;
             }
             let top = ui.explorer.nodes_add_with_icon(&label, if s.kind == Kind::Sqlite { 0 } else { 1 });
             self.nodes.push((top.0, Item::Connection(i)));
+            // The server is the one chosen, or nothing is read from it (never a near one).
+            if s.kind != Kind::Sqlite && !self.verified.contains(&label) {
+                let said = match s.is_what_was_chosen() {
+                    Ok(Ok(())) => {
+                        self.verified.insert(label.clone());
+                        None
+                    }
+                    Ok(Err(is)) => Some((tf("It is {0}, not {1}", &[&is, &s.product_name()]), crate::connect_dialog::not_what_was_chosen(s, &is))),
+                    Err(e) => Some((e.clone(), e)),
+                };
+                // Short in the explorer (its width), whole in the status bar.
+                if let Some((short, whole)) = said {
+                    ui.status.set_part_text(0, &whole);
+                    let n = ui.explorer.nodes_add_under(top, &short);
+                    self.nodes.push((n.0, Item::Message(i)));
+                    continue;
+                }
+            }
             let databases = match s.databases() {
                 Ok(d) => d,
                 Err(e) => {
@@ -243,6 +263,11 @@ impl MainWindow {
                 }
             }
             ui.explorer.expand(top);
+        }
+        // Every connection disconnected: said where they are, not an empty explorer.
+        let hidden = connections.iter().filter(|c| self.closed.contains(&crate::source::label(c))).count();
+        if self.nodes.is_empty() && hidden > 0 {
+            ui.explorer.nodes_add(&tf("{0} disconnected: Connect offers them in Recent", &[&hidden.to_string()]));
         }
         ui.explorer.resume_layout();
         if let Some(want) = select {
@@ -278,11 +303,13 @@ impl MainWindow {
     /// A Query window on connection `i`'s `db`, `sql` in it; a window of its own, so several can
     /// be open beside this one.
     fn query(&mut self, ui: &MainWindowUi, i: usize, db: &str, sql: &str) {
+        let _busy = phai_ui::props::busy();
         QueryWindowUi::show(ui.hwnd, QueryWindow::new(self.connections[i].clone(), db, sql));
     }
 
     /// The Key Slots window for connection `i` (a file); its password follows what was done there.
     fn slots(&mut self, ui: &MainWindowUi, i: usize) {
+        let _busy = phai_ui::props::busy();
         if self.connections[i].kind != Kind::Sqlite {
             ui.alert(t("Key slots are for a Phai SQL file; a server keeps its own users"));
             return;
@@ -300,6 +327,7 @@ impl MainWindow {
 
     /// The rows of `table` in a window of its own.
     fn rows(&mut self, ui: &MainWindowUi, i: usize, db: &str, table: &str, view: bool) {
+        let _busy = phai_ui::props::busy();
         match TableData::new(self.connections[i].clone(), db, table, view) {
             Ok(d) => {
                 TableDataUi::show(ui.hwnd, d);
@@ -311,6 +339,7 @@ impl MainWindow {
     /// The Table Designer for `table` (`None`: a new one) in connection `i`'s `db`, until it is
     /// closed; the explorer read again when something was saved.
     fn design(&mut self, ui: &MainWindowUi, i: usize, db: &str, table: Option<&str>) {
+        let _busy = phai_ui::props::busy();
         let designer = match TableDesigner::new(self.connections[i].clone(), db, table) {
             Ok(d) => d,
             Err(e) => {
@@ -366,6 +395,7 @@ impl MainWindow {
 
     /// The right pane for what the explorer has chosen: a table's tabs, or a database's tables.
     fn show_chosen(&mut self, ui: &MainWindowUi) {
+        let _busy = phai_ui::props::busy();
         let chosen = self.chosen(ui);
         // A field chosen, as phpMyAdmin's tree opens a column: the column's own tabs - its change
         // form, and the values it holds.
@@ -805,6 +835,7 @@ impl MainWindow {
     /// Browse: the rows of the page now (Connection::page_sql: LIMIT and OFFSET, OFFSET ... FETCH,
     /// or a find), the filter applied to them.
     fn show_page(&mut self, ui: &MainWindowUi) {
+        let _busy = phai_ui::props::busy();
         let Some(s) = self.shown.clone() else { return };
         let c = &self.connections[s.i];
         let per = ui.browse.page_size().max(1);
@@ -840,6 +871,7 @@ impl MainWindow {
     /// The plan the database chooses for `sql` (not run) shown in the SQL tab's results; what
     /// is wrong in `said` when there is none (a statement that is not a query, a mistake).
     fn plan_into(&mut self, ui: &MainWindowUi, sql: String, db_tab: bool, said: phai_ui::ctl::Label) {
+        let _busy = phai_ui::props::busy();
         let Some((i, db)) = self.place(ui) else {
             said.set_text(t("Choose a connection or a database first"));
             return;
@@ -909,6 +941,7 @@ impl MainWindow {
     /// (the database's SQL tab's, or the table's), Messages, what it did in `said`. True when it
     /// changed something (the explorer is read again then).
     fn run_sql_into(&mut self, ui: &MainWindowUi, sql: String, db_tab: bool, said: phai_ui::ctl::Label) -> bool {
+        let _busy = phai_ui::props::busy();
         let Some((i, db)) = self.place(ui) else {
             said.set_text(t("Choose a connection or a database first"));
             return false;
@@ -1082,35 +1115,49 @@ impl MainWindowEvents for MainWindow {
     }
 
     fn add_connection(&mut self, ui: &MainWindowUi) {
-        if let (DialogResult::Ok, Some(ConnectDialog { chosen: Some(s), .. })) = ConnectDialogUi::show_dialog_for(ui.hwnd, ConnectDialog::default()) {
-            self.connections.push(s);
+        let recent: Vec<Connection> = self.connections.iter().filter(|c| self.closed.contains(&crate::source::label(c))).cloned().collect();
+        if let (DialogResult::Ok, Some(ConnectDialog { chosen: Some(s), .. })) = ConnectDialogUi::show_dialog_for(ui.hwnd, ConnectDialog::with_recent(recent)) {
+            // The same server, user and database as one kept (disconnected, or kept as another
+            // kind): that one, as typed now, not a second copy.
+            let label = crate::source::label(&s);
+            self.verified.remove(&label);
+            let same = |c: &Connection| c.kind == s.kind && c.host.eq_ignore_ascii_case(&s.host) && c.port == s.port && c.user == s.user && c.database == s.database && c.tunnel == s.tunnel && c.ssh == s.ssh;
+            let i = match self.connections.iter().position(same) {
+                Some(i) => {
+                    self.set_closed(i, false);
+                    self.verified.remove(&crate::source::label(&self.connections[i]));
+                    self.connections[i] = s;
+                    self.set_closed(i, false);
+                    i
+                }
+                None => {
+                    self.connections.push(s);
+                    self.connections.len() - 1
+                }
+            };
             self.remember(ui);
-            self.fill(ui, None);
+            self.fill(ui, Some(&Item::Connection(i)));
         }
     }
 
-    /// File > Connect: the chosen connection, disconnected, read again - its databases and tables
-    /// back in the explorer.
+    /// File > Connect: Add Connection, whose Recent offers the disconnected ones (they are out of
+    /// the explorer).
     fn open_connection(&mut self, ui: &MainWindowUi) {
-        let Some(i) = self.chosen(ui).map(|it| it.connection()) else {
-            ui.alert(t("Choose a connection first"));
-            return;
-        };
-        self.set_closed(i, false);
-        self.fill(ui, Some(&Item::Connection(i)));
+        self.add_connection(ui);
     }
 
-    /// File > Disconnect, as SSMS's Object Explorer: the chosen connection kept in the list, its
-    /// databases and tables taken from the explorer, nothing read from it until Connect. The
-    /// tabs that showed it go.
+    /// File > Disconnect, as SSMS's Object Explorer: the chosen connection taken out of the
+    /// explorer, kept (with its password) for Connect's Recent, nothing read from it until then.
+    /// The tabs that showed it go.
     fn close_connection(&mut self, ui: &MainWindowUi) {
         let Some(i) = self.chosen(ui).map(|it| it.connection()) else {
             ui.alert(t("Choose a connection first"));
             return;
         };
         self.set_closed(i, true);
+        self.verified.remove(&crate::source::label(&self.connections[i]));
         self.words.retain(|((c, _), _)| *c != i);
-        self.fill(ui, Some(&Item::Connection(i)));
+        self.fill(ui, None);
         ui.status.set_part_text(0, &tf("{0} disconnected", &[&crate::source::label(&self.connections[i])]));
     }
 
@@ -1469,6 +1516,7 @@ impl MainWindowEvents for MainWindow {
     }
 
     fn database_diagram(&mut self, ui: &MainWindowUi) {
+        let _busy = phai_ui::props::busy();
         // Ctrl+G typed in a SQL box is not for the diagram (SSMS's is Go To Line).
         if Self::key_in_sql(ui).is_some() {
             return;
@@ -2455,6 +2503,7 @@ impl MainWindow {
     /// Node `n`'s waiting part read now, its "Loading..." child taken away; remembered as opened.
     /// False when it had nothing waiting.
     fn read_now(&mut self, ui: &MainWindowUi, n: Node) -> bool {
+        let _busy = phai_ui::props::busy();
         let Some(what) = self.later.remove(&n.0) else { return false };
         for c in ui.explorer.children(n) {
             ui.explorer.remove(c);
