@@ -479,15 +479,24 @@ fn disconnect() -> Result<(), String> {
     phai_ui::ctl::TreeView(tree).select(top);
     menu(w, "Disconnect")?;
     let t = phai_ui::ctl::TreeView(tree);
-    wait_until("the connection alone, disconnected", || {
+    // out of the explorer, as SSMS's: nothing of it left, only the line that says where it went
+    wait_until("the connection out of the explorer", || {
         let now = tree_nodes(tree);
-        (now.len() == 1 && t.node_text(now[0].0).contains("(disconnected)")).then_some(())
+        now.iter().all(|(n, _)| !t.node_text(*n).contains(&name) || t.node_text(*n).contains("Recent")).then_some(())
     })
     .map_err(|e| format!("{e} ({:?})", tree_nodes(tree).iter().map(|(n, _)| t.node_text(*n)).collect::<Vec<_>>()))?;
     if crate::saved::setting("closed").as_deref() != Some(name.as_str()) {
         return Err(format!("not remembered: {:?}", crate::saved::setting("closed")));
     }
+    // Connect: Add Connection, its Recent offering the disconnected one
     menu(w, "Connect")?;
+    let d = window("Add Connection")?;
+    choose(d, "recent", 0)?;
+    // OK only once Test connection has found it working
+    click(d, "test")?;
+    wait_until("tested", || enabled(d, "ok").ok().filter(|&on| on).map(|_| ()))?;
+    click(d, "ok")?;
+    gone("Add Connection")?;
     wait_until("its databases and tables back", || (tree_nodes(tree).len() == all.len()).then_some(()))?;
     if crate::saved::setting("closed").is_some_and(|c| !c.is_empty()) {
         return Err("still remembered as disconnected".into());
@@ -554,7 +563,7 @@ fn ssh() -> Result<(), String> {
     let port: i32 = port.parse().map_err(|_| "PHAI_SSH_DB's port")?;
     let w = main_window()?;
     menu(w, t("Add Connection..."))?;
-    let d = window(t("Add Connection"))?;
+    let d = window("Add Connection")?;
     let tabs = phai_ui::ctl::TabControl(ctl(d, "kind_tabs")?);
     tabs.select_tab(1);
     phai_ui::ctl::ComboBox(ctl(d, "server_kind")?).set_selected_index(Some(2));
