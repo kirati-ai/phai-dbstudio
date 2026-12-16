@@ -1,5 +1,11 @@
 # Phai Database Studio: the handoff
 
+## 2026-12-17: os/*_ui.rs เขียนใหม่ด้วย Studio รุ่นใหม่ (session ของ Studio, sub-agent; แม่แก้ลูก)
+
+- **f3575e0** `phai-studio linux .` เขียน src/os/{key_slots_window,main_window,options_window,user_dialog}_ui.rs ใหม่: Studio รุ่นนี้ส่งตัวหนา/ขนาด
+  ของ label ไป Linux ด้วย `form::set_font` (Studio c29080f) check ของสวนจึงเตือนว่าโค้ดไม่ตรงกับที่ Studio เขียน; musl check ผ่าน ไม่มีโค้ดของโปรแกรมเปลี่ยน
+- ถ้าฟอร์มเปลี่ยนอีก: `phai-studio --gen .` (เขียนทั้ง Windows และ os/) แล้ว build ทั้งสองระบบ
+
 ## 2026-12-17: หน้าต่างที่สองเปิดบน Linux (session ของ Studio, sub-agent)
 
 **ผล:** Studio (phai_ui::os) ให้แต่ละหน้าต่างมี control ของมันเอง และ `show`/`show_dialog`/`show_dialog_for` เปิดหน้าต่างของมันเอง
