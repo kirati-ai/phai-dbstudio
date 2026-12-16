@@ -1761,3 +1761,13 @@ The owner: "Prepare 1.1.0", "เปลี่ยนชื่อเป็นชื
 - Tests: `cargo test` before the change 46 + 32 pass; after it 46 + 32 pass (the windows 180 s).
 - Not done: the installers on the site and the site uploaded (the owner's word); the Start menu's Thai name and
   the program's own version info (Studio's request); installing 1.1.0 over 1.0.1 was not tried.
+
+## 2026-12-16: 1.1.0 on phai-dbstudio.monrak.net (phai-sql's session, the owner: "Upload both")
+
+- `bash site/deploy.sh`: the site and both installers. Checked live: latest.json says 1.1.0 with the full setup's
+  SHA-256 (what Help > Check for Updates reads), /download/setup and /download/lite answer 302 to files/, and both
+  files downloaded from files/ have the size and SHA-256 made here.
+- Found at 375 px: the Thai name in the header ran over the GitHub link and pushed Download off the edge. site.css
+  (site/, not in git) under 520 px: GitHub hidden in the header (it is in the hero), smaller gaps, the name on one
+  line; uploaded alone and seen in Thai and English.
+- Not tried: updating an installed 1.0.1 through Help > Check for Updates.
