@@ -211,6 +211,7 @@ impl KeySlotsWindowUi {
         let (hwnd, area) = form::window("KeySlotsWindow", t("Key Slots"), (640, 420), main);
         form::stack_when_narrow(area);
         let file_label = form::control(area, "label", "file_label", "", "", Place { x: 12, y: 12, w: 616, h: 23, anchor: "left top right", dock: "none", within: (640, 420), phone: "read" });
+        form::set_font(file_label, 0, true);
         let state = form::control(area, "label", "state", "muted", "", Place { x: 12, y: 36, w: 616, h: 23, anchor: "left top right", dock: "none", within: (640, 420), phone: "read" });
         let slots = form::control(area, "list", "slots", "", "", Place { x: 12, y: 66, w: 470, h: 300, anchor: "all", dock: "none", within: (640, 420), phone: "read" });
         form::set_columns(slots, &[(t("Name"), 190), (t("Kind"), 140), (t("Added"), 120)]);

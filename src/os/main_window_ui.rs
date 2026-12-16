@@ -852,6 +852,7 @@ impl MainWindowUi {
         phai_ui::grid::set_column(fields, 5, phai_ui::grid::Column { allow_sort: false, ..phai_ui::grid::Column::new() });
         form::set_page(fields, "detail_tabs", 1);
         let indexes_label = form::control(area, "label", "indexes_label", "", t("Indexes"), Place { x: 296, y: 217, w: 300, h: 20, anchor: "left bottom", dock: "none", within: (1000, 620), phone: "read" });
+        form::set_font(indexes_label, 0, true);
         form::set_page(indexes_label, "detail_tabs", 1);
         let s_add_index = form::control(area, "button", "s_add_index", "", t("Add"), Place { x: 822, y: 214, w: 80, h: 25, anchor: "right bottom", dock: "none", within: (1000, 620), phone: "read" });
         form::set_page(s_add_index, "detail_tabs", 1);
@@ -864,6 +865,7 @@ impl MainWindowUi {
         phai_ui::grid::set_column(indexes, 2, phai_ui::grid::Column { align: phai_ui::grid::Align::Center, editor: phai_ui::grid::Editor::Check, allow_sort: false, ..phai_ui::grid::Column::new() });
         form::set_page(indexes, "detail_tabs", 1);
         let fkeys_label = form::control(area, "label", "fkeys_label", "", t("Foreign keys"), Place { x: 296, y: 325, w: 300, h: 20, anchor: "left bottom", dock: "none", within: (1000, 620), phone: "read" });
+        form::set_font(fkeys_label, 0, true);
         form::set_page(fkeys_label, "detail_tabs", 1);
         let s_add_fkey = form::control(area, "button", "s_add_fkey", "", t("Add"), Place { x: 822, y: 322, w: 80, h: 25, anchor: "right bottom", dock: "none", within: (1000, 620), phone: "read" });
         form::set_page(s_add_fkey, "detail_tabs", 1);
@@ -879,11 +881,13 @@ impl MainWindowUi {
         phai_ui::grid::set_column(fkeys, 5, phai_ui::grid::Column { editor: phai_ui::grid::Editor::Combo(vec!["NO ACTION".to_string(), "RESTRICT".to_string(), "CASCADE".to_string(), "SET NULL".to_string(), "SET DEFAULT".to_string()]), allow_sort: false, ..phai_ui::grid::Column::new() });
         form::set_page(fkeys, "detail_tabs", 1);
         let s_sql_label = form::control(area, "label", "s_sql_label", "", t("The SQL it runs"), Place { x: 296, y: 433, w: 300, h: 20, anchor: "left bottom", dock: "none", within: (1000, 620), phone: "read" });
+        form::set_font(s_sql_label, 0, true);
         form::set_page(s_sql_label, "detail_tabs", 1);
         let s_sql = form::control(area, "textarea", "s_sql", "", "", Place { x: 296, y: 457, w: 692, h: 70, anchor: "left bottom right", dock: "none", within: (1000, 620), phone: "read" });
         form::set_page(s_sql, "detail_tabs", 1);
         phai_ui::ctl::TextBox(s_sql).set_read_only(true);
         let sql_title = form::control(area, "label", "sql_title", "", t("Run SQL query/queries on the table:"), Place { x: 296, y: 74, w: 516, h: 20, anchor: "left top right", dock: "none", within: (1000, 620), phone: "read" });
+        form::set_font(sql_title, 0, true);
         form::set_page(sql_title, "detail_tabs", 2);
         let sql = form::control(area, "textarea", "sql", "", "", Place { x: 296, y: 98, w: 516, h: 150, anchor: "left top right", dock: "none", within: (1000, 620), phone: "read" });
         form::set_page(sql, "detail_tabs", 2);
@@ -935,6 +939,7 @@ impl MainWindowUi {
         phai_ui::ctl::TextBox(sql_text).set_read_only(true);
         phai_ui::ctl::Control::set_visible(phai_ui::ctl::Label(sql_text), false);
         let sql_messages_label = form::control(area, "label", "sql_messages_label", "", t("Messages"), Place { x: 296, y: 474, w: 200, h: 20, anchor: "left bottom", dock: "none", within: (1000, 620), phone: "read" });
+        form::set_font(sql_messages_label, 0, true);
         form::set_page(sql_messages_label, "detail_tabs", 2);
         let sql_messages = form::control(area, "textarea", "sql_messages", "", "", Place { x: 296, y: 496, w: 692, h: 64, anchor: "left bottom right", dock: "none", within: (1000, 620), phone: "read" });
         form::set_page(sql_messages, "detail_tabs", 2);
@@ -1000,6 +1005,7 @@ impl MainWindowUi {
         let copy_go = form::control(area, "button", "copy_go", "", t("Copy"), Place { x: 856, y: 109, w: 75, h: 25, anchor: "", dock: "none", within: (1000, 620), phone: "read" });
         form::set_page(copy_go, "detail_tabs", 7);
         let maintenance_label = form::control(area, "label", "maintenance_label", "", t("Maintenance"), Place { x: 296, y: 154, w: 300, h: 20, anchor: "", dock: "none", within: (1000, 620), phone: "read" });
+        form::set_font(maintenance_label, 0, true);
         form::set_page(maintenance_label, "detail_tabs", 7);
         let check_db = form::control(area, "button", "check_db", "", t("Check"), Place { x: 296, y: 178, w: 130, h: 25, anchor: "left top", dock: "none", within: (1000, 620), phone: "read" });
         form::set_page(check_db, "detail_tabs", 7);
@@ -1050,6 +1056,7 @@ impl MainWindowUi {
         phai_ui::ctl::TextBox(db_sql_text).set_read_only(true);
         phai_ui::ctl::Control::set_visible(phai_ui::ctl::Label(db_sql_text), false);
         let db_sql_messages_label = form::control(area, "label", "db_sql_messages_label", "", t("Messages"), Place { x: 296, y: 474, w: 200, h: 20, anchor: "left bottom", dock: "none", within: (1000, 620), phone: "read" });
+        form::set_font(db_sql_messages_label, 0, true);
         form::set_page(db_sql_messages_label, "db_tabs", 1);
         let db_sql_messages = form::control(area, "textarea", "db_sql_messages", "", "", Place { x: 296, y: 496, w: 692, h: 64, anchor: "left bottom right", dock: "none", within: (1000, 620), phone: "read" });
         form::set_page(db_sql_messages, "db_tabs", 1);
@@ -1085,6 +1092,7 @@ impl MainWindowUi {
         form::set_page(users, "db_tabs", 4);
         phai_ui::ctl::TextBox(users).set_read_only(true);
         let enc_state = form::control(area, "label", "enc_state", "", "", Place { x: 296, y: 78, w: 692, h: 22, anchor: "left top right", dock: "none", within: (1000, 620), phone: "read" });
+        form::set_font(enc_state, 0, true);
         form::set_page(enc_state, "db_tabs", 5);
         let enc_note = form::control(area, "label", "enc_note", "muted", t("AES-256 as SQLCipher 4 encrypts: the file opens in SQLCipher with the same key. Without the key, nobody reads it - keep it safe."), Place { x: 296, y: 104, w: 692, h: 20, anchor: "left top right", dock: "none", within: (1000, 620), phone: "read" });
         form::set_page(enc_note, "db_tabs", 5);
@@ -1147,6 +1155,7 @@ impl MainWindowUi {
         let fc_result = form::control(area, "label", "fc_result", "muted", "", Place { x: 670, y: 269, w: 318, h: 20, anchor: "left top right", dock: "none", within: (1000, 620), phone: "read" });
         form::set_page(fc_result, "field_tabs", 0);
         let fc_sql_label = form::control(area, "label", "fc_sql_label", "", t("The SQL it runs"), Place { x: 308, y: 306, w: 300, h: 20, anchor: "", dock: "none", within: (1000, 620), phone: "read" });
+        form::set_font(fc_sql_label, 0, true);
         form::set_page(fc_sql_label, "field_tabs", 0);
         let fc_sql = form::control(area, "textarea", "fc_sql", "", "", Place { x: 296, y: 330, w: 692, h: 230, anchor: "all", dock: "none", within: (1000, 620), phone: "read" });
         form::set_page(fc_sql, "field_tabs", 0);

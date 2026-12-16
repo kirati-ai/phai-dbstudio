@@ -225,12 +225,14 @@ impl UserDialogUi {
         let again = form::control(area, "edit", "again", "", "", Place { x: 148, y: 76, w: 360, h: 23, anchor: "", dock: "none", within: (520, 470), phone: "read" });
         form::set_password(again);
         let from_label = form::control(area, "label", "from_label", "", t("Can connect from"), Place { x: 12, y: 114, w: 300, h: 20, anchor: "", dock: "none", within: (520, 470), phone: "read" });
+        form::set_font(from_label, 0, true);
         let from_local = form::control(area, "radio", "from_local", "", t("This computer only (localhost)"), Place { x: 24, y: 138, w: 480, h: 23, anchor: "", dock: "none", within: (520, 470), phone: "read" });
         form::set_radio_group(from_local, "UserDialog", 1);
         form::set_checked(from_local, true);
         let from_any = form::control(area, "radio", "from_any", "", t("Any computer on the network (%)"), Place { x: 24, y: 162, w: 480, h: 23, anchor: "", dock: "none", within: (520, 470), phone: "read" });
         form::set_radio_group(from_any, "UserDialog", 1);
         let rights_label = form::control(area, "label", "rights_label", "", t("Rights"), Place { x: 12, y: 198, w: 300, h: 20, anchor: "", dock: "none", within: (520, 470), phone: "read" });
+        form::set_font(rights_label, 0, true);
         let right_all = form::control(area, "radio", "right_all", "", t("Every right: ALL PRIVILEGES ON *.* (an owner)"), Place { x: 24, y: 222, w: 480, h: 23, anchor: "", dock: "none", within: (520, 470), phone: "read" });
         form::set_radio_group(right_all, "UserDialog", 2);
         let right_read = form::control(area, "radio", "right_read", "", t("Read only the tables ticked (SELECT)"), Place { x: 24, y: 246, w: 480, h: 23, anchor: "", dock: "none", within: (520, 470), phone: "read" });

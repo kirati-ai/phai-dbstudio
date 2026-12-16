@@ -345,6 +345,7 @@ impl OptionsWindowUi {
         form::set_tabs(page_tabs, area, &[t("General"), t("Fonts and Colors"), t("SQL Editor"), t("Query Execution"), t("Query Results"), t("Results to Grid"), t("Results to Text"), t("Commands")]);
         phai_ui::props::tab_strip(page_tabs, false);
         let heading = form::control(area, "label", "heading", "", "", Place { x: 224, y: 12, w: 484, h: 23, anchor: "", dock: "none", within: (720, 500), phone: "read" });
+        form::set_font(heading, 0, true);
         let language_label = form::control(area, "label", "language_label", "", t("Language"), Place { x: 224, y: 48, w: 300, h: 23, anchor: "", dock: "none", within: (720, 500), phone: "read" });
         form::set_page(language_label, "page_tabs", 0);
         let english = form::control(area, "radio", "english", "", t("English"), Place { x: 240, y: 74, w: 300, h: 23, anchor: "", dock: "none", within: (720, 500), phone: "read" });
