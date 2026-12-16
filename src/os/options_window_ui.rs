@@ -193,23 +193,27 @@ impl OptionsWindowUi {
         Self::make(true, events)
     }
 
-    /// Shows this window beside the main one - as `Show()`. Not on Linux yet: the person is told so.
-    pub fn show<E: OptionsWindowEvents + 'static>(_owner: HWND, _events: E) -> HWND {
-        form::second_window(t("Options"));
-        HWND::default()
+    /// Shows this window beside `owner` (another window of the program) and returns at once, as `Show()`
+    /// in WinForms. Closing it leaves the program running.
+    pub fn show<E: OptionsWindowEvents + 'static>(owner: HWND, events: E) -> HWND {
+        let (hwnd, host) = Self::make_host(false, events);
+        form::show(owner, hwnd, Box::new(host));
+        hwnd
     }
 
-    /// Shows this window over its owner and waits - as `ShowDialog()`. Not on Linux yet: the person is
-    /// told so, and the answer is `Cancel`, as a window closed without an answer.
-    pub fn show_dialog<E: OptionsWindowEvents + 'static>(_owner: HWND, _events: E) -> form::DialogResult {
-        form::second_window(t("Options"));
-        form::DialogResult::Cancel
+    /// Shows this window over `owner` and waits until it is closed, `owner` taking no input meanwhile -
+    /// as `ShowDialog()` in WinForms. What it answers: the DialogResult of the button that closed it, or
+    /// `Cancel`.
+    pub fn show_dialog<E: OptionsWindowEvents + 'static>(owner: HWND, events: E) -> form::DialogResult {
+        Self::show_dialog_for(owner, events).0
     }
 
-    /// As [`Self::show_dialog`], `events` given back when the window has closed. Not on Linux yet.
-    pub fn show_dialog_for<E: OptionsWindowEvents + 'static>(_owner: HWND, _events: E) -> (form::DialogResult, Option<E>) {
-        form::second_window(t("Options"));
-        (form::DialogResult::Cancel, None)
+    /// As [`Self::show_dialog`], `events` given back when the window has closed - to read what was typed
+    /// in it, as a WinForms form's fields after `ShowDialog()`.
+    pub fn show_dialog_for<E: OptionsWindowEvents + 'static>(owner: HWND, events: E) -> (form::DialogResult, Option<E>) {
+        let (hwnd, host) = Self::make_host(false, events);
+        let answer = form::show_dialog(owner, hwnd);
+        (answer, Rc::try_unwrap(host).ok().map(|h| h.into_inner().events))
     }
 
     /// Closes the window.
@@ -325,6 +329,13 @@ impl OptionsWindowUi {
     }
 
     fn make<E: OptionsWindowEvents + 'static>(main: bool, events: E) -> HWND {
+        let (hwnd, host) = Self::make_host(main, events);
+        // The window's program lives as long as the program does.
+        std::mem::forget(host);
+        hwnd
+    }
+
+    fn make_host<E: OptionsWindowEvents + 'static>(main: bool, events: E) -> (HWND, Rc<RefCell<Host<E>>>) {
         form::start();
         let (hwnd, area) = form::window("OptionsWindow", t("Options"), (720, 500), main);
         form::stack_when_narrow(area);
@@ -332,6 +343,7 @@ impl OptionsWindowUi {
         phai_ui::tree::set_lines(pages, &[]);
         let page_tabs = form::control(area, "tabs", "page_tabs", "", "", Place { x: 12, y: 466, w: 696, h: 26, anchor: "", dock: "none", within: (720, 500), phone: "read" });
         form::set_tabs(page_tabs, area, &[t("General"), t("Fonts and Colors"), t("SQL Editor"), t("Query Execution"), t("Query Results"), t("Results to Grid"), t("Results to Text"), t("Commands")]);
+        phai_ui::props::tab_strip(page_tabs, false);
         let heading = form::control(area, "label", "heading", "", "", Place { x: 224, y: 12, w: 484, h: 23, anchor: "", dock: "none", within: (720, 500), phone: "read" });
         let language_label = form::control(area, "label", "language_label", "", t("Language"), Place { x: 224, y: 48, w: 300, h: 23, anchor: "", dock: "none", within: (720, 500), phone: "read" });
         form::set_page(language_label, "page_tabs", 0);
@@ -527,6 +539,7 @@ impl OptionsWindowUi {
         form::on(ui.cancel.hwnd(), "click", call(&me, |e: &mut E, ui: &OptionsWindowUi| e.cancel_clicked(ui)));
         let host = Rc::new(RefCell::new(Host { ui, events }));
         let _ = me.set(Rc::downgrade(&host));
+        form::set_default_buttons(hwnd, Some(host.borrow().ui.ok.hwnd()), Some(host.borrow().ui.cancel.hwnd()));
         {
             let me = me.clone();
             phai_ui::invoke::serve(hwnd, move |work: phai_ui::invoke::Work| {
@@ -542,8 +555,6 @@ impl OptionsWindowUi {
             let Host { ui, events } = &mut *h;
             events.loaded(ui);
         }
-        // The page keeps the window's program as long as it is open.
-        std::mem::forget(host);
-        hwnd
+        (hwnd, host)
     }
 }

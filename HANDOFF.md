@@ -1,5 +1,20 @@
 # Phai Database Studio: the handoff
 
+## 2026-12-17: หน้าต่างที่สองเปิดบน Linux (session ของ Studio, sub-agent)
+
+**ผล:** Studio (phai_ui::os) ให้แต่ละหน้าต่างมี control ของมันเอง และ `show`/`show_dialog`/`show_dialog_for` เปิดหน้าต่างของมันเอง
+บน Linux (รายละเอียดใน HANDOFF ของ phai-studio วันเดียวกัน) - `phai-studio linux .` เขียน `src/os/*_ui.rs` ทั้ง 13 ฟอร์มใหม่ ไม่มี
+"ยังไม่มีบน Linux" ของ Studio แล้ว: dialog (รอคำตอบ) Add Connection, Options, Key Slots, Person, Recovery Key, User, History,
+Table Designer; หน้าต่างข้างหน้าต่างหลัก (`show`) Query, Table Data, Lessons - ทุกตัวเป็นหน้าต่างของมันเอง ปุ่ม OK/Cancel/DialogResult และ Enter/Escape (AcceptButton/CancelButton)
+ตอบเหมือน Windows, หน้าต่างหลักไม่รับคลิกระหว่าง dialog เปิด. Database Diagram ยังบอกว่ายังไม่มีบน Linux (วาดด้วย painter ของ Windows)
+
+- ภาพบน Alpine-Phai: `PHAI_PICTURE=/tmp/db-add_connection.png PHAI_PICTURE_MENU=add_connection ./phai-dbstudio --thai` ได้
+  `db-add_connection-ConnectDialog.png` (แท็บ ไฟล์ Phai SQL/เซิร์ฟเวอร์/SSH, ปุ่มทดสอบ/ตกลง/ยกเลิก) และ `options` ได้หน้าต่างตัวเลือก
+  (tree ของหน้า, แถบแท็บซ่อนตาม TabStrip = false เหมือน Windows); ไฟล์ใน scratchpad ของ session `dbstudio-linux-db-*.png`
+- แก้: คำไทยของปุ่ม Reset All "คืนค่าเริ่มต้นทั้งหมด" ล้นปุ่มกว้าง 100 → "ค่าเริ่มต้น" (src/text.rs; ปุ่มต้องไม่ตกบรรทัด)
+- เหลือ: Lessons มี WebBrowser ที่ยังไม่มี engine บน Linux (บอกเป็นคำ); Diagram; ยังไม่ได้เปิด dialog จริงบนจอ Linux (การรอ/คำตอบ
+  มีเทสต์ใน phai-ui และ ledger ของ phai-ui-os)
+
 ## 2026-12-17: หน้าต่างหลักเปิดบน Linux จากซอร์สเดียวกับ Windows (session ของ Studio, sub-agent)
 
 **ผล:** `cargo build --target x86_64-unknown-linux-musl --config 'target.x86_64-unknown-linux-musl.linker="rust-lld"'` ได้

@@ -494,7 +494,7 @@ pub static THAI: &[(&str, &str)] = &[
     ("Value for Select Top <n> Rows command:", "จำนวนแถวของคำสั่ง เลือก <n> แถวแรก:"),
     ("Value for Edit Top <n> Rows command:", "จำนวนแถวของคำสั่ง แก้ไขแถว (<n> แถวแรก):"),
     ("Rows on a page of Browse:", "จำนวนแถวต่อหน้าในแท็บเรียกดู:"),
-    ("Reset All", "คืนค่าเริ่มต้นทั้งหมด"),
+    ("Reset All", "ค่าเริ่มต้น"),
     ("Color theme:", "ธีมสี:"),
     ("Use the Windows setting", "ตามที่ตั้งใน Windows"),
     ("Light", "สว่าง"),
