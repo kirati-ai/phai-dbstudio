@@ -107,7 +107,19 @@ impl Default for Options {
     /// As Phai Database Studio was before it had Options: nothing looks different until one is
     /// changed.
     fn default() -> Options {
+        #[cfg(windows)]
         let editor = phai_editor::prefs::Prefs::default();
+        // the code editor's own defaults, for a Linux build where the SQL boxes are text boxes
+        #[cfg(not(windows))]
+        struct Editor {
+            font: String,
+            line_numbers: bool,
+            braces: bool,
+            tab_size: usize,
+            spaces: bool,
+        }
+        #[cfg(not(windows))]
+        let editor = Editor { font: "Cascadia Mono".into(), line_numbers: true, braces: true, tab_size: 4, spaces: true };
         Options {
             thai: false,
             theme: THEME_LIGHT,
@@ -382,9 +394,12 @@ fn put(o: Options) {
     if let Ok(sheet) = sheet {
         phai_ui::theme::set_program(sheet);
     }
-    let was = phai_editor::prefs::get();
-    phai_editor::prefs::set(phai_editor::prefs::Prefs { tab_size: o.tab_size, spaces: o.spaces, line_numbers: o.line_numbers, braces: o.braces, font: o.editor_font.clone(), ..was });
-    phai_editor::view::set_font_size(o.editor_pt);
+    #[cfg(windows)]
+    {
+        let was = phai_editor::prefs::get();
+        phai_editor::prefs::set(phai_editor::prefs::Prefs { tab_size: o.tab_size, spaces: o.spaces, line_numbers: o.line_numbers, braces: o.braces, font: o.editor_font.clone(), ..was });
+        phai_editor::view::set_font_size(o.editor_pt);
+    }
     phai_data::set_result_rows(o.result_rows);
     if let Ok(mut w) = CURRENT.write() {
         *w = Some(o);
@@ -402,8 +417,9 @@ pub fn time_limit() -> Option<Duration> {
 pub fn apply_to_results(grids: &[phai_ui::ctl::Grid], texts: &[phai_ui::ctl::TextBox]) {
     let o = get();
     for g in grids {
-        let f = phai_ui::win::font_face(g.hwnd(), &o.grid_font, o.grid_pt);
-        phai_ui::win::set_font(g.hwnd(), f);
+        // a drawn grid's words are the theme's on Linux (a font of one's own: HANDOFF 2026-12-17)
+        #[cfg(windows)]
+        phai_ui::win::set_font(g.hwnd(), phai_ui::win::font_face(g.hwnd(), &o.grid_font, o.grid_pt));
         phai_ui::props::copy_headers(g.hwnd(), o.copy_headers);
     }
     for t in texts {

@@ -484,7 +484,15 @@ pub fn build_in(dir: &Path, thai: bool) -> Result<PathBuf, String> {
     Ok(dir.join("index.html"))
 }
 
+/// The practice data's diagram drawn as Database Diagram draws it, into a PNG (Windows' painter: on Linux
+/// the lessons are made without it, said as an error, until phai-ui paints there).
+#[cfg(not(windows))]
+fn diagram_picture(_path: &Path) -> Result<(), String> {
+    Err("the lessons' diagram picture is drawn by Windows' painter: not on Linux yet".to_string())
+}
+
 /// The practice data's diagram drawn as Database Diagram draws it, into a PNG.
+#[cfg(windows)]
 fn diagram_picture(path: &Path) -> Result<(), String> {
     let p = std::env::temp_dir().join(format!("phai-dbstudio-guide-diagram-{}.phdb", std::process::id()));
     lessons::make(&p)?;

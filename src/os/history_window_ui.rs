@@ -1,0 +1,260 @@
+// Made by Phai Studio from history_window.phf for Linux - do not change this file; change the form.
+// The same HistoryWindowUi and HistoryWindowEvents as history_window_ui.rs, drawn by Phai (phai_ui::os).
+
+#![allow(dead_code, unused_imports, unused_variables, unused_mut, clippy::all)]
+
+use std::cell::{OnceCell, RefCell};
+use std::rc::{Rc, Weak};
+use phai_ui::form::{self, Place};
+use phai_ui::text::t;
+use phai_ui::win::HWND;
+
+/// Every English sentence this window shows.
+pub const TEXTS: &[&str] = &[
+    "Query History",
+    "Find",
+    "Words in the SQL, where it ran, or what came of it",
+    "When",
+    "Where",
+    "Took",
+    "Result",
+    "SQL",
+    "Use",
+    "The query back in the SQL box it came from",
+    "Open in a Query Window",
+    "Delete",
+    "Clear History...",
+    "Close",
+];
+
+/// The window and every control in it, by the ids the form gives them.
+pub struct HistoryWindowUi {
+    pub hwnd: HWND,
+    area: HWND,
+    pub find_label: phai_ui::ctl::Label,
+    pub find: phai_ui::ctl::TextBox,
+    pub count: phai_ui::ctl::Label,
+    pub entries: phai_ui::ctl::Grid,
+    pub preview: phai_ui::ctl::TextBox,
+    pub use_query: phai_ui::ctl::Button,
+    pub open_query: phai_ui::ctl::Button,
+    pub delete: phai_ui::ctl::Button,
+    pub clear_all: phai_ui::ctl::Button,
+    pub close: phai_ui::ctl::Button,
+}
+
+/// What the window tells the program. Every method does nothing until the program says otherwise.
+pub trait HistoryWindowEvents {
+    /// The window is made and about to show.
+    fn loaded(&mut self, ui: &HistoryWindowUi) {}
+    fn find_changed(&mut self, ui: &HistoryWindowUi) {}
+    fn use_clicked(&mut self, ui: &HistoryWindowUi) {}
+    fn open_query_clicked(&mut self, ui: &HistoryWindowUi) {}
+    fn delete_clicked(&mut self, ui: &HistoryWindowUi) {}
+    fn clear_all_clicked(&mut self, ui: &HistoryWindowUi) {}
+    fn entry_chosen(&mut self, ui: &HistoryWindowUi) {}
+}
+
+struct Host<E> {
+    ui: HistoryWindowUi,
+    events: E,
+}
+
+type Me<E> = Rc<OnceCell<Weak<RefCell<Host<E>>>>>;
+
+/// A method of the program's, run when the page says - unless one is running already.
+fn call<E: HistoryWindowEvents + 'static>(me: &Me<E>, f: impl Fn(&mut E, &HistoryWindowUi) + 'static) -> impl FnMut() + 'static {
+    let me = me.clone();
+    move || {
+        if let Some(h) = me.get().and_then(|w| w.upgrade()) {
+            if let Ok(mut h) = h.try_borrow_mut() {
+                let Host { ui, events } = &mut *h;
+                f(events, ui);
+            }
+        }
+    }
+}
+
+/// The same, given what happened.
+fn call_with<E: HistoryWindowEvents + 'static, A>(me: &Me<E>, f: impl Fn(&mut E, &HistoryWindowUi, &A) + 'static) -> impl FnMut(&A) + 'static {
+    let me = me.clone();
+    move |a: &A| {
+        if let Some(h) = me.get().and_then(|w| w.upgrade()) {
+            if let Ok(mut h) = h.try_borrow_mut() {
+                let Host { ui, events } = &mut *h;
+                f(events, ui, a);
+            }
+        }
+    }
+}
+
+impl HistoryWindowUi {
+    /// Runs the window until it closes.
+    pub fn run<E: HistoryWindowEvents + 'static>(events: E) {
+        Self::make(true, events);
+        form::run();
+    }
+
+    pub fn create<E: HistoryWindowEvents + 'static>(events: E) -> HWND {
+        Self::make(true, events)
+    }
+
+    /// Shows this window beside the main one - as `Show()`. Not on Linux yet: the person is told so.
+    pub fn show<E: HistoryWindowEvents + 'static>(_owner: HWND, _events: E) -> HWND {
+        form::second_window(t("Query History"));
+        HWND::default()
+    }
+
+    /// Shows this window over its owner and waits - as `ShowDialog()`. Not on Linux yet: the person is
+    /// told so, and the answer is `Cancel`, as a window closed without an answer.
+    pub fn show_dialog<E: HistoryWindowEvents + 'static>(_owner: HWND, _events: E) -> form::DialogResult {
+        form::second_window(t("Query History"));
+        form::DialogResult::Cancel
+    }
+
+    /// As [`Self::show_dialog`], `events` given back when the window has closed. Not on Linux yet.
+    pub fn show_dialog_for<E: HistoryWindowEvents + 'static>(_owner: HWND, _events: E) -> (form::DialogResult, Option<E>) {
+        form::second_window(t("Query History"));
+        (form::DialogResult::Cancel, None)
+    }
+
+    /// Closes the window.
+    pub fn close(&self) {
+        form::close(self.hwnd);
+    }
+
+    pub fn message_box(&self, text: &str, caption: &str, buttons: form::MessageBoxButtons, icon: form::MessageBoxIcon) -> form::DialogResult {
+        form::message_box(self.hwnd, text, caption, buttons, icon)
+    }
+
+    pub fn prompt(&self, prompt: &str, default: &str) -> Option<String> {
+        form::input_box(prompt, default)
+    }
+
+    pub fn open_file(&self, filter: &str) -> Option<std::path::PathBuf> {
+        phai_ui::components::OpenFileDialog::new(self.hwnd, "", filter, "", "", false).show_dialog()
+    }
+
+    pub fn save_file(&self, filter: &str, name: &str) -> Option<std::path::PathBuf> {
+        phai_ui::components::SaveFileDialog::new(self.hwnd, "", filter, "", "").show_dialog_named(name)
+    }
+
+    pub fn choose_folder(&self) -> Option<std::path::PathBuf> {
+        phai_ui::components::FolderBrowserDialog::new(self.hwnd, "", "").show_dialog()
+    }
+
+    pub fn alert(&self, text: &str) {
+        form::message_box(self.hwnd, text, &t("Query History"), form::MessageBoxButtons::Ok, form::MessageBoxIcon::Information);
+    }
+
+    pub fn confirm(&self, text: &str) -> bool {
+        form::message_box(self.hwnd, text, &t("Query History"), form::MessageBoxButtons::YesNo, form::MessageBoxIcon::Question) == form::DialogResult::Yes
+    }
+
+    /// The words in the window's title bar.
+    pub fn title(&self) -> String {
+        form::title(self.hwnd)
+    }
+
+    /// Changes the words in the window's title bar.
+    pub fn set_title(&self, s: &str) {
+        form::set_title(self.hwnd, s)
+    }
+
+    /// A handle other threads use to run work on this window's thread - [`Self::begin_invoke`].
+    pub fn invoker(&self) -> phai_ui::invoke::Invoker {
+        phai_ui::invoke::Invoker::new(self.hwnd)
+    }
+
+    /// From any thread: `f` runs on the window's thread with the program and the controls, soon; returns at once - WinForms' BeginInvoke. `false` when the window is gone.
+    pub fn begin_invoke<E: HistoryWindowEvents + 'static>(inv: phai_ui::invoke::Invoker, f: impl FnOnce(&mut E, &HistoryWindowUi) + Send + 'static) -> bool {
+        inv.post(Box::new(move |e, ui| {
+            if let (Some(e), Some(ui)) = (e.downcast_mut::<E>(), ui.downcast_ref::<HistoryWindowUi>()) {
+                f(e, ui);
+            }
+        }))
+    }
+
+    /// As [`Self::begin_invoke`], waiting until `f` has run - WinForms' Invoke.
+    pub fn invoke<E: HistoryWindowEvents + 'static>(inv: phai_ui::invoke::Invoker, f: impl FnOnce(&mut E, &HistoryWindowUi) + Send + 'static) {
+        inv.send(Box::new(move |e, ui| {
+            if let (Some(e), Some(ui)) = (e.downcast_mut::<E>(), ui.downcast_ref::<HistoryWindowUi>()) {
+                f(e, ui);
+            }
+        }))
+    }
+
+    /// Every word again in the language now chosen - after `phai_ui::text::set_thai`: the title, the
+    /// controls' words, the tabs and the hints (the menus keep theirs until the window opens again).
+    pub fn relabel(&self) {
+        form::set_title(self.hwnd, t("Query History"));
+        phai_ui::ctl::Control::set_text(phai_ui::ctl::Label(self.find_label.hwnd()), t("Find"));
+        form::set_placeholder(self.find.hwnd(), t("Words in the SQL, where it ran, or what came of it"));
+        phai_ui::ctl::Control::set_text(phai_ui::ctl::Label(self.use_query.hwnd()), t("Use"));
+        phai_ui::ctl::Control::set_text(phai_ui::ctl::Label(self.open_query.hwnd()), t("Open in a Query Window"));
+        phai_ui::ctl::Control::set_text(phai_ui::ctl::Label(self.delete.hwnd()), t("Delete"));
+        phai_ui::ctl::Control::set_text(phai_ui::ctl::Label(self.clear_all.hwnd()), t("Clear History..."));
+        phai_ui::ctl::Control::set_text(phai_ui::ctl::Label(self.close.hwnd()), t("Close"));
+    }
+
+    fn make<E: HistoryWindowEvents + 'static>(main: bool, events: E) -> HWND {
+        form::start();
+        let (hwnd, area) = form::window("HistoryWindow", t("Query History"), (820, 520), main);
+        form::stack_when_narrow(area);
+        let find_label = form::control(area, "label", "find_label", "", t("Find"), Place { x: 12, y: 15, w: 44, h: 20, anchor: "", dock: "none", within: (820, 520), phone: "read" });
+        let find = form::control(area, "edit", "find", "", "", Place { x: 60, y: 12, w: 360, h: 23, anchor: "", dock: "none", within: (820, 520), phone: "read" });
+        form::set_placeholder(find, t("Words in the SQL, where it ran, or what came of it"));
+        let count = form::control(area, "label", "count", "muted", "", Place { x: 430, y: 15, w: 378, h: 20, anchor: "left top right", dock: "none", within: (820, 520), phone: "read" });
+        let entries = form::control(area, "grid", "entries", "", "", Place { x: 12, y: 44, w: 796, h: 268, anchor: "all", dock: "none", within: (820, 520), phone: "read" });
+        form::set_columns(entries, &[(t("When"), 140), (t("Where"), 190), (t("Took"), 60), (t("Result"), 170), (t("SQL"), 420)]);
+        phai_ui::ctl::TextBox(entries).set_read_only(true);
+        let preview = form::control(area, "textarea", "preview", "", "", Place { x: 12, y: 320, w: 796, h: 144, anchor: "left bottom right", dock: "none", within: (820, 520), phone: "read" });
+        let use_query = form::control(area, "button", "use_query", "primary", t("Use"), Place { x: 12, y: 476, w: 90, h: 28, anchor: "left bottom", dock: "none", within: (820, 520), phone: "read" });
+        phai_ui::ctl::Control::set_tooltip(phai_ui::ctl::Label(use_query), t("The query back in the SQL box it came from"));
+        let open_query = form::control(area, "button", "open_query", "", t("Open in a Query Window"), Place { x: 108, y: 476, w: 190, h: 28, anchor: "left bottom", dock: "none", within: (820, 520), phone: "read" });
+        let delete = form::control(area, "button", "delete", "", t("Delete"), Place { x: 304, y: 476, w: 90, h: 28, anchor: "left bottom", dock: "none", within: (820, 520), phone: "read" });
+        let clear_all = form::control(area, "button", "clear_all", "", t("Clear History..."), Place { x: 400, y: 476, w: 130, h: 28, anchor: "left bottom", dock: "none", within: (820, 520), phone: "read" });
+        let close = form::control(area, "button", "close", "", t("Close"), Place { x: 718, y: 476, w: 90, h: 28, anchor: "right bottom", dock: "none", within: (820, 520), phone: "read" });
+        let me: Me<E> = Rc::new(OnceCell::new());
+        let ui = HistoryWindowUi {
+            hwnd,
+            area,
+            find_label: phai_ui::ctl::Label(find_label),
+            find: phai_ui::ctl::TextBox(find),
+            count: phai_ui::ctl::Label(count),
+            entries: phai_ui::ctl::Grid(entries),
+            preview: phai_ui::ctl::TextBox(preview),
+            use_query: phai_ui::ctl::Button(use_query),
+            open_query: phai_ui::ctl::Button(open_query),
+            delete: phai_ui::ctl::Button(delete),
+            clear_all: phai_ui::ctl::Button(clear_all),
+            close: phai_ui::ctl::Button(close),
+        };
+        form::on(ui.find.hwnd(), "input", call(&me, |e: &mut E, ui: &HistoryWindowUi| e.find_changed(ui)));
+        form::on(ui.entries.hwnd(), "select", call(&me, |e: &mut E, ui: &HistoryWindowUi| e.entry_chosen(ui)));
+        form::on(ui.use_query.hwnd(), "click", call(&me, |e: &mut E, ui: &HistoryWindowUi| e.use_clicked(ui)));
+        form::on(ui.open_query.hwnd(), "click", call(&me, |e: &mut E, ui: &HistoryWindowUi| e.open_query_clicked(ui)));
+        form::on(ui.delete.hwnd(), "click", call(&me, |e: &mut E, ui: &HistoryWindowUi| e.delete_clicked(ui)));
+        form::on(ui.clear_all.hwnd(), "click", call(&me, |e: &mut E, ui: &HistoryWindowUi| e.clear_all_clicked(ui)));
+        let host = Rc::new(RefCell::new(Host { ui, events }));
+        let _ = me.set(Rc::downgrade(&host));
+        {
+            let me = me.clone();
+            phai_ui::invoke::serve(hwnd, move |work: phai_ui::invoke::Work| {
+                let Some(h) = me.get().and_then(|w| w.upgrade()) else { return None };
+                let Ok(mut h) = h.try_borrow_mut() else { return Some(work) };
+                let Host { ui, events } = &mut *h;
+                work(events, ui);
+                None
+            });
+        }
+        {
+            let mut h = host.borrow_mut();
+            let Host { ui, events } = &mut *h;
+            events.loaded(ui);
+        }
+        // The page keeps the window's program as long as it is open.
+        std::mem::forget(host);
+        hwnd
+    }
+}

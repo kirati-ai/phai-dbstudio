@@ -1,5 +1,34 @@
 # Phai Database Studio: the handoff
 
+## 2026-12-17: หน้าต่างหลักเปิดบน Linux จากซอร์สเดียวกับ Windows (session ของ Studio, sub-agent)
+
+**ผล:** `cargo build --target x86_64-unknown-linux-musl --config 'target.x86_64-unknown-linux-musl.linker="rust-lld"'` ได้
+`target/x86_64-unknown-linux-musl/debug/phai-dbstudio` (ELF static-pie, debug 314,111,664 ไบต์ มี debuginfo; build เต็ม 5 นาที 9 วินาที
+ที่ `-j 4`) ที่มีหน้าต่างหลักและทุกฟอร์ม ไม่มี `#[cfg(windows)]` หน้า module ของหน้าต่างแล้ว. รันบน Alpine-Phai (VirtualBox) ด้วย
+`PHAI_PICTURE=out.png ./phai-dbstudio practice.phdb --select product --thai` ได้ภาพหน้าต่างหลักที่วาดโดย phai-surface: เมนู, toolbar,
+explorer (tree) ใน split, แท็บ เรียกดู/โครงสร้าง/SQL..., grid 12 แถวของ product, status bar; ไม่มีการเชื่อมต่อ: ว่างใต้เมนูเหมือน Windows
+
+**ที่ทำ:**
+- `phai-studio linux .` (Studio แก้ให้ Linux ใช้ phai-ui เองที่ฟีเจอร์ `drawn`, ไม่ใช่ phai-ui-os): Cargo.toml ได้
+  `[target.'cfg(target_os = "linux")'.dependencies] phai-ui = {..., default-features = false, features = ["drawn"]}`, main.rs มี `main` เดียว
+  และ `#[cfg_attr(target_os = "linux", path = "os/<form>_ui.rs")]` หน้า 13 ฟอร์ม; `src/os/*.rs` เขียนโดย Studio (ห้ามแก้เอง)
+- Win32 ตรงในโค้ดหน้าต่างกลายเป็น method ของ control: `win_enable(HWND)` → `phai_ui::win::enable`; `sql_words::give(HWND)` →
+  `give(TextBox)`; Comment/Uncomment/Upper/Lower ผ่าน `src/sqlbox.rs` ใหม่ (Windows: phai-editor; Linux: ทำบนคำของ TextBox ด้วย
+  `select`/`selection_start`/`selected_text`/`paste_text`, เทสต์ `sqlbox::tests`)
+- Options ใช้บน Linux ได้ (เวลาจำกัดของคำสั่งตั้งทุกระบบแล้ว); ค่า prefs ของ phai-editor และฟอนต์ของ grid เป็นของ Windows
+- phai-ui ที่ Studio โตให้ (รายการใน HANDOFF ของ phai-studio วันเดียวกัน): ListView, WebBrowser, ColorDialog, CheckedListBox ติ๊ก,
+  NumericUpDown, invoke (งานจาก thread อื่น), title/set_title, set_item_text, relabel, props::copy_headers, toolbar ซ่อนได้, split ใต้ toolbar
+
+**ยังเป็นของ Windows (gap):**
+- หน้าต่างที่สอง (dialog ทั้ง 12: Add Connection, Options, Query, Lessons, Key Slots...): บน Linux `show/show_dialog` บอกว่า
+  "ยังไม่มีบน Linux" แล้วตอบ Cancel (phai_ui::os แสดงทีละหน้าต่าง: id ของ control ชนกันใน Live) - งานต่อของ Studio
+- Database Diagram (`diagram_window`, การวาดของ `diagram.rs`, ภาพในบทเรียน `guide::diagram_picture`): ใช้ `phai_ui::paint`/print ของ Windows
+- กล่อง SQL บน Linux เป็น TextBox: ไม่มีสีของคำ ไม่เสนอคำ (คำถูกทำแล้วแต่ไม่มีที่ให้); ตรวจหารุ่นใหม่ (phai-update) บอกเป็นคำ;
+  selftest ทั้งไฟล์ขับ Win32 จริง
+- ยังไม่ได้เปิดหน้าต่างจริงบน Linux ที่มีจอ (ภาพมาจาก `PHAI_PICTURE`) และยังไม่ได้ลอง release
+
+**เทสต์:** `cargo test -j 4` ผ่าน 47 + 32 (1 นาที 45 วินาที; `sqlbox::tests` ใหม่); Windows build ผ่าน; `phai-studio check` 8 เรื่องเท่าเดิม
+
 ## 2026-12-16: build ให้ Linux จากซอร์สเดียวกัน (session ของ Studio, sub-agent; กติกาใหม่: ทุกแอป build ทั้ง Linux และ Windows)
 
 **ผล:** `cargo check --target x86_64-unknown-linux-musl` ผ่าน (47 วินาที, ไม่มี warning ของโปรแกรมเอง) และ

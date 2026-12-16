@@ -72,9 +72,7 @@ fn open(path: &str, password: &str) -> Result<Database, String> {
         (Some(k), false) => Database::create_encrypted(path, &k),
     };
     let db = db.map_err(|e| e.to_string())?;
-    // Tools > Options > Query Execution: each statement stopped after so long (none: 0). Options are the
-    // windows' (Windows only until they are on Linux).
-    #[cfg(windows)]
+    // Tools > Options > Query Execution: each statement stopped after so long (none: 0).
     db.set_time_limit(crate::options::time_limit());
     Ok(db)
 }

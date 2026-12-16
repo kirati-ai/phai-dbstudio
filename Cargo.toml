@@ -19,15 +19,16 @@ icon = "phai-dbstudio.ico"
 [workspace]
 
 [dependencies]
-phai-ui = { path = "D:/Project.Rust/phai-studio/crates/phai-ui", features = ["browser"] }
 # Servers (MySQL / MariaDB, PostgreSQL) as Phai Studio's Server Explorer talks to them.
 phai-data = { path = "D:/Project.Rust/phai-studio/crates/phai-data" }
 # Files: phai-sql itself, Phai's database engine.
 phai-sql = { path = "D:/Project.Rust/phai-sql" }
 
-# Built for Windows and Linux from the same source (2026-12-16): what is Windows' own is here. On Linux the program
-# is its engine and files' code until phai-ui's Linux forms and phai-editor have what its windows use (HANDOFF).
+# Built for Windows and Linux from the same source: what is Windows' own is here. On Linux the windows are phai-ui's
+# drawn forms (below, written by `phai-studio linux .` into src/os/); the SQL boxes are text boxes there, as phai-editor
+# and phai-update are Win32 (HANDOFF 2026-12-17).
 [target.'cfg(windows)'.dependencies]
+phai-ui = { path = "D:/Project.Rust/phai-studio/crates/phai-ui", features = ["browser"] }
 # The SQL boxes: Phai Studio's code editor (a Win32 control today).
 phai-editor = { path = "D:/Project.Rust/phai-studio/crates/phai-editor" }
 phai-update = { path = "D:/Project.Rust/phai-studio/crates/phai-update" }
@@ -42,6 +43,9 @@ windows = { version = "0.62", features = [
     "Win32_UI_Input_KeyboardAndMouse",
     "Win32_UI_WindowsAndMessaging",
 ] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+phai-ui = { path = "D:/Project.Rust/phai-studio/crates/phai-ui", default-features = false, features = ["drawn"] }
 
 [dev-dependencies]
 # The referee: SQLite itself checks every file phai-dbstudio writes (PRAGMA integrity_check).

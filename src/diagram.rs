@@ -5,9 +5,17 @@
 //! refers to none at the left, each other one to the right of those it refers to, tables with no
 //! foreign keys either way after them all. A box can be dragged, and laid out again.
 
+// On Linux the diagram is read but not drawn yet (Database Diagram's window is Windows' own): what only
+// the drawing uses is left unused there.
+#![cfg_attr(not(windows), allow(dead_code))]
+
 use phai_data::schema::TableDef;
 use phai_data::Connection;
+// Drawn with Windows' painter (phai_ui::paint): the drawing is Windows' own until phai-ui paints on Linux;
+// the diagram itself (read, measured, laid out, routed) is on both (HANDOFF 2026-12-17).
+#[cfg(windows)]
 use phai_ui::icon::glyph;
+#[cfg(windows)]
 use phai_ui::paint::PaintEventArgs;
 
 /// At most this many tables are drawn; the rest are said to be left out.
@@ -280,11 +288,13 @@ impl Diagram {
 
     /// The diagram drawn, `dx, dy` added to every place (the view scrolled), box `chosen` edged
     /// in the program's red.
+    #[cfg(windows)]
     pub fn draw(&self, e: &PaintEventArgs, dx: i32, dy: i32, chosen: Option<usize>) {
         self.draw_with(e, dx, dy, chosen, &Palette::now());
     }
 
     /// [`Self::draw`] in colours `p` - [`Palette::light`] for paper.
+    #[cfg(windows)]
     pub fn draw_with(&self, e: &PaintEventArgs, dx: i32, dy: i32, chosen: Option<usize>, p: &Palette) {
         let (line, edge, name, ty) = (p.line.as_str(), p.edge.as_str(), p.name.as_str(), p.ty.as_str());
         for k in &self.links {

@@ -10,6 +10,7 @@ pub static THAI: &[(&str, &str)] = &[
     ("&View", "&มุมมอง"),
     ("&Edit", "แ&ก้ไข"),
     ("Check for Updates...", "ตรวจหารุ่นใหม่..."),
+    ("Updates on Linux come with Phai OS's own updates: Check for Updates is for the Windows setup.", "บน Linux รุ่นใหม่มากับการอัปเดตของระบบปฏิบัติการไผ่: ตรวจหารุ่นใหม่ใช้กับตัวติดตั้งของ Windows"),
     ("Disconnect", "ตัดการเชื่อมต่อ"),
     ("Loading...", "กำลังโหลด..."),
     ("disconnected", "ตัดการเชื่อมต่อแล้ว"),

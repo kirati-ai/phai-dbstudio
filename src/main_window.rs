@@ -45,12 +45,15 @@ const SQL_TAB: usize = 2;
 const SIDEBAR_LEAST: i32 = 150;
 
 /// The program as Help > Check for Updates asks about it: its site's latest.json (the repository
-/// is private, its GitHub releases unseen without a login).
+/// is private, its GitHub releases unseen without a login). phai-update downloads and runs the Windows
+/// setup: Windows' own until a Linux release is published (HANDOFF 2026-12-17).
+#[cfg(windows)]
 const APP: phai_update::App = phai_update::App { name: "สตูดิโอฐานข้อมูลไผ่ · Phai DB Studio", repo: "kirati-ai/phai-dbstudio", site: "https://phai-dbstudio.monrak.net/", version: env!("CARGO_PKG_VERSION") };
 
 /// Once a day as the program starts (not while a test drives it): GitHub asked in the background
 /// for a newer Phai Database Studio, and it offered when there is one. Nothing said when there is
 /// none or GitHub cannot be reached.
+#[cfg(windows)]
 fn look_for_update_quietly(ui: &MainWindowUi) {
     if phai_ui::win::quiet() && std::env::var_os("PHAI_UPDATE_CHECK").is_none() {
         return;
@@ -485,7 +488,7 @@ impl MainWindow {
             .collect();
         ui.db_tables.fill(&rows);
         ui.details_info.set_text(&tf("{0} table(s)", &[&tables.len()]));
-        self.words_for(i, db).give(ui.db_sql.hwnd());
+        self.words_for(i, db).give(ui.db_sql);
         self.show_users(ui, i);
         self.show_encryption(ui, i);
         ui.show_tabs_detail_tabs(false);
@@ -630,7 +633,7 @@ impl MainWindow {
         // A file has one database (SQLite's "main"): the table alone names it.
         let named = if c.kind == Kind::Sqlite { table.clone() } else { format!("{db}.{table}") };
         ui.sql_title.set_text(&tf("Run SQL query/queries on {0} {1}:", &[&kind, &named]));
-        self.words_for(i, &db).give(ui.sql.hwnd());
+        self.words_for(i, &db).give(ui.sql);
         ui.sql_fields.items_clear();
         for col in &def.columns {
             ui.sql_fields.items_add(&col.name);
@@ -719,7 +722,7 @@ impl MainWindow {
         ui.fc_pk.set_checked(col.pk);
         ui.fc_auto.set_checked(col.auto);
         for w in [ui.fc_name.hwnd(), ui.fc_type.hwnd(), ui.fc_default.hwnd(), ui.fc_null.hwnd(), ui.fc_pk.hwnd(), ui.fc_auto.hwnd(), ui.fc_drop.hwnd()] {
-            win_enable(w, !view);
+            phai_ui::win::enable(w, !view);
         }
         ui.fc_result.set_text(if view { t("A view's fields come from its query: change it on the view's SQL tab") } else { "" });
         // Its values, the most frequent first, a page at a time.
@@ -1037,6 +1040,7 @@ impl MainWindowEvents for MainWindow {
     /// that is there: a name mistyped is said, not made into a new, empty file.
     fn loaded(&mut self, ui: &MainWindowUi) {
         ui.set_title(&title());
+        #[cfg(windows)]
         look_for_update_quietly(ui);
         // The explorer as wide as it was left.
         if let Some(d) = crate::saved::setting("sidebar").and_then(|v| v.parse::<i32>().ok()) {
@@ -1323,25 +1327,25 @@ impl MainWindowEvents for MainWindow {
 
     fn comment(&mut self, ui: &MainWindowUi) {
         if let Some(b) = Self::sql_box(ui) {
-            phai_editor::view::set_comment(b.hwnd(), true);
+            crate::sqlbox::comment(b, true);
         }
     }
 
     fn uncomment(&mut self, ui: &MainWindowUi) {
         if let Some(b) = Self::sql_box(ui) {
-            phai_editor::view::set_comment(b.hwnd(), false);
+            crate::sqlbox::comment(b, false);
         }
     }
 
     fn upper(&mut self, ui: &MainWindowUi) {
         if let Some(b) = Self::sql_box(ui) {
-            phai_editor::view::change_case(b.hwnd(), true);
+            crate::sqlbox::change_case(b, true);
         }
     }
 
     fn lower(&mut self, ui: &MainWindowUi) {
         if let Some(b) = Self::sql_box(ui) {
-            phai_editor::view::change_case(b.hwnd(), false);
+            crate::sqlbox::change_case(b, false);
         }
     }
 
@@ -1506,9 +1510,12 @@ impl MainWindowEvents for MainWindow {
     /// Help > Check for Updates: the newest Phai Database Studio on GitHub Releases, its setup
     /// downloaded, checked and run on Yes (phai-update); the program closes for it.
     fn check_updates(&mut self, ui: &MainWindowUi) {
+        #[cfg(windows)]
         if phai_update::check(ui.hwnd, &APP) {
             ui.close();
         }
+        #[cfg(not(windows))]
+        ui.alert(t("Updates on Linux come with Phai OS's own updates: Check for Updates is for the Windows setup."));
     }
 
     fn about(&mut self, ui: &MainWindowUi) {
@@ -1528,7 +1535,14 @@ impl MainWindowEvents for MainWindow {
         let (c, read_db) = (self.connections[i].clone(), db.clone());
         match phai_ui::dialogs::wait_for(Some(ui.hwnd), t("Database Diagram"), t("Reading the tables..."), move |_| crate::diagram::Diagram::read(&c, &read_db)) {
             Some(Ok(d)) => {
+                #[cfg(windows)]
                 crate::diagram_window_ui::DiagramWindowUi::show(ui.hwnd, crate::diagram_window::DiagramWindow::new(&self.place_label(i, &db), d));
+                // its window draws with Windows' painter (HANDOFF 2026-12-17)
+                #[cfg(not(windows))]
+                {
+                    let _ = d;
+                    phai_ui::form::second_window(t("Database Diagram"));
+                }
             }
             Some(Err(e)) => ui.alert(&tf("Error: {0}", &[&e])),
             None => {}
@@ -2394,11 +2408,6 @@ impl MainWindowEvents for MainWindow {
             Err(e) => ui.operations_result.set_text(&tf("Error: {0}", &[&e])),
         }
     }
-}
-
-/// A control greyed or not, whatever its kind.
-fn win_enable(h: windows::Win32::Foundation::HWND, on: bool) {
-    phai_ui::win::enable(h, on);
 }
 
 /// The main window's title: the program's name, Thai first, and its version as people say it,
