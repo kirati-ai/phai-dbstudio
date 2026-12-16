@@ -15,7 +15,7 @@ use windows::Win32::UI::WindowsAndMessaging as wm;
 
 /// Every English sentence this window shows - for the project's Thai table and its test.
 pub const TEXTS: &[&str] = &[
-    "Phai Database Studio",
+    "สต\u{e39}ด\u{e34}โอฐานข\u{e49}อม\u{e39}ลไผ\u{e48} · Phai DB Studio",
     "&File",
     "Add Connection...",
     "Connect",
@@ -49,7 +49,7 @@ pub const TEXTS: &[&str] = &[
     "&Help",
     "SQL Lessons",
     "Check for Updates...",
-    "About Phai Database Studio",
+    "About Phai DB Studio",
     "SQL Query",
     "New Table",
     "Diagram",
@@ -1047,7 +1047,7 @@ impl MainWindowUi {
             theme::set_from_form(sheet);
         }
         let class = win::register("Phai.MainWindow", Some(proc_::<E>), None);
-        let title = wide(t("Phai Database Studio"));
+        let title = wide(t("สต\u{e39}ด\u{e34}โอฐานข\u{e49}อม\u{e39}ลไผ\u{e48} · Phai DB Studio"));
         let (style, ex) = phai_ui::form::frame("sizable", true, true, true, false);
         let main = owner.is_none();
         let over = owner;
@@ -1177,7 +1177,7 @@ impl MainWindowUi {
             let _ = wm::AppendMenuW(m6, wm::MF_SEPARATOR, 0, None);
             let s = wide(t("Check for Updates..."));
             let _ = wm::AppendMenuW(m6, wm::MF_STRING, ID_CHECK_UPDATES as usize, PCWSTR(s.as_ptr()));
-            let s = wide(t("About Phai Database Studio"));
+            let s = wide(t("About Phai DB Studio"));
             let _ = wm::AppendMenuW(m6, wm::MF_STRING, ID_ABOUT as usize, PCWSTR(s.as_ptr()));
             let s = wide(t("&Help"));
             let _ = wm::AppendMenuW(bar, wm::MF_POPUP, m6.0 as usize, PCWSTR(s.as_ptr()));
@@ -2252,7 +2252,7 @@ impl MainWindowUi {
 
     /// Every word again in the language now chosen - after `phai_ui::text::set_thai`.
     pub fn relabel(&self) {
-        win::set_text(self.hwnd, t("Phai Database Studio"));
+        win::set_text(self.hwnd, t("สต\u{e39}ด\u{e34}โอฐานข\u{e49}อม\u{e39}ลไผ\u{e48} · Phai DB Studio"));
         unsafe {
             let old = wm::GetMenu(self.hwnd);
             let _ = wm::SetMenu(self.hwnd, Some(Self::menu()));

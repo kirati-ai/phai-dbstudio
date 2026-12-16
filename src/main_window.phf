@@ -3,7 +3,7 @@ format = 1
 
 [form]
 name = "MainWindow"
-title = "Phai Database Studio"
+title = "สตูดิโอฐานข้อมูลไผ่ · Phai DB Studio"
 size = [1000, 620]
 min_size = [480, 320]
 theme = "../theme.css"
@@ -73,7 +73,7 @@ items = [
   { id = "sql_lessons", label = "SQL Lessons", key = "F1" },
   { separator = true },
   { id = "check_updates", label = "Check for Updates..." },
-  { id = "about", label = "About Phai Database Studio" },
+  { id = "about", label = "About Phai DB Studio" },
 ]
 
 [[toolbar]]

@@ -46,7 +46,7 @@ const SIDEBAR_LEAST: i32 = 150;
 
 /// The program as Help > Check for Updates asks about it: its site's latest.json (the repository
 /// is private, its GitHub releases unseen without a login).
-const APP: phai_update::App = phai_update::App { name: "Phai Database Studio", repo: "kirati-ai/phai-dbstudio", site: "https://phai-dbstudio.monrak.net/", version: env!("CARGO_PKG_VERSION") };
+const APP: phai_update::App = phai_update::App { name: "สตูดิโอฐานข้อมูลไผ่ · Phai DB Studio", repo: "kirati-ai/phai-dbstudio", site: "https://phai-dbstudio.monrak.net/", version: env!("CARGO_PKG_VERSION") };
 
 /// Once a day as the program starts (not while a test drives it): GitHub asked in the background
 /// for a newer Phai Database Studio, and it offered when there is one. Nothing said when there is
@@ -1512,7 +1512,7 @@ impl MainWindowEvents for MainWindow {
     }
 
     fn about(&mut self, ui: &MainWindowUi) {
-        phai_ui::form::message_box(ui.hwnd, &about_text(), t("About Phai Database Studio"), phai_ui::form::MessageBoxButtons::Ok, phai_ui::form::MessageBoxIcon::Information);
+        phai_ui::form::message_box(ui.hwnd, &about_text(), t("About Phai DB Studio"), phai_ui::form::MessageBoxButtons::Ok, phai_ui::form::MessageBoxIcon::Information);
     }
 
     fn database_diagram(&mut self, ui: &MainWindowUi) {
@@ -2401,16 +2401,16 @@ fn win_enable(h: windows::Win32::Foundation::HWND, on: bool) {
     phai_ui::win::enable(h, on);
 }
 
-/// The main window's title: the program's name and its version as people say it, "Phai Database
-/// Studio 1.0" (major.minor from Cargo.toml, so it follows the version).
+/// The main window's title: the program's name, Thai first, and its version as people say it,
+/// "สตูดิโอฐานข้อมูลไผ่ · Phai DB Studio 1.1" (major.minor from Cargo.toml, so it follows the version).
 pub fn title() -> String {
-    format!("Phai Database Studio {}.{}", env!("CARGO_PKG_VERSION_MAJOR"), env!("CARGO_PKG_VERSION_MINOR"))
+    format!("สตูดิโอฐานข้อมูลไผ่ · Phai DB Studio {}.{}", env!("CARGO_PKG_VERSION_MAJOR"), env!("CARGO_PKG_VERSION_MINOR"))
 }
 
 /// What Help > About says, in the language the program shows.
 pub fn about_text() -> String {
     format!(
-        "Phai Database Studio {}\n{}\n\n{}\n\nMonrak Net\nhttps://phai-dbstudio.monrak.net\n\n\u{a9} 2026 Monrak Net\n{}",
+        "สตูดิโอฐานข้อมูลไผ่ · Phai DB Studio {}\n{}\n\n{}\n\nhttps://phai-dbstudio.monrak.net\n\nCopyright (c) 2026 Phai Family by Monrak Net (Kirati Kittikhun)\n{}",
         env!("CARGO_PKG_VERSION"),
         t("Design and look into Phai SQL files and MySQL / PostgreSQL servers."),
         t("Its files are SQLite 3 files, read and written by Phai SQL - encrypted as SQLCipher 4 does when they have a password."),

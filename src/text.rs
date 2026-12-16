@@ -508,7 +508,7 @@ pub static THAI: &[(&str, &str)] = &[
     ("Choose...", "เลือก..."),
     // Help
     ("&Help", "&ช่วยเหลือ"),
-    ("About Phai Database Studio", "เกี่ยวกับ Phai Database Studio"),
+    ("About Phai DB Studio", "เกี่ยวกับสตูดิโอฐานข้อมูลไผ่"),
     ("Design and look into Phai SQL files and MySQL / PostgreSQL servers.", "ออกแบบและดูข้อมูลในไฟล์ Phai SQL และเซิร์ฟเวอร์ MySQL / PostgreSQL"),
     ("Its files are SQLite 3 files, read and written by Phai SQL - encrypted as SQLCipher 4 does when they have a password.", "ไฟล์เป็นไฟล์ SQLite 3 ที่ Phai SQL อ่านและเขียนเอง และเข้ารหัสแบบ SQLCipher 4 เมื่อตั้งรหัสผ่าน"),
     ("Made with Phai Studio.", "สร้างด้วย Phai Studio"),
@@ -553,7 +553,7 @@ pub static THAI: &[(&str, &str)] = &[
 ];
 
 /// Names, the same in Thai.
-pub static KEEP: &[&str] = &["Phai Database Studio", "MySQL / MariaDB", "PostgreSQL", "MySQL", "MariaDB", "Phai SQL", "Percona Server", "TiDB", "CockroachDB", "YugabyteDB", "TimescaleDB", "SQL Server", "Firebird", "Redis / Valkey / Garnet", "MongoDB", "SQL", "Query", "SELECT *", "SELECT", "INSERT", "UPDATE", "DELETE", "<<", "https://example.com/phai-tunnel.php", "user@host or user@host:22", "id_ed25519", "SSH"];
+pub static KEEP: &[&str] = &["Phai Database Studio", "สตูดิโอฐานข้อมูลไผ่ · Phai DB Studio", "Phai DB Studio", "MySQL / MariaDB", "PostgreSQL", "MySQL", "MariaDB", "Phai SQL", "Percona Server", "TiDB", "CockroachDB", "YugabyteDB", "TimescaleDB", "SQL Server", "Firebird", "Redis / Valkey / Garnet", "MongoDB", "SQL", "Query", "SELECT *", "SELECT", "INSERT", "UPDATE", "DELETE", "<<", "https://example.com/phai-tunnel.php", "user@host or user@host:22", "id_ed25519", "SSH"];
 
 /// Thai when started with `--thai`, else English.
 pub fn load() {

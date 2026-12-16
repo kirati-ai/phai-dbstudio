@@ -1,11 +1,12 @@
 [package]
 name = "phai-dbstudio"
-version = "1.0.1"
+version = "1.1.0"
 edition = "2021"
+authors = ["Copyright (c) 2026 Phai Family by Monrak Net (Kirati Kittikhun)"]
 
 # Made with Phai Studio (New Project), and every window designed in it: the .phf files in src/ are
 # the design, the _ui.rs beside each is what Studio writes from it (`phai-studio --gen src`).
-description = "Phai Database Studio: design and look into phai-sql files and MySQL / PostgreSQL servers"
+description = "สตูดิโอฐานข้อมูลไผ่ · Phai DB Studio: design and look into phai-sql files and MySQL / PostgreSQL servers"
 license = "MIT"
 repository = "https://github.com/kirati-ai/phai-dbstudio"
 

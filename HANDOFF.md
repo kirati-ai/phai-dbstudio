@@ -1729,3 +1729,35 @@ files; empty elsewhere: every value its text, as before). `src/engine.rs` builds
 `..Default::default()` (commit "engine.rs: Result1's new kinds"); nothing else here changed, and the work of the
 session that is under way here (connect_dialog, main_window...) was left as it was. The grid could use `kinds` to
 right-align numbers.
+
+## 2026-12-16: 1.1.0, the Thai name first, a full and a light installer (phai-sql's session, at the owner's word)
+
+The owner: "Prepare 1.1.0", "เปลี่ยนชื่อเป็นชื่อไทยด้วย และเขียน readme ให้ด้วยนะ", "หรือจะมีอีก version ที่ ไม่รวม C++",
+"อธิบายให้ user เข้าใจด้วย".
+- Cargo.toml 1.1.0, `authors` with the owner's signature (it had none), description with the Thai name.
+- The name shown is **สตูดิโอฐานข้อมูลไผ่ · Phai DB Studio** (phai-names.md): the main window's title (main_window.phf
+  and `title()`: "... 1.1"), About (and its line `Copyright (c) 2026 Phai Family by Monrak Net (Kirati Kittikhun)`,
+  was "© 2026 Monrak Net"), the update dialogs (phai_update::App name). The menu says "About Phai DB Studio" /
+  "เกี่ยวกับสตูดิโอฐานข้อมูลไผ่". main_window_ui.rs written by `phai-studio --gen src`. Kept as they were, so 1.1.0
+  installs over 1.0.1 and keeps people's connections: phai-publish.txt's name (install folder, registry, file
+  names) and %APPDATA%\Phai Database Studio. The Start menu still says Phai Database Studio: Publish cannot take a
+  shown title apart from the name yet (phai-studio docs/requests.md, written today; main.rs there is held by
+  another session's uncommitted work).
+- selftest.rs finds the main window by "Phai DB Studio", checks the title against `title()` (was a fixed "1.0") and
+  About's first line.
+- README rewritten: the Thai name, What's new in 1.1.0 (Thai and English: Thai name, Add Connection anew, SSH, PHP
+  tunnel, MySQL script import, restore over an open file, Phai SQL 0.2.0), the two installers and why the full one is
+  large, the family table with Thai names first, the signature. The site (site/, not in git): the name, 1.1.0 in
+  the history, the fallback release, the header shows the Thai name with PHAI DB STUDIO under it, a second card
+  for the light setup (/download/lite, counted; build.py puts `lite` in release.json).
+- Two installers (publish/, not in git):
+  - Phai-Database-Studio-1.1.0-setup.exe, 125,598,098 bytes, sha256 f4516a67...6711b57c: the full one. It carries
+    needs/PhaiWebRuntime-1.0.0-setup.exe (lessons_window.phf has a `browser`, so Publish takes it; installed first
+    when the computer has none, never twice).
+  - Phai-Database-Studio-1.1.0-setup-lite.exe, 21,813,771 bytes, sha256 9e195e0b...0a654ff: the program alone (no
+    runtime, no Visual C++): Publish run from a copy of phai-studio.exe in a folder with no runtime near it, then
+    renamed so phai-update (which takes `-setup.exe`) always takes the full one. All but the lessons window works.
+  - The program inside has the Thai name and the signature (checked in the portable copy).
+- Tests: `cargo test` before the change 46 + 32 pass; after it 46 + 32 pass (the windows 180 s).
+- Not done: the installers on the site and the site uploaded (the owner's word); the Start menu's Thai name and
+  the program's own version info (Studio's request); installing 1.1.0 over 1.0.1 was not tried.

@@ -121,7 +121,7 @@ pub fn start() {
                 // that passed (tests/windows.rs looks for it).
                 eprintln!("selftest {name}: done");
                 // The main window closed as a person closes it; the program ends on its own.
-                if let Ok(main) = window("Phai Database Studio") {
+                if let Ok(main) = window("Phai DB Studio") {
                     post_close(main);
                 }
                 std::thread::sleep(Duration::from_secs(10));
@@ -620,7 +620,7 @@ fn ssh() -> Result<(), String> {
 /// No connection yet: nothing under the menus - no toolbar, no explorer, no tabs - as the owner
 /// asked; File > Add Connection is the way in.
 fn empty() -> Result<(), String> {
-    let w = window("Phai Database Studio")?;
+    let w = window("Phai DB Studio")?;
     std::thread::sleep(Duration::from_millis(500));
     for id in ["explorer", "explorer_head", "details_head", "detail_tabs", "filter", "browse", "db_tabs", "field_tabs"] {
         if win::visible_flag(ctl(w, id)?) {
@@ -650,7 +650,7 @@ fn empty() -> Result<(), String> {
 /// to see that nothing of where the controls were is left on screen.
 fn split_drag() -> Result<(), String> {
     // As the owner saw it: no connection, an empty explorer.
-    let w = window("Phai Database Studio")?;
+    let w = window("Phai DB Studio")?;
     std::thread::sleep(Duration::from_millis(800));
     // PHAI_GROW=1: first the window made as large as the screen at once, as a maximized start
     // does (without taking the foreground).
@@ -743,8 +743,9 @@ fn keys(out: Option<&str>) -> Result<(), String> {
 }
 
 fn field() -> Result<(), String> {
-    let w = window("Phai Database Studio")?;
-    wait_until("the title Phai Database Studio 1.0", || (win::text_of(w) == "Phai Database Studio 1.0").then_some(()))?;
+    let w = window("Phai DB Studio")?;
+    let title = crate::main_window::title();
+    wait_until(&format!("the title {title}"), || (win::text_of(w) == title).then_some(()))?;
     wait_until("the field's form", || ctl(w, "fc_name").ok().map(win::text_of).filter(|s| s == "phone"))?;
     type_into(w, "fc_name", "mobile")?;
     let sql = ctl(w, "fc_sql")?;
@@ -856,7 +857,7 @@ fn tree_nodes(tree: HWND) -> Vec<(phai_ui::ctl::Node, String)> {
 
 /// The program's main window, once the explorer has been filled.
 fn main_window() -> Result<HWND, String> {
-    let w = window("Phai Database Studio")?;
+    let w = window("Phai DB Studio")?;
     let tree = ctl(w, "explorer")?;
     wait_until("the explorer filled", || (!tree_nodes(tree).is_empty()).then_some(()))?;
     Ok(w)
@@ -1799,9 +1800,9 @@ fn windows_titled(words: &str) -> usize {
 /// afterwards keeps the dark theme (its form's light sheet is not put back).
 fn theme() -> Result<(), String> {
     let w = main_window()?;
-    menu(w, "About Phai Database Studio")?;
+    menu(w, "About Phai DB Studio")?;
     // A box with OK alone: its button is IDCANCEL (so Esc closes it too).
-    answer_with(&format!("Phai Database Studio {}", env!("CARGO_PKG_VERSION")), wm::IDCANCEL)?;
+    answer_with(&format!("สตูดิโอฐานข้อมูลไผ่ · Phai DB Studio {}", env!("CARGO_PKG_VERSION")), wm::IDCANCEL)?;
     menu(w, "New Query")?;
     let q = window("Query")?;
     menu(w, "Options...")?;
