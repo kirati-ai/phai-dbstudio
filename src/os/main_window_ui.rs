@@ -936,6 +936,7 @@ impl MainWindowUi {
         form::set_page(sql_results, "detail_tabs", 2);
         phai_ui::ctl::TextBox(sql_results).set_read_only(true);
         let sql_text = form::control(area, "textarea", "sql_text", "", "", Place { x: 296, y: 322, w: 692, h: 148, anchor: "all", dock: "none", within: (1000, 620), phone: "read" });
+        phai_ui::props::word_wrap(sql_text, false);
         form::set_page(sql_text, "detail_tabs", 2);
         phai_ui::ctl::TextBox(sql_text).set_read_only(true);
         phai_ui::ctl::Control::set_visible(phai_ui::ctl::Label(sql_text), false);
@@ -1053,6 +1054,7 @@ impl MainWindowUi {
         form::set_page(db_sql_results, "db_tabs", 1);
         phai_ui::ctl::TextBox(db_sql_results).set_read_only(true);
         let db_sql_text = form::control(area, "textarea", "db_sql_text", "", "", Place { x: 296, y: 250, w: 692, h: 220, anchor: "all", dock: "none", within: (1000, 620), phone: "read" });
+        phai_ui::props::word_wrap(db_sql_text, false);
         form::set_page(db_sql_text, "db_tabs", 1);
         phai_ui::ctl::TextBox(db_sql_text).set_read_only(true);
         phai_ui::ctl::Control::set_visible(phai_ui::ctl::Label(db_sql_text), false);

@@ -278,6 +278,7 @@ impl QueryWindowUi {
         form::set_columns(results, &[(t("Result"), 200)]);
         phai_ui::ctl::TextBox(results).set_read_only(true);
         let text = form::control(area, "textarea", "text", "", "", Place { x: 8, y: 256, w: 884, h: 200, anchor: "all", dock: "none", within: (900, 600), phone: "read" });
+        phai_ui::props::word_wrap(text, false);
         phai_ui::ctl::TextBox(text).set_read_only(true);
         phai_ui::ctl::Control::set_visible(phai_ui::ctl::Label(text), false);
         let messages = form::control(area, "textarea", "messages", "", "", Place { x: 8, y: 460, w: 884, h: 80, anchor: "left bottom right", dock: "none", within: (900, 600), phone: "read" });

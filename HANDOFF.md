@@ -10,6 +10,9 @@
   เหมือน Windows; ไม่มีโค้ดของโปรแกรมเปลี่ยน; musl check ผ่าน, test บน Windows 47 + 32 ผ่าน
 - **TextAlign ของ label บน Linux** (Studio 5879966): src/os/main_window_ui.rs เขียนใหม่ - `details_info` ชิดขวาบน Linux เหมือน Windows
   (สีของ label เองก็ไปถึง Linux แล้ว แต่ฟอร์มนี้ไม่มี label ที่มีสีของตัวเอง; สีของ panel เช่น explorer_head ยังเป็นของธีมบน Linux); musl check ผ่าน
+- **กล่อง SQL ไม่ตัดบรรทัดบน Linux** (Studio, Output เป็นฟอร์ม): src/os/main_window_ui.rs และ query_window_ui.rs เขียนใหม่ด้วย
+  `phai-studio --gen` - textarea ที่ `word_wrap = false` (sql_text, db_sql_text, text) ได้ `props::word_wrap(.., false)` บน Linux:
+  บรรทัดยาวเลื่อนข้างตาม caret แทนการตัดคำ เหมือน Windows; ไม่มีโค้ดของโปรแกรมเปลี่ยน
 
 ## 2026-12-17: หน้าต่างที่สองเปิดบน Linux (session ของ Studio, sub-agent)
 
