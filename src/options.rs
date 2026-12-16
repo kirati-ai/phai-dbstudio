@@ -414,9 +414,7 @@ pub fn apply_to_results(grids: &[phai_ui::ctl::Grid], texts: &[phai_ui::ctl::Tex
 /// A query is done: the sound, when Options asks for it.
 pub fn done_sound() {
     if get().beep {
-        unsafe {
-            let _ = windows::Win32::System::Diagnostics::Debug::MessageBeep(windows::Win32::UI::WindowsAndMessaging::MB_OK);
-        }
+        phai_ui::sys::beep();
     }
 }
 

@@ -1,5 +1,36 @@
 # Phai Database Studio: the handoff
 
+## 2026-12-16: build ให้ Linux จากซอร์สเดียวกัน (session ของ Studio, sub-agent; กติกาใหม่: ทุกแอป build ทั้ง Linux และ Windows)
+
+**ผล:** `cargo check --target x86_64-unknown-linux-musl` ผ่าน (47 วินาที, ไม่มี warning ของโปรแกรมเอง) และ
+`cargo build --target x86_64-unknown-linux-musl --config 'target.x86_64-unknown-linux-musl.linker="rust-lld"'` link ได้:
+ELF 64-bit x86-64 แบบ static-pie, debug 118,681,560 ไบต์ (มี debuginfo; ยังไม่ได้ลอง release และยังไม่ได้รันบนเครื่อง Linux)
+ใช้เวลา 15 นาที 47 วินาที ที่ `-j 3` ขณะ agent อื่น build อยู่ด้วย (phai-data/rustls ที่ opt-level 2 คือส่วนที่นาน)
+
+**ที่ย้าย:**
+- Cargo.toml: `windows`, `phai-editor` (เป็น control Win32 และพึ่ง `windows` ไม่มีเงื่อนไข), `phai-update` (ฟีเจอร์ `ui` ใช้ phai-ui ของ Win32)
+  ไปอยู่ใต้ `[target.'cfg(windows)'.dependencies]`; phai-ui, phai-data, phai-sql อยู่ทุกระบบ
+- เรียก Win32 ตรงในโค้ดของโปรแกรมที่ไม่ใช่หน้าต่าง ย้ายลง phai-ui (ลูกแก้แม่ ยกโค้ดของที่นี่ไป): `engine::local_zone` →
+  `phai_ui::sys::local_offset()` (GetTimeZoneInformation บน Windows, ไฟล์โซน TZif บน Linux), `history::now` → `phai_ui::sys::local_now()`
+  (GetLocalTime / UTC + โซน), `options::done_sound` → `phai_ui::sys::beep()` (MessageBeep; Linux ยังไม่มีเสียง ตอบ `false`)
+- build.rs: คัด WebView2Loader.dll เฉพาะเมื่อ target เป็น Windows
+- main.rs: บน Linux มีเฉพาะส่วน engine และไฟล์ (accounts, backup, csv, dump, engine, history, lessons, saved, search, slots, source, text);
+  `main` ของ Linux บอกเป็นภาษาอังกฤษว่าหน้าต่างยังไม่มีบน Linux แล้วออก (1)
+
+**ที่ยังเป็นของ Windows เท่านั้น (gap, `#[cfg(windows)]` ทั้ง module):** ทุกหน้าต่าง (13 ฟอร์มและ `_ui.rs` ของมัน), design, diagram,
+diagram_window, guide, main_window, options, results, selftest, sql_words. เหตุ: phai-ui บน Linux (`phai_ui::os`, ล1 ของ
+phai-studio/docs/linux-plan.md) ยังไม่มีสิ่งที่หน้าต่างเหล่านี้ใช้: Grid (`grid::*`, `props::*` ของ grid), TreeView, TabControl,
+SplitContainer, เมนู/`popup`, MDI (`mdi::*`), `invoke`, `print`, `browser` (หน้าบทเรียน), `components` (เปิด/บันทึกไฟล์, โฟลเดอร์),
+`dialogs::ask_fields/wait_for`, `theme` (CSS ของ Windows), `shot`, `paint`, `icon::glyph`, `keys`, `inspect`; และ phai-editor
+(กล่อง SQL) เป็น Win32 ล้วน. งานต่อ (ล2-ล4 ใน linux-plan.md): โต `phai_ui::os` ทีละชนิดตามรายการนี้ แล้ว `phai-studio linux .`
+เขียน `src/os/<form>_ui.rs` และสลับ main.rs; Win32 ที่เหลือในโค้ดของหน้าต่าง (selftest.rs ทั้งไฟล์, `diagram_window.rs` HWND ของ
+canvas ให้ `draw_picture`, `main_window.rs` `win_enable(HWND)`, `sql_words.rs` `give(HWND)`) ต้องเป็น method ของ control เมื่อถึงตอนนั้น
+- บน Linux ยังไม่มี: TLS ของ phai-data บน musl (บอกเป็นคำเมื่อขอ), เวลาจำกัดของคำสั่ง (Options เป็นของหน้าต่าง: ไม่ตั้ง)
+- phai-sql เตือน `libc::time_t` deprecated บน musl (`src/sql/datetime.rs:91`): ของ session phai-sql
+
+**เทสต์ (Windows, `cargo test -j 3`):** 46 + 32 ผ่าน ไม่มีที่ล้ม ไม่มี warning (32 ตัวของหน้าต่างจริงใช้ 202 วินาที); Windows build เหมือนเดิม
+(Win32 ที่เหลือในโค้ดหน้าต่างไม่เปลี่ยน) `phai-studio check Phai.phw`: เหลือแต่คำขอที่รอ
+
 ## 2026-12-15: งานที่ค้างถูก commit ตามคำเจ้านาย (โดย session ของ Studio)
 
 Connect dialog ใหม่, ตรวจว่าเซิร์ฟเวอร์คือตัวที่เลือกก่อนอ่าน (`verified`, `is_what_was_chosen`), การเชื่อมต่อที่ตัดแล้วออกจาก explorer

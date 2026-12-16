@@ -25,7 +25,10 @@ fn main() {
     }
     println!("cargo:rerun-if-changed=build.rs");
     println!("cargo:rerun-if-changed=Cargo.toml");
-    copy_webview2_loader();
+    // WebView2 is Windows' own: a Linux build has no loader to copy.
+    if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows") {
+        copy_webview2_loader();
+    }
 }
 
 /// The SQL Lessons' pages are shown by WebView2, whose loader (WebView2Loader.dll, Microsoft's

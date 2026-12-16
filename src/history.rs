@@ -83,8 +83,8 @@ pub fn add(e: Entry) {
 
 /// This computer's time now, `2026-11-30 07:15:02`.
 pub fn now() -> String {
-    let t = unsafe { windows::Win32::System::SystemInformation::GetLocalTime() };
-    format!("{:04}-{:02}-{:02} {:02}:{:02}:{:02}", t.wYear, t.wMonth, t.wDay, t.wHour, t.wMinute, t.wSecond)
+    let t = phai_ui::sys::local_now();
+    format!("{:04}-{:02}-{:02} {:02}:{:02}:{:02}", t.year, t.month, t.day, t.hour, t.minute, t.second)
 }
 
 /// The entries whose SQL, place or result has every word of `find` (any case), the latest first.

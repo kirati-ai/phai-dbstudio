@@ -58,18 +58,9 @@ pub fn import_mysql(path: &str, password: &str, script: &str, zone: i32) -> Resu
     phai_sql::server::import_mysql(&db, script, zone).map_err(|e| e.to_string())
 }
 
-/// This computer's time zone now, in seconds east of UTC (Windows' own, with summer time).
+/// This computer's time zone now, in seconds east of UTC, with summer time (phai-ui's, on Windows and Linux).
 pub fn local_zone() -> i32 {
-    use windows::Win32::System::Time::{GetTimeZoneInformation, TIME_ZONE_INFORMATION};
-    let mut tz = TIME_ZONE_INFORMATION::default();
-    // SAFETY: GetTimeZoneInformation fills the struct it is given.
-    let which = unsafe { GetTimeZoneInformation(&mut tz) };
-    let extra = match which {
-        2 => tz.DaylightBias,
-        1 => tz.StandardBias,
-        _ => 0,
-    };
-    -(tz.Bias + extra) * 60
+    phai_ui::sys::local_offset()
 }
 
 fn open(path: &str, password: &str) -> Result<Database, String> {
@@ -81,7 +72,9 @@ fn open(path: &str, password: &str) -> Result<Database, String> {
         (Some(k), false) => Database::create_encrypted(path, &k),
     };
     let db = db.map_err(|e| e.to_string())?;
-    // Tools > Options > Query Execution: each statement stopped after so long (none: 0).
+    // Tools > Options > Query Execution: each statement stopped after so long (none: 0). Options are the
+    // windows' (Windows only until they are on Linux).
+    #[cfg(windows)]
     db.set_time_limit(crate::options::time_limit());
     Ok(db)
 }
