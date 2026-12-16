@@ -5,6 +5,9 @@
 - **f3575e0** `phai-studio linux .` เขียน src/os/{key_slots_window,main_window,options_window,user_dialog}_ui.rs ใหม่: Studio รุ่นนี้ส่งตัวหนา/ขนาด
   ของ label ไป Linux ด้วย `form::set_font` (Studio c29080f) check ของสวนจึงเตือนว่าโค้ดไม่ตรงกับที่ Studio เขียน; musl check ผ่าน ไม่มีโค้ดของโปรแกรมเปลี่ยน
 - ถ้าฟอร์มเปลี่ยนอีก: `phai-studio --gen .` (เขียนทั้ง Windows และ os/) แล้ว build ทั้งสองระบบ
+- **ดับเบิลคลิกแถวบน Linux** (Studio 5b33eaf): `phai-studio linux .` เขียน src/os/history_window_ui.rs และ main_window_ui.rs ใหม่ - Linux ส่ง
+  DoubleClick ของ list/grid/tree แล้ว ดับเบิลคลิกแถวใน History (ใช้คำสั่งนั้น), ช่องของตารางใน SQL และตารางใน .phdb (เปิดตาราง) ทำงานบน Linux
+  เหมือน Windows; ไม่มีโค้ดของโปรแกรมเปลี่ยน; musl check ผ่าน, test บน Windows 47 + 32 ผ่าน
 
 ## 2026-12-17: หน้าต่างที่สองเปิดบน Linux (session ของ Studio, sub-agent)
 

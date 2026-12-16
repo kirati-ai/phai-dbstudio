@@ -1340,6 +1340,7 @@ impl MainWindowUi {
         form::on(ui.s_add_fkey.hwnd(), "click", call(&me, |e: &mut E, ui: &MainWindowUi| e.structure_add_fkey(ui)));
         form::on(ui.s_remove_fkey.hwnd(), "click", call(&me, |e: &mut E, ui: &MainWindowUi| e.structure_remove_fkey(ui)));
         form::on(ui.fkeys.hwnd(), "input", call(&me, |e: &mut E, ui: &MainWindowUi| e.structure_changed(ui)));
+        form::on(ui.sql_fields.hwnd(), "dblclick", call(&me, |e: &mut E, ui: &MainWindowUi| e.sql_field_chosen(ui)));
         form::on(ui.sql_put_fields.hwnd(), "click", call(&me, |e: &mut E, ui: &MainWindowUi| e.sql_put_fields_clicked(ui)));
         form::on(ui.sql_select_all.hwnd(), "click", call(&me, |e: &mut E, ui: &MainWindowUi| e.sql_select_all_clicked(ui)));
         form::on(ui.sql_select.hwnd(), "click", call(&me, |e: &mut E, ui: &MainWindowUi| e.sql_select_clicked(ui)));
@@ -1368,6 +1369,7 @@ impl MainWindowUi {
         form::on(ui.drop_table_button.hwnd(), "click", call(&me, |e: &mut E, ui: &MainWindowUi| e.drop_table(ui)));
         form::on(ui.db_tabs.hwnd(), "click", call(&me, |e: &mut E, ui: &MainWindowUi| e.db_page_changed(ui)));
         form::on(ui.db_new_table.hwnd(), "click", call(&me, |e: &mut E, ui: &MainWindowUi| e.new_table(ui)));
+        form::on(ui.db_tables.hwnd(), "dblclick", call(&me, |e: &mut E, ui: &MainWindowUi| e.open_db_table_clicked(ui)));
         form::on(ui.db_run_sql.hwnd(), "click", call(&me, |e: &mut E, ui: &MainWindowUi| e.db_run_sql_clicked(ui)));
         form::on(ui.db_sql_plan.hwnd(), "click", call(&me, |e: &mut E, ui: &MainWindowUi| e.db_sql_plan_clicked(ui)));
         form::on(ui.db_sql_history.hwnd(), "click", call(&me, |e: &mut E, ui: &MainWindowUi| e.db_sql_history_clicked(ui)));

@@ -242,6 +242,7 @@ impl HistoryWindowUi {
             close: phai_ui::ctl::Button(close),
         };
         form::on(ui.find.hwnd(), "input", call(&me, |e: &mut E, ui: &HistoryWindowUi| e.find_changed(ui)));
+        form::on(ui.entries.hwnd(), "dblclick", call(&me, |e: &mut E, ui: &HistoryWindowUi| e.use_clicked(ui)));
         form::on(ui.entries.hwnd(), "select", call(&me, |e: &mut E, ui: &HistoryWindowUi| e.entry_chosen(ui)));
         form::on(ui.use_query.hwnd(), "click", call(&me, |e: &mut E, ui: &HistoryWindowUi| e.use_clicked(ui)));
         form::on(ui.open_query.hwnd(), "click", call(&me, |e: &mut E, ui: &HistoryWindowUi| e.open_query_clicked(ui)));
