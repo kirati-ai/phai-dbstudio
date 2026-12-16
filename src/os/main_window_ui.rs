@@ -815,6 +815,7 @@ impl MainWindowUi {
         let details_head = form::control(area, "panel", "details_head", "", "", Place { x: 284, y: 0, w: 716, h: 32, anchor: "left top right", dock: "none", within: (1000, 620), phone: "read" });
         let details_title = form::control(area, "label", "details_title", "pane-title", t("Choose a table on the left"), Place { x: 306, y: 7, w: 400, h: 20, anchor: "left top", dock: "none", within: (1000, 620), phone: "read" });
         let details_info = form::control(area, "label", "details_info", "pane-info", "", Place { x: 712, y: 7, w: 266, h: 20, anchor: "left top right", dock: "none", within: (1000, 620), phone: "read" });
+        phai_ui::props::text_align(details_info, "right");
         let details_line = form::control(area, "panel", "details_line", "", "", Place { x: 284, y: 32, w: 716, h: 1, anchor: "left top right", dock: "none", within: (1000, 620), phone: "read" });
         let detail_tabs = form::control(area, "tabs", "detail_tabs", "", "", Place { x: 296, y: 36, w: 692, h: 30, anchor: "left top right", dock: "none", within: (1000, 620), phone: "read" });
         form::set_tabs(detail_tabs, area, &[t("Browse"), t("Structure"), t("SQL"), t("Search"), t("Insert"), t("Export"), t("Import"), t("Operations")]);

@@ -8,6 +8,8 @@
 - **ดับเบิลคลิกแถวบน Linux** (Studio 5b33eaf): `phai-studio linux .` เขียน src/os/history_window_ui.rs และ main_window_ui.rs ใหม่ - Linux ส่ง
   DoubleClick ของ list/grid/tree แล้ว ดับเบิลคลิกแถวใน History (ใช้คำสั่งนั้น), ช่องของตารางใน SQL และตารางใน .phdb (เปิดตาราง) ทำงานบน Linux
   เหมือน Windows; ไม่มีโค้ดของโปรแกรมเปลี่ยน; musl check ผ่าน, test บน Windows 47 + 32 ผ่าน
+- **TextAlign ของ label บน Linux** (Studio 5879966): src/os/main_window_ui.rs เขียนใหม่ - `details_info` ชิดขวาบน Linux เหมือน Windows
+  (สีของ label เองก็ไปถึง Linux แล้ว แต่ฟอร์มนี้ไม่มี label ที่มีสีของตัวเอง; สีของ panel เช่น explorer_head ยังเป็นของธีมบน Linux); musl check ผ่าน
 
 ## 2026-12-17: หน้าต่างที่สองเปิดบน Linux (session ของ Studio, sub-agent)
 
