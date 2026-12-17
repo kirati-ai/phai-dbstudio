@@ -510,6 +510,7 @@ pub static THAI: &[(&str, &str)] = &[
     // Help
     ("&Help", "&ช่วยเหลือ"),
     ("About Phai DB Studio", "เกี่ยวกับสตูดิโอฐานข้อมูลไผ่"),
+    ("Licence", "ใบอนุญาต"),
     ("Design and look into Phai SQL files and MySQL / PostgreSQL servers.", "ออกแบบและดูข้อมูลในไฟล์ Phai SQL และเซิร์ฟเวอร์ MySQL / PostgreSQL"),
     ("Its files are SQLite 3 files, read and written by Phai SQL - encrypted as SQLCipher 4 does when they have a password.", "ไฟล์เป็นไฟล์ SQLite 3 ที่ Phai SQL อ่านและเขียนเอง และเข้ารหัสแบบ SQLCipher 4 เมื่อตั้งรหัสผ่าน"),
     ("Made with Phai Studio.", "สร้างด้วย Phai Studio"),

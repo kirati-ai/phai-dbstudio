@@ -203,9 +203,11 @@ cargo test               # unit tests, and the real windows driven quietly (--se
 
 ## สัญญาอนุญาต / License
 
-[MIT](LICENSE) · ใช้ฟรีทุกงาน · free for any use.
+[ใบอนุญาตไผ่ 1.0 · Phai License 1.0](LICENSE) · ใช้ เรียน แก้ และแบ่งปันได้ฟรี ของที่สร้างด้วยมันเป็นของคุณ การเอาตัวโปรแกรมไปขายต้องมีหนังสืออนุญาตที่ กีรติ กิจติคุณ ลงนาม ·
+free to use, learn from, change and share; what you make with it is yours; selling the program itself needs a licence
+signed by Kirati Kittikhun. ก่อน 2026-12-17 เป็น MIT / Before 2026-12-17: MIT ([NOTICE](NOTICE)).
 Copyright (c) 2026 Phai Family by Monrak Net (Kirati Kittikhun)<br>
 ชื่อ สตูดิโอฐานข้อมูลไผ่ · Phai DB Studio และโลโก้เป็นของ Monrak Net · The name and logo belong to Monrak Net.
 
-<p align="center"><sub>เราได้เรียนรู้จากซอฟต์แวร์โอเพนซอร์สของผู้อื่นมามาก จึงขอมอบซอฟต์แวร์ตระกูลไผ่เป็นวิทยาทานแก่ทุกคน<br>
+<p align="center"><sub>เราได้เรียนรู้จากซอฟต์แวร์เสรีของผู้อื่นมามาก จึงขอมอบซอฟต์แวร์ตระกูลไผ่เป็นวิทยาทานแก่ทุกคน<br>
 ให้ใครก็ได้มาเรียนรู้ ใช้งาน และต่อยอดได้ฟรี</sub></p>

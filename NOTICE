@@ -1,0 +1,12 @@
+สตูดิโอฐานข้อมูลไผ่ · Phai DB Studio
+Copyright (c) 2026 Phai Family by Monrak Net (Kirati Kittikhun)
+
+ใบอนุญาต: ใบอนุญาตไผ่ 1.0 · Phai License 1.0 (LICENSE) ตั้งแต่ 2026-12-17 ทุกอย่างที่ออกไปก่อนวันนั้น
+อยู่ภายใต้ MIT License และยังเป็นแบบนั้นต่อไป (LICENSES/MIT.txt)
+Licence: the Phai License 1.0 (LICENSE) from 2026-12-17. Everything that came out before that day came
+under the MIT License and stays so (LICENSES/MIT.txt).
+
+ส่วนที่คนอื่นทำ ใช้ใบอนุญาตของมันเอง / Parts by others keep their own licences
+--------------------------------------------------------------------------------
+- The crates it builds on (in Cargo.lock: windows, rustls and the rest) keep their own licences; they are
+  fetched by Cargo, not kept here. Nothing by others is kept in this repository.

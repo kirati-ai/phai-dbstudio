@@ -1874,3 +1874,10 @@ The owner: "Prepare 1.1.0", "เปลี่ยนชื่อเป็นชื
   (site/, not in git) under 520 px: GitHub hidden in the header (it is in the hero), smaller gaps, the name on one
   line; uploaded alone and seen in Thai and English.
 - Not tried: updating an installed 1.0.1 through Help > Check for Updates.
+
+## 2026-12-17: Phai License 1.0 (Studio's session, sub-agent)
+
+Phai DB Studio is under the one Phai License 1.0 (ใบอนุญาตไผ่ 1.0): `LICENSE` is a copy of phai-studio's
+`LICENSES/Phai-License-1.0.md` (Studio's garden check says when it is not), Cargo.toml takes `license-file`, the MIT
+text is `LICENSES/MIT.txt` for what came out before, NOTICE says so. Help > About shows the signature and the licence's
+name from `phai_ui::license`; Help > Licence (new, main_window.phf, _ui.rs written by Studio) opens the whole text.

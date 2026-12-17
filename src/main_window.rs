@@ -1518,6 +1518,14 @@ impl MainWindowEvents for MainWindow {
         ui.alert(t("Updates on Linux come with Phai OS's own updates: Check for Updates is for the Windows setup."));
     }
 
+    /// Help > Licence: the whole Phai License 1.0, from the one place every Phai program reads it
+    /// (phai_ui::license), in the system's text viewer; its page on GitHub when it cannot be written here.
+    fn licence(&mut self, ui: &MainWindowUi) {
+        if !phai_ui::license::open() {
+            ui.alert(phai_ui::license::NAME);
+        }
+    }
+
     fn about(&mut self, ui: &MainWindowUi) {
         phai_ui::form::message_box(ui.hwnd, &about_text(), t("About Phai DB Studio"), phai_ui::form::MessageBoxButtons::Ok, phai_ui::form::MessageBoxIcon::Information);
     }
@@ -2419,10 +2427,12 @@ pub fn title() -> String {
 /// What Help > About says, in the language the program shows.
 pub fn about_text() -> String {
     format!(
-        "สตูดิโอฐานข้อมูลไผ่ · Phai DB Studio {}\n{}\n\n{}\n\nhttps://phai-dbstudio.monrak.net\n\nCopyright (c) 2026 Phai Family by Monrak Net (Kirati Kittikhun)\n{}",
+        "สตูดิโอฐานข้อมูลไผ่ · Phai DB Studio {}\n{}\n\n{}\n\nhttps://phai-dbstudio.monrak.net\n\n{}\n{}\n{}",
         env!("CARGO_PKG_VERSION"),
         t("Design and look into Phai SQL files and MySQL / PostgreSQL servers."),
         t("Its files are SQLite 3 files, read and written by Phai SQL - encrypted as SQLCipher 4 does when they have a password."),
+        phai_ui::license::COPYRIGHT,
+        phai_ui::license::NAME,
         t("Made with Phai Studio."),
     )
 }
