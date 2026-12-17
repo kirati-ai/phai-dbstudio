@@ -277,6 +277,7 @@ impl LessonsWindowUi {
         phai_ui::ctl::Control::set_tooltip(phai_ui::ctl::Label(reset_button), t("The practice data made again as it starts: what you changed with Run is gone"));
         let page = form::control(area, "browser", "page", "", "", Place { x: 276, y: 12, w: 812, h: 360, anchor: "left top right", dock: "none", within: (1100, 800), phone: "read" });
         let sql = form::control(area, "textarea", "sql", "", "", Place { x: 276, y: 380, w: 812, h: 96, anchor: "left top right", dock: "none", within: (1100, 800), phone: "read" });
+        phai_editor::view::attach(sql, ""); phai_editor::view::set_language(sql, phai_editor::syntax::Language::named("sql"));
         let run_button = form::control(area, "button", "run_button", "primary", t("Run"), Place { x: 276, y: 484, w: 90, h: 28, anchor: "", dock: "none", within: (1100, 800), phone: "read" });
         phai_ui::ctl::Control::set_tooltip(phai_ui::ctl::Label(run_button), t("Runs the SQL in the box on the practice data (F5)"));
         let plan_button = form::control(area, "button", "plan_button", "", t("Plan"), Place { x: 372, y: 484, w: 80, h: 28, anchor: "", dock: "none", within: (1100, 800), phone: "read" });

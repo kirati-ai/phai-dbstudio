@@ -1,5 +1,19 @@
 # Phai Database Studio: the handoff
 
+## 2026-12-17: ช่อง SQL มีสีและรายการคำบน Linux ด้วย (session ของ Studio, sub-agent; แม่แก้ลูก)
+
+ตัวแก้โค้ดของ Studio (phai-editor) วาดบนฟอร์มของ Linux ได้แล้ว (Studio commit b65e269 / 075f34d) ช่อง SQL จึงเป็นตัวเดียวกับ Windows
+ไม่ตกไปเป็น TextBox เปล่าอีก:
+- `Cargo.toml`: phai-editor ย้ายไป `[dependencies]` (ทั้งสองระบบ)
+- `src/sql_words.rs`: ใช้ phai_editor ทั้งสองระบบ, ตัด Completion / keywords สำรองของ Linux ออก, `give()` เรียก set_words / set_members เสมอ
+- `src/sqlbox.rs`: comment / ตัวพิมพ์ใหญ่เล็กผ่าน phai_editor::view (สำรองเป็น TextBox เฉพาะเมื่อช่องนั้นไม่ใช่ตัวแก้โค้ด)
+- `src/options.rs`: ค่าตั้งของตัวแก้ (ขนาดอักษร) ใช้ทั้งสองระบบ
+- `src/os/*_ui.rs` (history, lessons, main, query): เขียนใหม่ด้วย `phai-studio linux .` - textarea ที่มี language=sql เป็น
+  `phai_editor::view::attach(..); set_language(.., "sql")`
+- ตรวจ: `cargo check --target x86_64-unknown-linux-musl` ผ่าน; Windows ภาพก่อน/หลังแท็บ SQL เหมือนกัน
+  (scratchpad ของ session: shots/editor-before-dbstudio-sql.png, editor-after-dbstudio-sql.png); test 47 + 32 ผ่าน
+- ยังไม่ได้ถ่ายบน Alpine-Phai (VM ใช้อยู่โดย session อื่น)
+
 ## 2026-12-17: os/*_ui.rs เขียนใหม่ด้วย Studio รุ่นใหม่ (session ของ Studio, sub-agent; แม่แก้ลูก)
 
 - **f3575e0** `phai-studio linux .` เขียน src/os/{key_slots_window,main_window,options_window,user_dialog}_ui.rs ใหม่: Studio รุ่นนี้ส่งตัวหนา/ขนาด

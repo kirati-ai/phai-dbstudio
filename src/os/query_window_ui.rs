@@ -271,6 +271,7 @@ impl QueryWindowUi {
         let halves = form::control(area, "split", "halves", "", "", Place { x: 0, y: 0, w: 900, h: 540, anchor: "", dock: "fill", within: (900, 600), phone: "read" });
         form::set_split(halves, false, 220, &["sql"], &["sets", "as_text", "results", "text", "messages"]);
         let sql = form::control(area, "textarea", "sql", "", "", Place { x: 8, y: 0, w: 884, h: 218, anchor: "all", dock: "none", within: (900, 600), phone: "read" });
+        phai_editor::view::attach(sql, ""); phai_editor::view::set_language(sql, phai_editor::syntax::Language::named("sql"));
         let sets = form::control(area, "combo", "sets", "", "", Place { x: 8, y: 226, w: 216, h: 25, anchor: "left top", dock: "none", within: (900, 600), phone: "read" });
         form::set_items(sets, &[]);
         let as_text = form::control(area, "checkbox", "as_text", "", t("As text"), Place { x: 234, y: 228, w: 140, h: 22, anchor: "left top", dock: "none", within: (900, 600), phone: "read" });

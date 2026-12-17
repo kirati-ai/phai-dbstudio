@@ -1,31 +1,28 @@
-//! What Edit's commands do to a SQL box (Comment, Uncomment, Upper Case, Lower Case), as SSMS's: on Windows
-//! the box is Phai Studio's code editor, which does them itself; on Linux it is a text box (phai-editor is a
-//! Win32 control), and they are done here on its words, through the box's own methods (its words, what is
-//! chosen), so the commands are the same on both.
+//! What Edit's commands do to a SQL box (Comment, Uncomment, Upper Case, Lower Case), as SSMS's: the box is
+//! Phai Studio's code editor, which does them itself, on Windows and on Linux. A box on Linux that is not one
+//! (a text box) has them done here on its words, through its own methods (its words, what is chosen).
 
 use phai_ui::ctl::TextBox;
 
 /// The lines the choice touches (the caret's line when nothing is chosen) commented out with `-- `
 /// (`on`), or their `--` taken off.
 pub fn comment(b: TextBox, on: bool) {
-    #[cfg(windows)]
-    phai_editor::view::set_comment(b.hwnd(), on);
     #[cfg(not(windows))]
-    {
+    if !phai_ui::os::own::is_owned(b.hwnd()) {
         let text = b.text();
         let (a, z) = chosen(b, &text);
         let (new, a, z) = comment_lines(&text, a, z, on);
         b.set_text(&new);
         b.select(new[..a].encode_utf16().count(), new[a..z].encode_utf16().count());
+        return;
     }
+    phai_editor::view::set_comment(b.hwnd(), on);
 }
 
 /// The words chosen in upper case (`upper`) or lower case, still chosen.
 pub fn change_case(b: TextBox, upper: bool) {
-    #[cfg(windows)]
-    phai_editor::view::change_case(b.hwnd(), upper);
     #[cfg(not(windows))]
-    {
+    if !phai_ui::os::own::is_owned(b.hwnd()) {
         let words = b.selected_text();
         if words.is_empty() {
             return;
@@ -34,7 +31,9 @@ pub fn change_case(b: TextBox, upper: bool) {
         let changed = if upper { words.to_uppercase() } else { words.to_lowercase() };
         b.paste_text(&changed);
         b.select(start, changed.encode_utf16().count());
+        return;
     }
+    phai_editor::view::change_case(b.hwnd(), upper);
 }
 
 /// The box's choice as bytes of `text`.

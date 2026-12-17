@@ -1,40 +1,15 @@
 //! What the SQL boxes offer as a word is typed (as SSMS's IntelliSense does): SQL's keywords and
 //! functions, the database's tables and views, their columns - and after `table.` that table's
-//! columns. The boxes are Phai Studio's code editor (`language = "sql"`), given these words. On Linux the
-//! boxes are text boxes (phai-editor is a Win32 control): the words are made the same, and offered once the
-//! box can offer them (HANDOFF 2026-12-17).
-
-// On Linux the words are made but no box offers them yet.
-#![cfg_attr(not(windows), allow(dead_code))]
+//! columns. The boxes are Phai Studio's code editor (`language = "sql"`), given these words - on Windows and
+//! on Linux alike (there the editor is drawn in the form, with the same calls).
 
 use phai_data::Connection;
-#[cfg(windows)]
 use phai_editor::lsp::Completion;
-#[cfg(windows)]
 use phai_editor::view::word;
 
-/// A word offered: its words and what it is (`keyword`, `table`, a column's type and table), as
-/// phai-editor's.
-#[cfg(not(windows))]
-#[derive(Clone, Debug, Default)]
-pub struct Completion {
-    pub label: String,
-    pub detail: String,
-}
-
-#[cfg(not(windows))]
-fn word(label: &str, detail: &str) -> Completion {
-    Completion { label: label.to_string(), detail: detail.to_string() }
-}
-
-/// SQL's keywords, offered as words: phai-editor's list on Windows.
-#[cfg(windows)]
+/// SQL's keywords, offered as words: phai-editor's list.
 fn keywords() -> &'static [&'static str] {
     phai_editor::syntax::SQL_KEYWORDS
-}
-#[cfg(not(windows))]
-fn keywords() -> &'static [&'static str] {
-    &["SELECT", "FROM", "WHERE", "INSERT", "INTO", "VALUES", "UPDATE", "SET", "DELETE", "CREATE", "TABLE", "VIEW", "INDEX", "DROP", "ALTER", "JOIN", "LEFT", "INNER", "ON", "GROUP", "BY", "ORDER", "HAVING", "LIMIT", "AND", "OR", "NOT", "NULL", "AS", "DISTINCT", "UNION", "PRIMARY", "KEY", "FOREIGN", "REFERENCES"]
 }
 
 /// SQL's functions, offered with the keywords.
@@ -76,15 +51,10 @@ impl Words {
         Words { words, members }
     }
 
-    /// Given to an SQL box. On Linux the box is a text box that offers no words yet: kept here only.
+    /// Given to an SQL box (its code editor offers them).
     pub fn give(&self, sql_box: phai_ui::ctl::TextBox) {
-        #[cfg(windows)]
-        {
-            phai_editor::view::set_words(sql_box.hwnd(), self.words.clone());
-            phai_editor::view::set_members(sql_box.hwnd(), self.members.clone());
-        }
-        #[cfg(not(windows))]
-        let _ = sql_box;
+        phai_editor::view::set_words(sql_box.hwnd(), self.words.clone());
+        phai_editor::view::set_members(sql_box.hwnd(), self.members.clone());
     }
 }
 

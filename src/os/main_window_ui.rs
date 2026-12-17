@@ -891,6 +891,7 @@ impl MainWindowUi {
         form::set_font(sql_title, 0, true);
         form::set_page(sql_title, "detail_tabs", 2);
         let sql = form::control(area, "textarea", "sql", "", "", Place { x: 296, y: 98, w: 516, h: 150, anchor: "left top right", dock: "none", within: (1000, 620), phone: "read" });
+        phai_editor::view::attach(sql, ""); phai_editor::view::set_language(sql, phai_editor::syntax::Language::named("sql"));
         form::set_page(sql, "detail_tabs", 2);
         let sql_fields_label = form::control(area, "label", "sql_fields_label", "muted", t("Fields"), Place { x: 820, y: 78, w: 168, h: 18, anchor: "top right", dock: "none", within: (1000, 620), phone: "read" });
         form::set_page(sql_fields_label, "detail_tabs", 2);
@@ -1033,6 +1034,7 @@ impl MainWindowUi {
         form::set_page(db_tables, "db_tabs", 0);
         phai_ui::ctl::TextBox(db_tables).set_read_only(true);
         let db_sql = form::control(area, "textarea", "db_sql", "", "", Place { x: 296, y: 72, w: 692, h: 140, anchor: "left top right", dock: "none", within: (1000, 620), phone: "read" });
+        phai_editor::view::attach(db_sql, ""); phai_editor::view::set_language(db_sql, phai_editor::syntax::Language::named("sql"));
         form::set_page(db_sql, "db_tabs", 1);
         let db_run_sql = form::control(area, "button", "db_run_sql", "primary", t("Go"), Place { x: 296, y: 218, w: 75, h: 25, anchor: "left top", dock: "none", within: (1000, 620), phone: "read" });
         form::set_page(db_run_sql, "db_tabs", 1);

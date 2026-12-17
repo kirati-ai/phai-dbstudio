@@ -220,6 +220,7 @@ impl HistoryWindowUi {
         form::set_columns(entries, &[(t("When"), 140), (t("Where"), 190), (t("Took"), 60), (t("Result"), 170), (t("SQL"), 420)]);
         phai_ui::ctl::TextBox(entries).set_read_only(true);
         let preview = form::control(area, "textarea", "preview", "", "", Place { x: 12, y: 320, w: 796, h: 144, anchor: "left bottom right", dock: "none", within: (820, 520), phone: "read" });
+        phai_editor::view::attach(preview, ""); phai_editor::view::set_language(preview, phai_editor::syntax::Language::named("sql"));
         let use_query = form::control(area, "button", "use_query", "primary", t("Use"), Place { x: 12, y: 476, w: 90, h: 28, anchor: "left bottom", dock: "none", within: (820, 520), phone: "read" });
         phai_ui::ctl::Control::set_tooltip(phai_ui::ctl::Label(use_query), t("The query back in the SQL box it came from"));
         let open_query = form::control(area, "button", "open_query", "", t("Open in a Query Window"), Place { x: 108, y: 476, w: 190, h: 28, anchor: "left bottom", dock: "none", within: (820, 520), phone: "read" });
