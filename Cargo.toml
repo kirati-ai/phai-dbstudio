@@ -51,6 +51,12 @@ phai-ui = { path = "D:/Project.Rust/phai-studio/crates/phai-ui", default-feature
 # The referee: SQLite itself checks every file phai-dbstudio writes (PRAGMA integrity_check).
 rusqlite = { version = "0.32", features = ["bundled"] }
 
+# Debug builds keep line numbers (errors and panics say where), not every variable: target about half
+# the size. Phai Studio's rule for its projects (phai-studio docs/decisions.md 2026-12-18); F5 in Studio
+# builds the program it runs with its variables all the same.
+[profile.dev]
+debug = "line-tables-only"
+
 # Thin LTO: a release built in half the time and rebuilt in a quarter of it, for 7% more size
 # (measured: 66 s and 8 s for 523 KB with lto = true and codegen-units = 1; 30 s and 2 s for 563 KB).
 [profile.release]
