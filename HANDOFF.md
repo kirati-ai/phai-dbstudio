@@ -1881,3 +1881,9 @@ Phai DB Studio is under the one Phai License 1.0 (ใบอนุญาตไผ
 `LICENSES/Phai-License-1.0.md` (Studio's garden check says when it is not), Cargo.toml takes `license-file`, the MIT
 text is `LICENSES/MIT.txt` for what came out before, NOTICE says so. Help > About shows the signature and the licence's
 name from `phai_ui::license`; Help > Licence (new, main_window.phf, _ui.rs written by Studio) opens the whole text.
+
+## 2026-12-18: Cargo.toml [profile.dev] debug = "line-tables-only" (Phai Studio's session)
+
+กติกาของ Studio (phai-studio docs/decisions.md 2026-12-18, เจ้านายสั่ง "ทำเลย"): build แบบ debug เก็บเลขบรรทัด ไม่เก็บตัวแปรทุกตัว target เล็กลงราวครึ่ง
+F5 ใน Studio ยัง build โปรแกรมที่รันพร้อมตัวแปร; ต้องการตัวแปรใน debugger อื่น: `cargo build --config 'profile.dev.package."NAME".debug="full"'`
+เปลี่ยน profile แล้ว build ครั้งถัดไป compile ใหม่ทั้งหมดครั้งเดียว; ของเก่า Studio กวาดเองหลังหนึ่งวัน (phai-studio check)
