@@ -10,7 +10,7 @@ first, then:
 
 Phai Database Studio (`phai-dbstudio.exe`) designs and looks into phai-sql files and MySQL / MariaDB /
 PostgreSQL servers, laid out as SSMS and phpMyAdmin are. It is part of the Phai family, made by Monrak Net
-(the Phai License 1.0, see LICENSE; NOTICE says what came before). Every window is made with Phai Studio. GitHub: kirati-ai/phai-dbstudio.
+(the Phai License 1.1, see LICENSE; NOTICE says what came before). Every window is made with Phai Studio. GitHub: kirati-ai/phai-dbstudio.
 
 It was moved out of phai-sql (`phai-sql/phai-dbstudio/`) into this repository on 2026-12-01, its history
 kept. It is built from two other Phai repositories, by path:
@@ -138,13 +138,14 @@ everything is Rust, made through Phai Studio. No new C# or .NET work.
   phai-sql), fix it there with tests, so every project gains. Work across Phai repositories is normal.
 - **Thai is drawn right or not at all**, and Thai comes first for people; Linux console text is English.
 - **Free software only** as targets and parts; skip paid-only things.
-- **One licence for every Phai project: the Phai License 1.0 (ใบอนุญาตไผ่ 1.0).** Free to use, learn from, change
-  and share; what people make with Phai is theirs to sell; selling the project itself, above all renamed, needs a
+- **One licence for every Phai project: the Phai License 1.1 (ใบอนุญาตไผ่ 1.1).** Free to use, to read and to learn
+  from; changing a project and compiling or giving out the changed version needs a licence signed by Kirati
+  Kittikhun, while Phai's own releases may be passed on unchanged; what people make with Phai is theirs to sell; selling the project itself, above all renamed, needs a
   licence signed by Kirati Kittikhun; the name and any signature the software puts on its output stay. The one text
-  is `LICENSES/Phai-License-1.0.md` in Phai Studio's repository; every repository's `LICENSE` is a byte-for-byte copy
+  is `LICENSES/Phai-License-1.1.md` in Phai Studio's repository; every repository's `LICENSE` is a byte-for-byte copy
   of it (Cargo.toml `license-file`, never an SPDX name), changed only there, and every program's About reads it from
   `phai_ui::license` (its name, the signature, the whole text), never words of its own. Parts by others keep their
-  own licences in NOTICE / LICENSES. Releases made before carry the licence they had. Never call a Phai project
+  own licences in NOTICE / LICENSES. Releases made before carry the licence they had (1.0, which let anyone change and share, until 2026-12-18). Never call a Phai project
   "open source" (it is free, not OSI open source). Website copy never names other products to compare.
 - **Other people may be working in sibling repositories, or in this one, at the same time**: `git add` files by
   name, never `-A`; leave alone files someone else has changed and not committed.

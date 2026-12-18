@@ -1518,7 +1518,7 @@ impl MainWindowEvents for MainWindow {
         ui.alert(t("Updates on Linux come with Phai OS's own updates: Check for Updates is for the Windows setup."));
     }
 
-    /// Help > Licence: the whole Phai License 1.0, from the one place every Phai program reads it
+    /// Help > Licence: the whole Phai License 1.1, from the one place every Phai program reads it
     /// (phai_ui::license), in the system's text viewer; its page on GitHub when it cannot be written here.
     fn licence(&mut self, ui: &MainWindowUi) {
         if !phai_ui::license::open() {

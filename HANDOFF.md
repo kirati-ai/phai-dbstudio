@@ -1896,3 +1896,12 @@ The owner: "ใส่ Phai OS ในแถบตระกูลไผ่ขอ�
 (with assets/family/phai-os.svg, monrak-site's logo, where the cards carry logos). Put up by replacing only the live
 index.php (the live file had the card added the same way, so nothing else of this repository went up with it) and the
 logo; checked live, Thai and English.
+
+## 2026-12-18: Phai License 1.1 (Studio's session)
+
+The owner changed point 2 of the one licence (Phai Studio's `LICENSES/Phai-License-1.1.md`): the source is open to read
+and to learn from; changing Phai DB Studio and compiling or giving out the changed version needs a licence Kirati
+Kittikhun signs; Phai's own releases may be passed on free, unchanged. `LICENSE` is now a copy of 1.1; NOTICE says 1.1
+from 2026-12-18 and that what came out under 1.0 (2026-12-17 to 2026-12-18) keeps it; README and AGENTS.md say the new
+rights. Help > About and Help > Licence read `phai_ui::license`, which Studio already moved to 1.1 (by path), so no
+form changed. site/ (not in git) names no licence version and says only "free for any work": left as it is.
