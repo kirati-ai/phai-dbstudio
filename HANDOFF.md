@@ -1,5 +1,10 @@
 # Phai Database Studio: the handoff
 
+## 2026-12-19: ไดอะแกรมบน Linux ได้เมาส์และการวาดจาก Studio (Phai Desk's session)
+
+- `src/os/diagram_window_ui.rs` เขียนใหม่โดย Studio: ผืนไดอะแกรมต่อเมาส์ ล้อ และ paint แล้ว (phai-ui ฝั่ง Linux ทำได้ตั้งแต่วันนี้)
+- `cargo check` musl x86_64 ผ่าน; ยังไม่ได้รันเทสต์และยังไม่ได้ลองบนจอจริง
+
 ## 2026-12-19: GitHub build ฝั่ง Linux ให้ (session ของ Studio; เจ้านาย: "ทำเลย กับทุก project")
 
 - `.github/workflows/linux.yml` ใหม่: build Linux x86-64 และ ARM64 บนเครื่องของ GitHub แทนเครื่องนี้ (tag `v*` หรือกด Run workflow) ขั้นตอนอยู่ที่เดียวใน phai-studio `.github/workflows/linux-program.yml`

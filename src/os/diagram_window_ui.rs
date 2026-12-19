@@ -246,6 +246,11 @@ impl DiagramWindowUi {
             status: phai_ui::ctl::StatusBar(status),
             canvas: phai_ui::ctl::Panel(canvas),
         };
+        form::on_mouse(ui.canvas.hwnd(), "mousedown", call_with(&me, |e: &mut E, ui: &DiagramWindowUi, a: &phai_ui::events::MouseEventArgs| e.canvas_mouse_down(ui, a)));
+        form::on_mouse(ui.canvas.hwnd(), "mousemove", call_with(&me, |e: &mut E, ui: &DiagramWindowUi, a: &phai_ui::events::MouseEventArgs| e.canvas_mouse_move(ui, a)));
+        form::on_mouse(ui.canvas.hwnd(), "mouseup", call_with(&me, |e: &mut E, ui: &DiagramWindowUi, a: &phai_ui::events::MouseEventArgs| e.canvas_mouse_up(ui, a)));
+        form::on_wheel(ui.canvas.hwnd(), call_with(&me, |e: &mut E, ui: &DiagramWindowUi, a: &phai_ui::events::MouseEventArgs| e.canvas_mouse_wheel(ui, a)));
+        phai_ui::paint::on_paint(ui.canvas.hwnd(), call_with(&me, |e: &mut E, ui: &DiagramWindowUi, a: &phai_ui::paint::PaintEventArgs| e.canvas_paint(ui, a)));
         let host = Rc::new(RefCell::new(Host { ui, events }));
         let _ = me.set(Rc::downgrade(&host));
         {
