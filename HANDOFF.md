@@ -1,5 +1,10 @@
 # Phai Database Studio: the handoff
 
+## 2026-12-19: GitHub build ฝั่ง Linux ให้ (session ของ Studio; เจ้านาย: "ทำเลย กับทุก project")
+
+- `.github/workflows/linux.yml` ใหม่: build Linux x86-64 และ ARM64 บนเครื่องของ GitHub แทนเครื่องนี้ (tag `v*` หรือกด Run workflow) ขั้นตอนอยู่ที่เดียวใน phai-studio `.github/workflows/linux-program.yml`
+- ยังไม่ได้ push และยังรันไม่ได้จนกว่าจะมี secret `PHAI_OS_KEY` (กุญแจอ่านอย่างเดียวของ phai-os) ใน repository นี้: รอเจ้านายอนุญาตสร้างกุญแจ; Cargo.toml อ้าง ../phai-studio และ ../phai-sql แทน D:/Project.Rust/... เพื่อให้ build ที่อื่นได้
+
 ## 2026-12-17: ช่อง SQL มีสีและรายการคำบน Linux ด้วย (session ของ Studio, sub-agent; แม่แก้ลูก)
 
 ตัวแก้โค้ดของ Studio (phai-editor) วาดบนฟอร์มของ Linux ได้แล้ว (Studio commit b65e269 / 075f34d) ช่อง SQL จึงเป็นตัวเดียวกับ Windows
