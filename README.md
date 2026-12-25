@@ -203,7 +203,7 @@ cargo test               # unit tests, and the real windows driven quietly (--se
 
 ## สัญญาอนุญาต / License
 
-[ใบอนุญาตไผ่ 1.1 · Phai License 1.1](LICENSE) · ใช้ฟรี ซอร์สโค้ดเปิดให้อ่านและเรียนได้ฟรี ของที่สร้างด้วยมันเป็นของคุณ
+[ใบอนุญาตไผ่ 1.2 · Phai License 1.2](LICENSE) · ใช้ฟรี ซอร์สโค้ดเปิดให้อ่านและเรียนได้ฟรี ของที่สร้างด้วยมันเป็นของคุณ
 การแก้ตัวโปรแกรมแล้ว compile หรือแจกฉบับที่แก้ และการเอาตัวโปรแกรมไปขาย ต้องมีหนังสืออนุญาตที่ กีรติ กิจติคุณ ลงนาม
 ฉบับที่ไผ่ปล่อยเอง แจกต่อได้ฟรีโดยไม่แก้ ·
 free to use; the source is open to read and to learn from; what you make with it is yours; changing the program and

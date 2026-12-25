@@ -1,5 +1,12 @@
 # Phai Database Studio: the handoff
 
+## 2026-12-25: Phai License 1.2 (Studio's session)
+
+The owner ("ปิดไว้ แก้ใบอนุญาตเป็น 1.2 เลย"): point 2 of the one licence (Phai Studio's `LICENSES/Phai-License-1.2.md`) now
+says the source Phai publishes, or gives with a program, may be read and learnt from, and Phai chooses which parts are
+published. The rest is as 1.1. LICENSE is the new text and the lines that name it say 1.2; what came out before keeps
+the licence it came with. Not pushed.
+
 ## 2026-12-19: ไดอะแกรมบน Linux ได้เมาส์และการวาดจาก Studio (Phai Desk's session)
 
 - `src/os/diagram_window_ui.rs` เขียนใหม่โดย Studio: ผืนไดอะแกรมต่อเมาส์ ล้อ และ paint แล้ว (phai-ui ฝั่ง Linux ทำได้ตั้งแต่วันนี้)
