@@ -1,5 +1,10 @@
 # Phai Database Studio: the handoff
 
+## 2026-12-27: the VPS's address, user and key name out of the repository (Studio's session)
+
+- The VPS is the ssh Host `phai-vps`, set in `~/.ssh/config` on the owner's machine (HostName, User, IdentityFile). Use it wherever a file goes up to the VPS.
+- Do not write the address, the key's name or the user folder back in. Older commits still hold them.
+
 ## 2026-12-25: Phai License 1.2 (Studio's session)
 
 The owner ("ปิดไว้ แก้ใบอนุญาตเป็น 1.2 เลย"): point 2 of the one licence (Phai Studio's `LICENSES/Phai-License-1.2.md`) now
@@ -1515,7 +1520,7 @@ https://phai-dbstudio.monrak.net/.
   - Make the installer first with Phai Studio's Publish: `phai-studio.exe src\main_window.phf
     --publishtest` with PHAI_QUIET=1 and a PHAI_SETTINGS_DIR of its own. It is 8.2 MB now.
 - **deploy.sh**: `bash site/deploy.sh` builds and uploads to /www/wwwroot/phai-dbstudio.monrak.net
-  on the VPS (118.27.149.7, key ~/.ssh/phaicity_vps), as Phai Studio's does.
+  on the VPS (`ssh phai-vps`, a Host in ~/.ssh/config), as Phai Studio's does.
 - **aaPanel**: the owner's own add had not saved (aaPanel's sites table had no row for it), and
   the owner said to do it. It was added over SSH with aaPanel's own code, so the panel lists and
   manages it like any other site (site id 12):
